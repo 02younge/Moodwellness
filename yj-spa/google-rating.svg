@@ -1,28 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 310" width="600" height="310">
-  <rect x="1" y="1" width="598" height="308" rx="20" fill="#fdfaf3" stroke="#d6cfc0" stroke-width="2"/>
-  <g font-family="system-ui, sans-serif" fill="#302d26">
-    <text x="32" y="42" font-size="24" font-weight="600">Google Maps · 53 reviews</text>
-    <text x="32" y="88" font-size="38" font-weight="700">4.8</text>
-    <text x="108" y="86" font-size="22">/ 5</text>
-    <text x="32" y="132" font-size="20">5 ★</text>
-    <rect x="106" y="114" width="400" height="20" rx="6" fill="#ede8dc"/>
-    <rect x="106" y="114" width="369.81" height="20" rx="4" fill="#707652"/>
-    <text x="565" y="132" text-anchor="end" font-size="20">49</text>
-    <text x="32" y="167" font-size="20">4 ★</text>
-    <rect x="106" y="149" width="400" height="20" rx="6" fill="#ede8dc"/>
-    <rect x="106" y="149" width="7.55" height="20" rx="4" fill="#707652"/>
-    <text x="565" y="167" text-anchor="end" font-size="20">1</text>
-    <text x="32" y="202" font-size="20">3 ★</text>
-    <rect x="106" y="184" width="400" height="20" rx="6" fill="#ede8dc"/>
-    
-    <text x="565" y="202" text-anchor="end" font-size="20">0</text>
-    <text x="32" y="237" font-size="20">2 ★</text>
-    <rect x="106" y="219" width="400" height="20" rx="6" fill="#ede8dc"/>
-    <rect x="106" y="219" width="15.09" height="20" rx="4" fill="#707652"/>
-    <text x="565" y="237" text-anchor="end" font-size="20">2</text>
-    <text x="32" y="272" font-size="20">1 ★</text>
-    <rect x="106" y="254" width="400" height="20" rx="6" fill="#ede8dc"/>
-    <rect x="106" y="254" width="7.55" height="20" rx="4" fill="#707652"/>
-    <text x="565" y="272" text-anchor="end" font-size="20">1</text>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="366" viewBox="0 0 480 366">
+<rect x="1" y="1" width="478" height="364" rx="22" fill="#fbf8ef" stroke="#cfc7b4" stroke-width="2"/>
+<path d="M1 22Q1 1 22 1H458Q479 1 479 22V96H1Z" fill="#454b38"/>
+<g font-family="system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<text x="28" y="40" font-size="26" font-weight="700" fill="#fffaf0">Google Maps</text>
+<text x="28" y="73" font-size="18" fill="#f1e9d8">4.8 / 5   ·   53 reviews</text>
+<text x="28" y="127" font-size="18" fill="#303327">5 ★</text>
+<text x="452" y="127" text-anchor="end" font-size="18" font-weight="700" fill="#303327">49</text>
+<rect x="28" y="137" width="424" height="8" rx="4" fill="#e8e1d1"/>
+<rect x="28" y="137" width="392" height="8" rx="4" fill="#747d56"/>
+<text x="28" y="174" font-size="18" fill="#303327">4 ★</text>
+<text x="452" y="174" text-anchor="end" font-size="18" font-weight="700" fill="#303327">1</text>
+<rect x="28" y="184" width="424" height="8" rx="4" fill="#e8e1d1"/>
+<rect x="28" y="184" width="8" height="8" rx="4" fill="#747d56"/>
+<text x="28" y="221" font-size="18" fill="#303327">3 ★</text>
+<text x="452" y="221" text-anchor="end" font-size="18" font-weight="700" fill="#303327">0</text>
+<rect x="28" y="231" width="424" height="8" rx="4" fill="#e8e1d1"/>
+
+<text x="28" y="268" font-size="18" fill="#303327">2 ★</text>
+<text x="452" y="268" text-anchor="end" font-size="18" font-weight="700" fill="#303327">2</text>
+<rect x="28" y="278" width="424" height="8" rx="4" fill="#e8e1d1"/>
+<rect x="28" y="278" width="16" height="8" rx="4" fill="#747d56"/>
+<text x="28" y="315" font-size="18" fill="#303327">1 ★</text>
+<text x="452" y="315" text-anchor="end" font-size="18" font-weight="700" fill="#303327">1</text>
+<rect x="28" y="325" width="424" height="8" rx="4" fill="#e8e1d1"/>
+<rect x="28" y="325" width="8" height="8" rx="4" fill="#747d56"/>
+</g></svg>

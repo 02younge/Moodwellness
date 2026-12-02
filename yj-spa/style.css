@@ -51,3 +51,12 @@ dialog::backdrop{background:#24221a80}
 .practitioner img{aspect-ratio:1;max-inline-size:100%;object-position:center}
 .practitioner ul{margin:0 0 1.25rem;padding-inline-start:1.25rem}
 .practitioner .actions{margin-top:auto}
+
+.review-graphic{margin:1.25rem 0 1.75rem;max-width:480px}
+.review-graphic img{display:block;width:100%;height:auto}
+.review-graphic figcaption{margin-top:.45rem}
+.review-cards{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:1rem}
+.review-cards .card{border-top:3px solid #747d56;border-radius:1rem;background:#fbf8ef;padding:1.25rem}
+.review-cards h4{font-size:1.05rem;margin:0;color:var(--olive)}
+.review-cards p{margin:.55rem 0 0}
+@media(max-width:650px){.review-cards{grid-template-columns:1fr}}
