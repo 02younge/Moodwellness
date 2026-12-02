@@ -41,3 +41,5 @@ dialog::backdrop{background:#24221a80}
 .editor textarea{min-height:7rem;resize:vertical}
 .staff-list{display:grid;gap:1rem;margin:1.2rem 0}
 @media(max-width:640px){.hero{grid-template-columns:1fr;min-height:0}.hero img{max-height:270px}.bar{align-items:flex-start}.brand{font-size:1.1rem}}
+.map-panel{flex-basis:100%;margin-top:1rem}
+.map-panel iframe{display:block;width:100%;height:clamp(240px,40vw,350px);border:0;border-radius:.5rem;margin:.5rem 0 1rem}
