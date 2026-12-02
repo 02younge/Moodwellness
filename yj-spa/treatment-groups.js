@@ -31,7 +31,7 @@
       option.dataset.option = key;
       const heading = document.createElement('dt');
       const amount = price.toLocaleString(ko ? 'ko-KR' : 'en-US');
-      heading.textContent = ko ? duration + '분 · ' + amount + '원' : duration + ' min · ₩' + amount;
+      heading.textContent = ko ? duration + '분 · ' + amount + '원' : duration + (locale === 'zh-CN' ? '分钟 · ₩' : ' min · ₩') + amount;
       const description = document.createElement('dd');
       description.textContent = program.description || '';
       description.lang = 'ko';

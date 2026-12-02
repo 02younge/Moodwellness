@@ -42,7 +42,7 @@ function card(row, spa){
   heading.textContent = englishTitle(row.title);
   item.append(heading);
   const details = [];
-  if(row.duration || row.duration_minutes)details.push((row.duration || row.duration_minutes)+' min');
+  if(row.duration || row.duration_minutes)details.push((row.duration || row.duration_minutes)+ (spa && document.documentElement.lang === 'zh-CN' ? '分钟' : ' min'));
   if(spa && row.price != null)details.push('₩'+Number(row.price).toLocaleString('en-US'));
   if(!spa){
     details.push({recruiting:'Open for inquiries',full:'Full · waitlist available',upcoming:'Coming soon'}[row.status] || '');
@@ -58,6 +58,7 @@ function card(row, spa){
 }
 async function loadPrograms(){
   const spa = document.body.dataset.brand === 'spa';
+  const zh = spa && document.documentElement.lang === 'zh-CN';
   const lists = document.querySelectorAll('[data-category]');
   const query = spa
     ? client?.from('yj_spa_programs').select('title,duration,price,status,description').eq('status','approved').order('created_at',{ascending:false})
@@ -66,13 +67,13 @@ async function loadPrograms(){
     const result = await query;
     if(!result || result.error)throw Error();
     for(const list of lists){
-      const rows = spa ? (window.mergeSpaTreatmentOptions?.(result.data,'en') ?? result.data) : result.data.filter(row=>row.category===list.dataset.category);
+      const rows = spa ? (window.mergeSpaTreatmentOptions?.(result.data,zh ? 'zh-CN' : 'en') ?? result.data) : result.data.filter(row=>row.category===list.dataset.category);
       if(rows.length)list.replaceChildren(...rows.map(row=>card(row,spa)));
       else if(spa)list.replaceChildren();
       else list.textContent = 'No classes are currently listed in this category.';
     }
   }catch{
-    for(const list of lists)list.textContent='The list could not be loaded. Please use the booking or inquiry links on this page.';
+    for(const list of lists)list.textContent=zh ? '暂时无法加载更多护理项目，请使用本页的预约链接。' : 'The list could not be loaded. Please use the booking or inquiry links on this page.';
   }
 }
 loadPrograms();

@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YJ SPA｜首尔江南身体护理与按摩</title>
+<link rel="stylesheet" href="./style.css?v=spa-gallery">
+<script defer src="../vendor/supabase.js"></script>
+<script defer src="./treatment-groups.js?v=zh-locale"></script>
+<script defer src="../visitor-en.js?v=zh-locale"></script>
+<script defer src="./events.js?v=active-only"></script>
+</head>
+<body data-brand="spa">
+<header class="bar"><a class="brand" href="./zh.html">YJ SPA</a><nav aria-label="主菜单"><a href="#programs">护理项目</a><a href="#practitioners">护理师介绍</a><a href="#reviews">顾客评价</a><a href="#photos">照片</a><a href="#events" hidden>优惠活动</a><a href="#visit">预约与到店指南</a><a href="./" hreflang="ko" lang="ko">한국어</a><a href="./en.html" hreflang="en" lang="en">English</a></nav></header>
+<main>
+<section class="hero"><div class="hero-copy"><h1>给自己一段<br>安静的时光</h1><p>在首尔江南 YJ SPA 体验按摩与身体护理。</p><a class="button primary" href="#programs">查看护理项目</a></div><img src="../recovery.jpg" alt="" width="800" height="800" fetchpriority="high"></section>
+<section class="section" id="programs"><h2>护理项目</h2><fieldset class="treatment-filters" aria-label="护理需求">
+      <label class="button"><input type="radio" name="treatment-purpose" value="all" checked>全部</label>
+      <label class="button"><input type="radio" name="treatment-purpose" value="relax">放松与恢复</label>
+      <label class="button"><input type="radio" name="treatment-purpose" value="contour">身体塑形与重点护理</label>
+      <label class="button"><input type="radio" name="treatment-purpose" value="face">面部与全身护理</label>
+    </fieldset>
+    <div class="grid treatment-menu">
+      <details class="card treatment-detail" data-treatment-group="facial" data-treatment-purpose="face">
+        <summary>韩式面部淋巴护理</summary>
+        <p>以面部淋巴护理为主。是否包含专项轮廓护理及颈胸护理，请在预约时确认。</p>
+        <dl class="treatment-options">
+          <div data-option="90:330000"><dt>90分钟 · ₩330,000</dt><dd>洁面、深层清洁、面部淋巴护理、安瓶精华、定制软膜及收尾护理。</dd></div>
+        </dl>
+        <p class="eyebrow">含增值税</p>
+      </details>
+      <details class="card treatment-detail" data-treatment-group="recovery" data-treatment-purpose="relax">
+        <summary>韩式身体恢复与淋巴护理</summary>
+        <p>结合芳香护理、手法淋巴与身体护理、温热护理和拉伸。如有希望重点护理的部位，请在预约时告知。</p>
+        <dl class="treatment-options">
+          <div data-option="90:330000"><dt>90分钟 · ₩330,000</dt><dd>身体评估、芳香护理、淋巴护理、手法护理、温热护理及拉伸。</dd></div>
+        </dl>
+        <p class="eyebrow">含增值税</p>
+      </details>
+      <details class="card treatment-detail" data-treatment-group="signature" data-treatment-purpose="face">
+        <summary>韩式招牌全身与面部护理</summary>
+        <p>一次体验全身手法护理与面部护理。是否包含面部轮廓与颈胸护理，请在预约时确认。</p>
+        <dl class="treatment-options">
+          <div data-option="120:550000"><dt>120分钟 · ₩550,000</dt><dd>启动式轻抚、全身手法护理、淋巴护理、面部护理、头皮芳香护理、拉伸及收尾护理。</dd></div>
+        </dl>
+        <p class="eyebrow">含增值税</p>
+      </details>
+      <details class="card treatment-detail" data-treatment-group="rf" data-treatment-purpose="contour">
+        <summary>射频塑形护理</summary>
+        <p>结合射频（RF）与深层组织手法。60分钟选一个区域，90分钟选两个区域，120分钟覆盖身体前后侧。</p>
+        <dl class="treatment-options">
+          <div data-option="60:220000"><dt>60分钟 · ₩220,000</dt><dd>基础方案 · 任选1处<ul><li>颈部与上斜方肌（肩部）</li><li>背部与骨盆</li><li>小腿</li><li>大腿与臀部</li><li>颈胸、手臂至指尖、腋下与前锯肌区域</li><li>腹部与骨盆比基尼线</li></ul></dd></div>
+          <div data-option="90:330000"><dt>90分钟 · ₩330,000</dt><dd>招牌方案 · 任选2处<ul><li>上半身前侧：手臂、颈胸、腋下、胸部、腹部与骨盆比基尼线</li><li>下半身前侧：小腿与大腿</li><li>上半身后侧：颈部、手臂、侧腰、背部与臀部</li><li>下半身后侧：小腿、大腿与臀部</li></ul></dd></div>
+          <div data-option="120:440000"><dt>120分钟 · ₩440,000</dt><dd>全身方案 · 身体前后侧深度护理。</dd></div>
+        </dl>
+      </details>
+      <details class="card treatment-detail" data-treatment-group="lymph" data-treatment-purpose="relax">
+        <summary>轻柔淋巴护理</summary>
+        <p>沿淋巴走向进行轻柔手法护理。60分钟为身体前侧护理，90分钟为全身护理。</p>
+        <dl class="treatment-options">
+          <div data-option="60:170000"><dt>60分钟 · ₩170,000</dt><dd>身体前侧轻柔淋巴护理。</dd></div>
+          <div data-option="90:220000"><dt>90分钟 · ₩220,000</dt><dd>全身轻柔淋巴护理。</dd></div>
+        </dl>
+      </details>
+      <details class="card treatment-detail" data-treatment-group="holistic" data-treatment-purpose="relax">
+        <summary>香薰瑞典式按摩</summary>
+        <p>使用芳香精油，沿肌肉走向进行瑞典式按摩。60分钟为身体前侧护理，90分钟为全身护理。</p>
+        <dl class="treatment-options">
+          <div data-option="60:170000"><dt>60分钟 · ₩170,000</dt><dd>身体前侧芳香精油瑞典式按摩。</dd></div>
+          <div data-option="90:220000"><dt>90分钟 · ₩220,000</dt><dd>全身芳香精油瑞典式按摩。</dd></div>
+        </dl>
+      </details>
+      <details class="card treatment-detail" data-treatment-group="deep-tissue" data-treatment-purpose="contour">
+        <summary>深层组织护理</summary>
+        <p>针对深层肌肉紧张进行手法护理。120及150分钟方案包含徒手拉伸和芳香筋膜放松。</p>
+        <dl class="treatment-options">
+          <div data-option="60:200000"><dt>60分钟 · ₩200,000</dt><dd>任选上半身或下半身，包含所选区域的前后侧。</dd></div>
+          <div data-option="90:280000"><dt>90分钟 · ₩280,000</dt><dd>任选两个重点护理区域。</dd></div>
+          <div data-option="120:350000"><dt>120分钟 · ₩350,000</dt><dd>徒手拉伸与芳香筋膜放松。</dd></div>
+          <div data-option="150:420000"><dt>150分钟 · ₩420,000</dt><dd>徒手拉伸与芳香筋膜放松。</dd></div>
+        </dl>
+      </details>
+      <details class="card treatment-detail" data-treatment-group="romantic" data-treatment-purpose="relax">
+        <summary>浪漫焕新护理</summary>
+        <p>结合淋巴手法、瑞典式按摩与泡泡身体护理。150分钟方案包含面部护理，轮廓及颈胸护理请在预约时确认。</p>
+        <dl class="treatment-options">
+          <div data-option="60:220000"><dt>60分钟 · ₩220,000</dt><dd>身体前后侧胶原泡泡护理，结合淋巴手法与瑞典式按摩。</dd></div>
+          <div data-option="90:330000"><dt>90分钟 · ₩330,000</dt><dd>香氛喷雾或香粉、死海盐身体磨砂及全身泡泡护理。</dd></div>
+          <div data-option="120:440000"><dt>120分钟 · ₩440,000</dt><dd>香氛喷雾或香粉、死海盐磨砂、泡泡瑞典式按摩及保湿身体膜。</dd></div>
+          <div data-option="150:500000"><dt>150分钟 · ₩500,000</dt><dd>全身瑞典式按摩、保湿身体膜及面部护理。</dd></div>
+        </dl>
+      </details>
+    </div>
+    <div class="grid" data-category="spa" aria-live="polite">正在加载护理项目…</div><p><a class="button" href="../en.html#private">了解 Mood Wellness 芭蕾塑形与普拉提私教课</a></p></section>
+  <section class="section" id="practitioners" aria-labelledby="practitioners-title">
+    <h2 id="practitioners-title">护理师介绍</h2>
+    <p>了解各位护理师的专长，并通过 Naver 预约。</p>
+    <div class="grid practitioners">
+      <article class="card practitioner">
+        <img src="https://naverbooking-phinf.pstatic.net/20260407_123/1775558544253QIIp6_PNG/image.png" alt="" width="480" height="480" loading="lazy">
+        <h3>Jay</h3>
+        <p>蜜蜡脱毛与芳香护理讲师，提供一对一定制服务。</p>
+        <ul><li>蜜蜡脱毛、芳香护理、孕期与产后护理</li><li>接受过经络按摩、淋巴引流、瑞典式按摩、足部与头皮护理专业培训</li></ul>
+        <div class="actions">
+          <a class="button primary" href="https://m.booking.naver.com/booking/13/bizes/416380/items/7574238">预约 Jay</a>
+        </div>
+      </article>
+      <article class="card practitioner">
+        <img src="https://naverbooking-phinf.pstatic.net/20260410_300/1775815269955QsRwT_JPEG/image.jpg" alt="" width="480" height="480" loading="lazy">
+        <h3>SUHWI</h3>
+        <p>根据肤况和身体需求提供定制面部与身体护理。</p>
+        <ul><li>面部护理：补水、舒缓与面部淋巴按摩</li><li>身体护理：手法护理、淋巴护理与射频紧致</li></ul>
+        <div class="actions">
+          <a class="button primary" href="https://m.booking.naver.com/booking/13/bizes/416380/items/7576415">预约 SUHWI</a>
+        </div>
+      </article>
+      <article class="card practitioner">
+        <img src="https://naverbooking-phinf.pstatic.net/20261112_185/1794468373961TCfq3_JPEG/image.jpg" alt="" width="480" height="480" loading="lazy">
+        <h3>Bohui</h3>
+        <p>拥有超过15年美容与身体护理经验，擅长手法轮廓护理与射频护理。</p>
+        <ul><li>Thermamap 射频塑形 — 60分钟 ₩220,000 / 90分钟 ₩330,000 / 120分钟 ₩440,000</li><li>Thermamap 温和射频舒缓护理 — 60分钟 ₩160,000 / 90分钟 ₩220,000 / 120分钟 ₩300,000</li></ul>
+        <div class="actions">
+          <a class="button primary" href="https://m.booking.naver.com/booking/13/bizes/416380/items/6534088">预约 Bohui</a>
+        </div>
+      </article>
+      <article class="card practitioner">
+        <img src="https://naverbooking-phinf.pstatic.net/20260826_109/1787735878998GjsaH_JPEG/image.jpg" alt="" width="480" height="480" loading="lazy">
+        <h3>Jini</h3>
+        <p>YJ SPA 首席护理师。护理详情与可预约时间请查看预约页面。</p>
+        <div class="actions">
+          <a class="button primary" href="https://m.booking.naver.com/booking/13/bizes/416380/items/8000701">预约 Jini</a>
+        </div>
+      </article>
+    </div>
+  </section>
+  <section class="section" id="reviews" aria-labelledby="reviews-title">
+    <h2 id="reviews-title">顾客评价</h2>
+    <div class="review-overview">
+      <div class="review-source">
+        <figure class="review-graphic">
+          <img src="./google-rating.svg?v=gradual-blur" width="480" height="366" alt="Google 评分4.8分，共53条评价：5星49条、4星1条、3星0条、2星2条、1星1条。">
+          <figcaption class="eyebrow">Google 地图评分 · 2026年12月2日记录</figcaption>
+          <a class="button primary review-link" href="https://www.google.com/maps/search/?api=1&amp;query=YJ%20SPA%2C%2065%20Teheran-ro%2013-gil%2C%20Gangnam-gu%2C%20Seoul">查看 Google 评价</a>
+        </figure>
+        <h3>Google 五星评价精选</h3>
+        <div class="grid review-cards">
+          <article class="card"><h4>Jay</h4><p><q>哇，真是一次惊喜的体验。我第一次做这种按摩，感觉很舒畅，身体线条也好像更好了。</q></p><p class="eyebrow">Google 地图评价节选 · 中文译文</p></article>
+          <article class="card"><h4>Suhwi</h4><p><q>整个护理过程都非常舒服。</q></p><p class="eyebrow">Google 地图评价节选 · 中文译文</p></article>
+          <article class="card"><h4>Bohui</h4><p><q>面部护理和按摩都太棒了。</q></p><p class="eyebrow">Google 地图评价节选 · 中文译文</p></article>
+          <article class="card"><h4>120分钟身体与面部护理</h4><p><q>皮肤看起来真的很好。</q></p><p class="eyebrow">Google 地图评价节选 · 中文译文</p></article>
+        </div>
+      </div>
+      <div class="review-source">
+        <figure class="review-graphic">
+          <img src="./naver-rating-zh.svg?v=gradual-blur" width="480" height="366" alt="Naver 评价关键词：喜欢护理效果90次、服务亲切86次、个性化护理80次、护理细致64次、氛围舒适45次。">
+          <figcaption class="eyebrow">统计为截图时的选择次数</figcaption>
+          <a class="button primary review-link" href="https://map.naver.com/p/entry/place/37278584">查看 Naver 评价</a>
+        </figure>
+        <h3>Naver 护理师评价</h3>
+        <div class="grid review-cards">
+          <article class="card"><h4>Jay</h4><p><q>护理全程很舒服，结束后感觉身体轻松了许多！</q></p><p class="eyebrow">Naver 到访顾客评价节选 · 中文译文</p></article>
+          <article class="card"><h4>SUHWI</h4><p><q>护理师做得十分细致，整个过程很舒服，能感受到对方用心照顾，我很满意。</q></p><p class="eyebrow">Naver 到访顾客评价节选 · 中文译文</p></article>
+          <article class="card"><h4>Bohui</h4><p><q>尤其是我在意的胸侧到腋下，护理师帮我非常细致地放松了，谢谢♡</q></p><p class="eyebrow">Naver 到访顾客评价节选 · 中文译文</p></article>
+          <article class="card"><h4>Jini</h4><p><q>第一次来有很多疑问，护理师耐心认真地回答了我，让我能安心接受护理！</q></p><p class="eyebrow">Naver 到访顾客评价节选 · 中文译文</p></article>
+        </div>
+      </div>
+    </div>
+
+  </section>
+  <section class="section" id="events" aria-labelledby="events-title" hidden>
+    <h2 id="events-title">优惠活动</h2>
+    <div class="staff-list">
+      <article class="card" data-event-start="2026-11-01T00:00:00+09:00" data-event-end="2026-12-01T00:00:00+09:00" hidden>
+        <h3>Sling Muse Hwi 身体护理 · 11月优惠</h3>
+        <p>60分钟 ₩200,000，90分钟 ₩270,000，120分钟 ₩330,000。优惠须提前预约指定时段。</p>
+      </article>
+      <article class="card" data-event-start="2026-10-17T00:00:00+09:00" data-event-end="2026-12-01T00:00:00+09:00" hidden>
+        <h3>Jini · 上午90分钟身体塑形护理</h3>
+        <p>优惠价 ₩220,000。周日、周一、周三上午10点每天限一位。须通过 Naver 预约，并在现场发布带照片的评价。</p>
+      </article>
+    </div>
+    <a class="button primary" href="https://pcmap.place.naver.com/place/37278584/feed">查看 Naver 店铺动态</a>
+  </section>
+  <section class="section" id="photos" aria-labelledby="photos-title">
+    <h2 id="photos-title">照片</h2>
+    <div class="spa-gallery">
+      <img src="https://search.pstatic.net/common/?autoRotate=true&amp;type=w560_sharpen&amp;src=https%3A%2F%2Fldb-phinf.pstatic.net%2F20200607_5%2F1591485691083No6Xi_JPEG%2FXRQnTLzrX5X3uHUhcxlEDpp9.jpg" alt="YJ SPA 照片 1" width="560" height="560" loading="lazy">
+      <img src="https://search.pstatic.net/common/?autoRotate=true&amp;type=w560_sharpen&amp;src=https%3A%2F%2Fldb-phinf.pstatic.net%2F20260916_270%2F1789528440307TbWjP_JPEG%2F1000086745.jpg" alt="YJ SPA 照片 2" width="560" height="560" loading="lazy">
+      <img src="https://search.pstatic.net/common/?autoRotate=true&amp;type=w560_sharpen&amp;src=https%3A%2F%2Fnaverbooking-phinf.pstatic.net%2F20261126_111%2F179566207003981Kjo_JPEG%2Fimage.jpg" alt="YJ SPA 照片 3" width="560" height="560" loading="lazy">
+    </div>
+    <p><a class="button primary" href="https://pcmap.place.naver.com/place/37278584/photo">在 Naver 地图查看更多照片</a></p>
+  </section>
+  <section class="section visit" id="visit">
+  <div><h2>预约与到店指南</h2></div>
+  <a class="button primary" href="https://pcmap.place.naver.com/place/37278584/ticket">立即预约</a>
+  <dl class="visit-details"><div><dt>营业时间</dt><dd>每日 09:00–23:00</dd></div><div><dt>预约电话</dt><dd><a href="tel:050713812688">0507-1381-2688</a></dd></div><div><dt>停车</dt><dd>Nearby Giwon 停车 Lot (paid)<br>首尔江南区驿三洞 624-26<br><a href="https://www.google.com/maps/search/?api=1&amp;query=%EC%84%9C%EC%9A%B8%20%EA%B0%95%EB%82%A8%EA%B5%AC%20%EC%97%AD%EC%82%BC%EB%8F%99%20624-26">在 Google 地图查看停车场</a></dd></div></dl>
+    <div class="map-panel">
+      <h3>如何前往 YJ SPA</h3>
+      <p>首尔江南区德黑兰路13街65号 1层</p>
+      <iframe title="Google 地图上的 YJ SPA" src="https://maps.google.com/maps?q=YJ%20SPA%2C%2065%20Teheran-ro%2013-gil%2C%20Gangnam-gu%2C%20Seoul&amp;hl=zh-CN&amp;z=16&amp;output=embed" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><a class="button" href="https://www.google.com/maps/dir/?api=1&amp;destination=YJ%20SPA%2C%2065%20Teheran-ro%2013-gil%2C%20Gangnam-gu%2C%20Seoul">在 Google 地图导航至 YJ SPA</a></div>
+</section>
+</main>
+<footer><span class="brand">YJ SPA</span><a href="../en.html">Mood Wellness 工作室</a></footer>
+</body>
+</html>
