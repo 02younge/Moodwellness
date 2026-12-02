@@ -70,3 +70,7 @@ dialog::backdrop{background:#24221a80}
 .review-overview img{margin-bottom:.75rem}
 .review-overview figcaption{margin:0 0 .75rem}
 @media(max-width:650px){.review-overview{grid-template-columns:1fr}}
+
+.review-source{min-width:0}
+.review-source .review-graphic{margin-bottom:1.5rem}
+.review-source .review-cards{grid-template-columns:minmax(0,1fr)}
