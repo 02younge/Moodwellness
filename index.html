@@ -609,7 +609,7 @@ details p {
 <link rel="stylesheet" href="./features.css?v=program-preview">
 <link rel="stylesheet" href="./design.css">
 <script defer src="./vendor/supabase.js"></script>
-<script defer src="./app.js?v=oneday-sheets"></script>
+<script defer src="./app.js?v=event-price-guide"></script>
 <script defer src="./navigation.js?v=oneday-inquiry"></script>
 
 <style>
@@ -622,7 +622,8 @@ details p {
 .mw-values-grid .value a{font-size:12px;border-bottom:1px solid currentColor;margin-top:22px;padding-bottom:3px}
 @media(max-width:900px){.mw-values-intro{padding:48px 28px}}
 @media(max-width:560px){.mw-values-intro{padding:40px 24px 54px}.mw-values-intro .values{gap:22px}}
-</style></head>
+</style><style>.mw-price-note{display:block;font-size:.75rem;line-height:1.5;color:#625b4e;margin-top:.25rem}</style>
+</head>
 
 <body>
 <div class="page">
@@ -1091,6 +1092,7 @@ function renderPrograms(containerId, programs) {
       );
 
       card.appendChild(price);
+      addText(card, "small", "mw-price-note", "이벤트 혜택은 상담 시 안내해 드려요.");
     }
 
     container.appendChild(card);
