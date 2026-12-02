@@ -9,12 +9,12 @@
 <script defer src="../vendor/supabase.js"></script>
 <script defer src="./treatment-groups.js?v=therapy-name"></script>
 <script defer src="./app.js?v=treatment-groups"></script>
-<script defer src="./events.js"></script>
+<script defer src="./events.js?v=active-only"></script>
 </head>
 <body>
 <header class="bar">
   <a class="brand" href="./">YJ SPA</a>
-  <nav aria-label="주 메뉴"><a href="#programs">프로그램</a><a href="#practitioners">관리사 소개</a><a href="#reviews">고객 리뷰</a><a href="#photos">사진</a><a href="#events">이벤트</a><a href="#visit">예약 안내</a><a href="./en.html" lang="en" hreflang="en">English</a><button id="open-staff" class="quiet" type="button">관리사 로그인</button></nav>
+  <nav aria-label="주 메뉴"><a href="#programs">프로그램</a><a href="#practitioners">관리사 소개</a><a href="#reviews">고객 리뷰</a><a href="#photos">사진</a><a href="#events" hidden>이벤트</a><a href="#visit">예약 안내</a><a href="./en.html" lang="en" hreflang="en">English</a><button id="open-staff" class="quiet" type="button">관리사 로그인</button></nav>
 </header>
 <main>
   <section class="hero" aria-labelledby="hero-title">
@@ -184,9 +184,8 @@
     </div>
 
   </section>
-  <section class="section" id="events" aria-labelledby="events-title">
+  <section class="section" id="events" aria-labelledby="events-title" hidden>
     <h2 id="events-title">이벤트</h2>
-    <p id="events-empty">현재 진행 중인 이벤트가 없어요.</p>
     <div class="staff-list">
       <article class="card" data-event-start="2026-11-01T00:00:00+09:00" data-event-end="2026-12-01T00:00:00+09:00" hidden>
         <h3>슬링뮤즈 휘 바디 테라피 · 11월 지정 타임 혜택</h3>

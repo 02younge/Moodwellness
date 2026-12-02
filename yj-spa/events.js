@@ -1,5 +1,6 @@
 const eventCards = [...document.querySelectorAll('[data-event-start][data-event-end]')];
-const emptyEvents = document.querySelector('#events-empty');
+const eventSection = document.querySelector('#events');
+const eventMenuLink = document.querySelector('nav a[href="#events"]');
 let eventTimer;
 function refreshEvents() {
   clearTimeout(eventTimer);
@@ -14,7 +15,8 @@ function refreshEvents() {
     if (start > now) nextChange = Math.min(nextChange, start);
     if (end > now) nextChange = Math.min(nextChange, end);
   }
-  emptyEvents.hidden = visible;
+  eventSection.hidden = !visible;
+  eventMenuLink.hidden = !visible;
   if (Number.isFinite(nextChange)) {
     eventTimer = setTimeout(refreshEvents, Math.min(nextChange - now, 2147483647));
   }
