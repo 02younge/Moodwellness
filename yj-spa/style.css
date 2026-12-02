@@ -89,3 +89,14 @@ dialog::backdrop{background:#24221a80}
 .treatment-options div+div{margin-top:.7rem;padding-top:.7rem;border-top:1px solid var(--line)}
 .treatment-options dt{font-weight:650}
 .treatment-options dd{margin:.2rem 0 0;color:var(--muted)}
+
+.treatment-filters{display:flex;flex-wrap:wrap;gap:.6rem;border:0;padding:0;margin:1rem 0 0}
+.treatment-filters legend{margin-bottom:.65rem;font-weight:650}
+.treatment-filters .button{position:relative;cursor:pointer}
+.treatment-filters input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer;width:100%;height:100%}
+.treatment-filters label:has(input:checked){background:var(--olive);border-color:var(--olive);color:#fff}
+.treatment-filters label:has(input:focus-visible){outline:2px solid var(--olive);outline-offset:3px}
+#programs:has(.treatment-filters input[value="relax"]:checked) .treatment-menu [data-treatment-purpose]:not([data-treatment-purpose="relax"]),
+#programs:has(.treatment-filters input[value="contour"]:checked) .treatment-menu [data-treatment-purpose]:not([data-treatment-purpose="contour"]),
+#programs:has(.treatment-filters input[value="face"]:checked) .treatment-menu [data-treatment-purpose]:not([data-treatment-purpose="face"]),
+#programs:has(.treatment-filters input:not([value="all"]):checked) :is(#program-list,[data-category="spa"]){display:none}

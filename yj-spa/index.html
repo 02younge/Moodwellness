@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="YJ SPA의 바디케어 프로그램을 살펴보고 예약을 문의하세요.">
 <title>YJ SPA | 무드웰니스</title>
-<link rel="stylesheet" href="./style.css?v=treatment-menu">
+<link rel="stylesheet" href="./style.css?v=treatment-purpose">
 <script defer src="../vendor/supabase.js"></script>
 <script defer src="./treatment-groups.js"></script>
 <script defer src="./app.js?v=treatment-groups"></script>
@@ -28,8 +28,15 @@
   <section class="section" id="programs" aria-labelledby="program-title">
     <h2 id="program-title">관리 프로그램</h2>
     <p>프로그램별 관리 내용, 소요 시간과 비용을 확인할 수 있어요.</p>
+    <fieldset class="treatment-filters">
+      <legend>관리 목적</legend>
+      <label class="button"><input type="radio" name="treatment-purpose" value="all" checked>전체</label>
+      <label class="button"><input type="radio" name="treatment-purpose" value="relax">힐링·리커버리</label>
+      <label class="button"><input type="radio" name="treatment-purpose" value="contour">바디 컨투어링·집중 관리</label>
+      <label class="button"><input type="radio" name="treatment-purpose" value="face">페이셜·전신 케어</label>
+    </fieldset>
     <div class="grid treatment-menu">
-      <details class="card treatment-detail" data-treatment-group="facial">
+      <details class="card treatment-detail" data-treatment-group="facial" data-treatment-purpose="face">
         <summary>K-뷰티 페이셜 &amp; 림프 마스터</summary>
         <p>얼굴 림프 케어 중심의 페이셜이에요. 윤곽 집중 관리와 데콜테 포함 여부는 예약 시 확인해 주세요.</p>
         <dl class="treatment-options">
@@ -37,7 +44,7 @@
         </dl>
         <p class="eyebrow">VAT 포함</p>
       </details>
-      <details class="card treatment-detail" data-treatment-group="recovery">
+      <details class="card treatment-detail" data-treatment-group="recovery" data-treatment-purpose="relax">
         <summary>K-뷰티 바디 리커버리 &amp; 림프 케어</summary>
         <p>아로마·수기 림프 케어와 온열, 스트레칭을 결합한 바디 관리예요. 집중 관리 부위가 있다면 예약 시 알려주세요.</p>
         <dl class="treatment-options">
@@ -45,7 +52,7 @@
         </dl>
         <p class="eyebrow">VAT 포함</p>
       </details>
-      <details class="card treatment-detail" data-treatment-group="signature">
+      <details class="card treatment-detail" data-treatment-group="signature" data-treatment-purpose="face">
         <summary>K-뷰티 시그니처 전신 &amp; 페이셜</summary>
         <p>전신 수기 케어와 페이셜을 한 번에 받는 코스예요. 페이셜 윤곽 관리와 데콜테 포함 여부는 예약 시 확인해 주세요.</p>
         <dl class="treatment-options">
@@ -53,7 +60,7 @@
         </dl>
         <p class="eyebrow">VAT 포함</p>
       </details>
-      <details class="card treatment-detail" data-treatment-group="rf">
+      <details class="card treatment-detail" data-treatment-group="rf" data-treatment-purpose="contour">
         <summary>매직 슬리밍 테라피</summary>
         <p>고주파(RF)와 딥티슈를 병행해 선택한 부위를 관리해요. 60분은 1부위, 90분은 2부위, 120분은 앞·뒤 전신 관리예요.</p>
         <dl class="treatment-options">
@@ -62,14 +69,14 @@
           <div data-option="120:440000"><dt>120분 · 440,000원</dt><dd>럭셔리 풀케어 · 전면과 후면 전신 집중 관리.</dd></div>
         </dl>
       </details>
-      <details class="card treatment-detail" data-treatment-group="spot">
+      <details class="card treatment-detail" data-treatment-group="spot" data-treatment-purpose="contour">
         <summary>포인트 테라피</summary>
         <p>원하는 부위 한 곳만 짧게 집중해서 받는 바디 관리예요.</p>
         <dl class="treatment-options">
           <div data-option="30:110000"><dt>30분 · 110,000원</dt><dd>등, 힙업, 다리 또는 가슴 중 한 부위 집중 관리.</dd></div>
         </dl>
       </details>
-      <details class="card treatment-detail" data-treatment-group="lymph">
+      <details class="card treatment-detail" data-treatment-group="lymph" data-treatment-purpose="relax">
         <summary>터칭 테라피</summary>
         <p>부드러운 수기 동작으로 림프 흐름을 따라 진행하는 바디 관리예요. 60분은 전면, 90분은 전신이에요.</p>
         <dl class="treatment-options">
@@ -77,7 +84,7 @@
           <div data-option="90:220000"><dt>90분 · 220,000원</dt><dd>림프 흐름을 따라 진행하는 전신 관리.</dd></div>
         </dl>
       </details>
-      <details class="card treatment-detail" data-treatment-group="holistic">
+      <details class="card treatment-detail" data-treatment-group="holistic" data-treatment-purpose="relax">
         <summary>홀리스틱 테라피</summary>
         <p>아로마 오일과 근육 결을 따라 이어지는 스웨디시 동작으로 진행해요. 60분은 전면, 90분은 전신이에요.</p>
         <dl class="treatment-options">
@@ -85,7 +92,7 @@
           <div data-option="90:220000"><dt>90분 · 220,000원</dt><dd>아로마 오일을 사용한 전신 스웨디시 마사지.</dd></div>
         </dl>
       </details>
-      <details class="card treatment-detail" data-treatment-group="deep-tissue">
+      <details class="card treatment-detail" data-treatment-group="deep-tissue" data-treatment-purpose="contour">
         <summary>딥티슈</summary>
         <p>깊은 근육 긴장 부위를 집중적으로 다루는 수기 관리예요. 120분·150분에는 드라이 스트레칭과 아로마 근막 이완이 포함돼요.</p>
         <dl class="treatment-options">
@@ -95,7 +102,7 @@
           <div data-option="150:420000"><dt>150분 · 420,000원</dt><dd>드라이 바디 스트레칭과 아로마 근막 이완 마사지.</dd></div>
         </dl>
       </details>
-      <details class="card treatment-detail" data-treatment-group="romantic">
+      <details class="card treatment-detail" data-treatment-group="romantic" data-treatment-purpose="relax">
         <summary>로맨틱 리후레쉬 테라피</summary>
         <p>림프·스웨디시 기법에 버블 바디 케어를 결합한 코스예요. 150분에는 페이셜이 포함돼요. 페이셜 윤곽 관리와 데콜테 포함 여부는 예약 시 확인해 주세요.</p>
         <dl class="treatment-options">
