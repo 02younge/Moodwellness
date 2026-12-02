@@ -16,6 +16,7 @@
     for (const program of programs) {
       const normalized = program.title.normalize('NFKC').toLowerCase().replace(/[\s_&·×()-]/g, '');
       const group = groups.find(([, pattern]) => pattern.test(normalized));
+      if (group?.[0] === 'spot') continue;
       const options = group && document.querySelector('[data-treatment-group="' + group[0] + '"] .treatment-options');
       const duration = Number(program.duration);
       const price = Number(program.price);
