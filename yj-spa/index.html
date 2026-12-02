@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="YJ SPA의 바디케어 프로그램을 살펴보고 예약을 문의하세요.">
+<title>YJ SPA | 무드웰니스</title>
+<link rel="stylesheet" href="./style.css">
+<script defer src="../vendor/supabase.js"></script>
+<script defer src="./app.js"></script>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="./">YJ SPA</a>
+  <nav aria-label="주 메뉴"><a href="#programs">프로그램</a><a href="#visit">예약 안내</a><button id="open-staff" class="quiet" type="button">관리사 로그인</button></nav>
+</header>
+<main>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <p class="brand">YJ SPA</p>
+      <h1 id="hero-title">내 몸을 돌보는<br>조용한 시간</h1>
+      <p>오늘 필요한 바디케어를 살펴보고, 나에게 맞는 관리와 일정을 문의해 보세요.</p>
+      <a class="button primary" href="#programs">관리 프로그램 보기</a>
+    </div>
+    <img src="../recovery.jpg" alt="" width="800" height="800" fetchpriority="high">
+  </section>
+  <section class="section" id="programs" aria-labelledby="program-title">
+    <h2 id="program-title">관리 프로그램</h2>
+    <p>프로그램별 관리 내용, 소요 시간과 비용을 확인할 수 있어요.</p>
+    <div id="program-list" class="grid" aria-live="polite">프로그램을 불러오는 중입니다.</div>
+  </section>
+  <section class="section visit" id="visit" aria-labelledby="visit-title">
+    <div><h2 id="visit-title">예약·방문 안내</h2><p>YJ SPA 네이버 플레이스에서 예약과 방문 정보를 확인해 주세요.</p></div>
+    <a class="button primary" href="https://map.naver.com/p/entry/place/37278584">네이버 플레이스 열기</a>
+  </section>
+</main>
+<footer><span class="brand">YJ SPA</span><a href="../">무드웰니스 스튜디오</a></footer>
+<dialog id="staff" aria-labelledby="staff-title">
+  <div class="dialog-head"><h2 id="staff-title">YJ SPA 프로그램 관리</h2><form method="dialog"><button class="quiet" aria-label="관리 화면 닫기">닫기</button></form></div>
+  <p id="staff-status" role="status"></p>
+  <div id="staff-body"></div>
+</dialog>
+</body>
+</html>
