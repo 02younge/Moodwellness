@@ -43,3 +43,6 @@ dialog::backdrop{background:#24221a80}
 @media(max-width:640px){.hero{grid-template-columns:1fr;min-height:0}.hero img{max-height:270px}.bar{align-items:flex-start}.brand{font-size:1.1rem}}
 .map-panel{flex-basis:100%;margin-top:1rem}
 .map-panel iframe{display:block;width:100%;height:clamp(240px,40vw,350px);border:0;border-radius:.5rem;margin:.5rem 0 1rem}
+.visit-details{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:.75rem 1.25rem;flex-basis:100%;margin:0;padding:1rem 0;border-block:1px solid var(--line)}
+.visit-details dt{font-weight:650}
+.visit-details dd{margin:.25rem 0 0;color:var(--muted)}
