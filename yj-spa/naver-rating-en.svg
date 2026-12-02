@@ -1,5 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="480" height="366" viewBox="0 0 480 366">
-<defs><filter id="fade-0" x="-10%" y="-100%" width="120%" height="300%"><feGaussianBlur stdDeviation="0.55"/></filter><filter id="fade-1" x="-10%" y="-100%" width="120%" height="300%"><feGaussianBlur stdDeviation="1.05"/></filter><filter id="fade-2" x="-10%" y="-100%" width="120%" height="300%"><feGaussianBlur stdDeviation="1.65"/></filter><linearGradient id="bottom-wash" x2="0%" y2="100%"><stop offset="0" stop-color="#fbf8ef" stop-opacity="0"/><stop offset=".6" stop-color="#fbf8ef" stop-opacity=".17"/><stop offset="1" stop-color="#fbf8ef" stop-opacity=".43"/></linearGradient><clipPath id="chart-frame"><rect x="1" y="1" width="478" height="364" rx="22"/></clipPath><filter id="lower-blur"><feGaussianBlur stdDeviation="9"/></filter><linearGradient id="blur-ramp" gradientUnits="userSpaceOnUse" x1="0" y1="195" x2="0" y2="300"><stop stop-color="black"/><stop offset=".72" stop-color="white"/><stop offset="1" stop-color="white"/></linearGradient><mask id="blur-zone" maskUnits="userSpaceOnUse" x="0" y="0" width="480" height="366"><rect width="480" height="366" fill="url(#blur-ramp)"/></mask></defs>
+<defs><linearGradient id="bottom-wash" x2="0%" y2="100%"><stop offset="0" stop-color="#fbf8ef" stop-opacity="0"/><stop offset=".6" stop-color="#fbf8ef" stop-opacity=".17"/><stop offset="1" stop-color="#fbf8ef" stop-opacity=".43"/></linearGradient><clipPath id="chart-frame"><rect x="1" y="1" width="478" height="364" rx="22"/></clipPath><filter id="blur-0"><feGaussianBlur stdDeviation="1.5"/></filter>
+<linearGradient id="ramp-0" gradientUnits="userSpaceOnUse" x1="0" y1="175" x2="0" y2="248"><stop offset="0" stop-color="black"/><stop offset=".28" stop-color="#202020"/><stop offset=".72" stop-color="#dfdfdf"/><stop offset="1" stop-color="white"/></linearGradient>
+<mask id="zone-0" maskUnits="userSpaceOnUse" x="0" y="0" width="480" height="366"><rect width="480" height="366" fill="url(#ramp-0)"/></mask>
+<filter id="blur-1"><feGaussianBlur stdDeviation="4"/></filter>
+<linearGradient id="ramp-1" gradientUnits="userSpaceOnUse" x1="0" y1="222" x2="0" y2="300"><stop offset="0" stop-color="black"/><stop offset=".28" stop-color="#202020"/><stop offset=".72" stop-color="#dfdfdf"/><stop offset="1" stop-color="white"/></linearGradient>
+<mask id="zone-1" maskUnits="userSpaceOnUse" x="0" y="0" width="480" height="366"><rect width="480" height="366" fill="url(#ramp-1)"/></mask>
+<filter id="blur-2"><feGaussianBlur stdDeviation="8"/></filter>
+<linearGradient id="ramp-2" gradientUnits="userSpaceOnUse" x1="0" y1="268" x2="0" y2="352"><stop offset="0" stop-color="black"/><stop offset=".28" stop-color="#202020"/><stop offset=".72" stop-color="#dfdfdf"/><stop offset="1" stop-color="white"/></linearGradient>
+<mask id="zone-2" maskUnits="userSpaceOnUse" x="0" y="0" width="480" height="366"><rect width="480" height="366" fill="url(#ramp-2)"/></mask></defs>
 <g id="chart-art">
 <rect x="1" y="1" width="478" height="364" rx="22" fill="#fbf8ef" stroke="#cfc7b4" stroke-width="2"/>
 <path d="M1 22Q1 1 22 1H458Q479 1 479 22V96H1Z" fill="#454b38"/>
@@ -16,17 +24,19 @@
 <rect x="28" y="184" width="364.64" height="8" rx="4" fill="#747d56"/>
 <text x="28" y="221" font-size="18" fill="#303327">Personalized care</text>
 <text x="452" y="221" text-anchor="end" font-size="18" font-weight="700" fill="#303327">80</text>
-<rect x="28" y="231" width="424" height="8" rx="4" fill="#e8e1d1" opacity="0.75" filter="url(#fade-0)"/>
-<rect x="28" y="231" width="339.2" height="8" rx="4" fill="#747d56" opacity="0.75" filter="url(#fade-0)"/>
+<rect x="28" y="231" width="424" height="8" rx="4" fill="#e8e1d1"/>
+<rect x="28" y="231" width="339.2" height="8" rx="4" fill="#747d56"/>
 <text x="28" y="268" font-size="18" fill="#303327">Thorough treatment</text>
 <text x="452" y="268" text-anchor="end" font-size="18" font-weight="700" fill="#303327">64</text>
-<rect x="28" y="278" width="424" height="8" rx="4" fill="#e8e1d1" opacity="0.48" filter="url(#fade-1)"/>
-<rect x="28" y="278" width="271.36" height="8" rx="4" fill="#747d56" opacity="0.48" filter="url(#fade-1)"/>
+<rect x="28" y="278" width="424" height="8" rx="4" fill="#e8e1d1"/>
+<rect x="28" y="278" width="271.36" height="8" rx="4" fill="#747d56"/>
 <text x="28" y="315" font-size="18" fill="#303327">Relaxing atmosphere</text>
 <text x="452" y="315" text-anchor="end" font-size="18" font-weight="700" fill="#303327">45</text>
-<rect x="28" y="325" width="424" height="8" rx="4" fill="#e8e1d1" opacity="0.24" filter="url(#fade-2)"/>
-<rect x="28" y="325" width="190.8" height="8" rx="4" fill="#747d56" opacity="0.24" filter="url(#fade-2)"/>
+<rect x="28" y="325" width="424" height="8" rx="4" fill="#e8e1d1"/>
+<rect x="28" y="325" width="190.8" height="8" rx="4" fill="#747d56"/>
 </g><rect x="0" y="210" width="480" height="156" fill="url(#bottom-wash)" clip-path="url(#chart-frame)"/>
 </g>
-<g mask="url(#blur-zone)" clip-path="url(#chart-frame)"><rect width="480" height="366" fill="#fbf8ef"/><use href="#chart-art" filter="url(#lower-blur)"/></g>
+<g mask="url(#zone-0)" clip-path="url(#chart-frame)"><rect width="480" height="366" fill="#fbf8ef"/><use href="#chart-art" filter="url(#blur-0)"/></g>
+<g mask="url(#zone-1)" clip-path="url(#chart-frame)"><rect width="480" height="366" fill="#fbf8ef"/><use href="#chart-art" filter="url(#blur-1)"/></g>
+<g mask="url(#zone-2)" clip-path="url(#chart-frame)"><rect width="480" height="366" fill="#fbf8ef"/><use href="#chart-art" filter="url(#blur-2)"/></g>
 </svg>
