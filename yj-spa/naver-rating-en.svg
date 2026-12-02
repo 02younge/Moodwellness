@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="480" height="366" viewBox="0 0 480 366">
+<defs><filter id="fade-0" x="-10%" y="-100%" width="120%" height="300%"><feGaussianBlur stdDeviation="0.55"/></filter><filter id="fade-1" x="-10%" y="-100%" width="120%" height="300%"><feGaussianBlur stdDeviation="1.05"/></filter><filter id="fade-2" x="-10%" y="-100%" width="120%" height="300%"><feGaussianBlur stdDeviation="1.65"/></filter></defs>
 <rect x="1" y="1" width="478" height="364" rx="22" fill="#fbf8ef" stroke="#cfc7b4" stroke-width="2"/>
 <path d="M1 22Q1 1 22 1H458Q479 1 479 22V96H1Z" fill="#454b38"/>
 <g font-family="system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
@@ -14,14 +15,14 @@
 <rect x="28" y="184" width="364.64" height="8" rx="4" fill="#747d56"/>
 <text x="28" y="221" font-size="18" fill="#303327">Personalized care</text>
 <text x="452" y="221" text-anchor="end" font-size="18" font-weight="700" fill="#303327">80</text>
-<rect x="28" y="231" width="424" height="8" rx="4" fill="#e8e1d1"/>
-<rect x="28" y="231" width="339.2" height="8" rx="4" fill="#747d56"/>
+<rect x="28" y="231" width="424" height="8" rx="4" fill="#e8e1d1" opacity="0.75" filter="url(#fade-0)"/>
+<rect x="28" y="231" width="339.2" height="8" rx="4" fill="#747d56" opacity="0.75" filter="url(#fade-0)"/>
 <text x="28" y="268" font-size="18" fill="#303327">Thorough treatment</text>
 <text x="452" y="268" text-anchor="end" font-size="18" font-weight="700" fill="#303327">64</text>
-<rect x="28" y="278" width="424" height="8" rx="4" fill="#e8e1d1"/>
-<rect x="28" y="278" width="271.36" height="8" rx="4" fill="#747d56"/>
+<rect x="28" y="278" width="424" height="8" rx="4" fill="#e8e1d1" opacity="0.48" filter="url(#fade-1)"/>
+<rect x="28" y="278" width="271.36" height="8" rx="4" fill="#747d56" opacity="0.48" filter="url(#fade-1)"/>
 <text x="28" y="315" font-size="18" fill="#303327">Relaxing atmosphere</text>
 <text x="452" y="315" text-anchor="end" font-size="18" font-weight="700" fill="#303327">45</text>
-<rect x="28" y="325" width="424" height="8" rx="4" fill="#e8e1d1"/>
-<rect x="28" y="325" width="190.8" height="8" rx="4" fill="#747d56"/>
+<rect x="28" y="325" width="424" height="8" rx="4" fill="#e8e1d1" opacity="0.24" filter="url(#fade-2)"/>
+<rect x="28" y="325" width="190.8" height="8" rx="4" fill="#747d56" opacity="0.24" filter="url(#fade-2)"/>
 </g></svg>
