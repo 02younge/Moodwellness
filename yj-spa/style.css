@@ -101,3 +101,6 @@ dialog::backdrop{background:#24221a80}
 #programs:has(.treatment-filters input[value="contour"]:checked) .treatment-menu [data-treatment-purpose]:not([data-treatment-purpose="contour"]),
 #programs:has(.treatment-filters input[value="face"]:checked) .treatment-menu [data-treatment-purpose]:not([data-treatment-purpose="face"]),
 #programs:has(.treatment-filters input:not([value="all"]):checked) :is(#program-list,[data-category="spa"]){display:none}
+
+.spa-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem;margin:1rem 0}
+.spa-gallery img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:.5rem;background:#ede8dc}
