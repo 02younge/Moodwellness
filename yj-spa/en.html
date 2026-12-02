@@ -4,15 +4,86 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>YJ SPA | Treatments in Gangnam, Seoul</title>
-<link rel="stylesheet" href="./style.css?v=practitioner-layout">
+<link rel="stylesheet" href="./style.css?v=treatment-menu">
 <script defer src="../vendor/supabase.js"></script>
-<script defer src="../visitor-en.js"></script>
+<script defer src="../visitor-en.js?v=treatment-menu"></script>
 </head>
 <body data-brand="spa">
 <header class="bar"><a class="brand" href="./en.html">YJ SPA</a><nav aria-label="Main navigation"><a href="#programs">Treatments</a><a href="#practitioners">Meet the practitioners</a><a href="#reviews">Customer reviews</a><a href="#visit">Booking &amp; directions</a><a href="./" hreflang="ko" lang="ko">한국어</a></nav></header>
 <main>
 <section class="hero"><div class="hero-copy"><h1>A quiet moment<br>for yourself</h1><p>Explore massage and body care at YJ SPA in Gangnam, Seoul.</p><a class="button primary" href="#programs">View treatments</a></div><img src="../recovery.jpg" alt="" width="800" height="800" fetchpriority="high"></section>
-<section class="section" id="programs"><h2>Treatments</h2><p>See available treatments, session lengths and prices.</p><div class="grid" data-category="spa" aria-live="polite">Loading treatments…</div><p><a class="button" href="../en.html#private">Explore private barre and Pilates at Mood Wellness</a></p></section>
+<section class="section" id="programs"><h2>Treatments</h2><p>See available treatments, session lengths and prices.</p><div class="grid treatment-menu">
+      <details class="card treatment-detail">
+        <summary>K-Beauty Facial &amp; Lymph Master</summary>
+        <dl class="treatment-options">
+          <div><dt>90 min · ₩330,000</dt><dd>Cleansing, deep cleansing, facial lymphatic care, ampoule, customized modeling mask and finishing care.</dd></div>
+        </dl>
+        <p class="eyebrow">VAT included</p>
+      </details>
+      <details class="card treatment-detail">
+        <summary>K-Beauty Body Recovery &amp; Lymph Care</summary>
+        <dl class="treatment-options">
+          <div><dt>90 min · ₩330,000</dt><dd>Body assessment, aromatherapy, lymphatic care, hands-on therapy, warmth and stretching.</dd></div>
+        </dl>
+        <p class="eyebrow">VAT included</p>
+      </details>
+      <details class="card treatment-detail">
+        <summary>K-Beauty Signature Full Body &amp; Facial</summary>
+        <dl class="treatment-options">
+          <div><dt>120 min · ₩550,000</dt><dd>Welcome touch, full-body therapy, lymphatic care, facial, scalp aromatherapy, stretching and finishing care.</dd></div>
+        </dl>
+        <p class="eyebrow">VAT included</p>
+      </details>
+      <details class="card treatment-detail">
+        <summary>Magic Slimming Therapy</summary>
+        <p>Combines radiofrequency (RF) and hands-on deep tissue therapy in targeted sessions.</p>
+        <dl class="treatment-options">
+          <div><dt>60 min · ₩220,000</dt><dd>Core · Choose one focus area: neck and shoulders, back and pelvis, calves, thighs and glutes, décolleté and arms, or abdomen and pelvis.</dd></div>
+          <div><dt>90 min · ₩330,000</dt><dd>Signature · Choose two focus areas from front upper, front lower, back upper or back lower body.</dd></div>
+          <div><dt>120 min · ₩440,000</dt><dd>Luxury Full Care · Intensive front and back full-body care.</dd></div>
+        </dl>
+      </details>
+      <details class="card treatment-detail">
+        <summary>Focused Spot Treatment</summary>
+        <dl class="treatment-options">
+          <div><dt>30 min · ₩110,000</dt><dd>Focused care for one area: back, hips, legs or chest.</dd></div>
+        </dl>
+      </details>
+      <details class="card treatment-detail">
+        <summary>Touching Therapy</summary>
+        <dl class="treatment-options">
+          <div><dt>60 min · ₩170,000</dt><dd>Front-body treatment with gentle lymphatic massage.</dd></div>
+          <div><dt>90 min · ₩220,000</dt><dd>Full-body treatment with gentle lymphatic massage.</dd></div>
+        </dl>
+      </details>
+      <details class="card treatment-detail">
+        <summary>Holistic Therapy</summary>
+        <dl class="treatment-options">
+          <div><dt>60 min · ₩170,000</dt><dd>Front-body Swedish massage with aromatic oil.</dd></div>
+          <div><dt>90 min · ₩220,000</dt><dd>Full-body Swedish massage with aromatic oil.</dd></div>
+        </dl>
+      </details>
+      <details class="card treatment-detail">
+        <summary>Deep Tissue Massage</summary>
+        <dl class="treatment-options">
+          <div><dt>60 min · ₩200,000</dt><dd>Choose upper body (front and back) or lower body (front and back).</dd></div>
+          <div><dt>90 min · ₩280,000</dt><dd>Choose two focus areas.</dd></div>
+          <div><dt>120 min · ₩350,000</dt><dd>Dry body stretching and aromatherapy myofascial massage.</dd></div>
+          <div><dt>150 min · ₩420,000</dt><dd>Dry body stretching and aromatherapy myofascial massage.</dd></div>
+        </dl>
+      </details>
+      <details class="card treatment-detail">
+        <summary>Romantic Refresh Therapy</summary>
+        <p>A body treatment combining lymphatic and Swedish techniques.</p>
+        <dl class="treatment-options">
+          <div><dt>60 min · ₩220,000</dt><dd>Front and back collagen bubble treatment with lymphatic and Swedish techniques.</dd></div>
+          <div><dt>90 min · ₩330,000</dt><dd>Aromatic mist or powder, Dead Sea salt body scrub and full-body bubble treatment.</dd></div>
+          <div><dt>120 min · ₩440,000</dt><dd>Aromatic mist or powder, Dead Sea salt scrub, bubble Swedish massage and hydrating body mask.</dd></div>
+          <div><dt>150 min · ₩500,000</dt><dd>Full-body ritual with Swedish massage, hydrating body mask and facial treatment.</dd></div>
+        </dl>
+      </details>
+    </div>
+    <div class="grid" data-category="spa" aria-live="polite">Loading treatments…</div><p><a class="button" href="../en.html#private">Explore private barre and Pilates at Mood Wellness</a></p></section>
   <section class="section" id="practitioners" aria-labelledby="practitioners-title">
     <h2 id="practitioners-title">Meet the practitioners</h2>
     <p>Explore each practitioner’s specialties and book with them on Naver.</p>

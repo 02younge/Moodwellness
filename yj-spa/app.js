@@ -43,8 +43,8 @@ function options(form,label,name,values,value){
   return select;
 }
 function programCard(program){
-  const card = node('article','','card');
-  card.append(node('p',categories[program.category],'eyebrow'),node('h3',program.title),node('p',program.practitioner));
+  const card = node('details','','card treatment-detail');
+  card.append(node('summary',program.title),node('p',categories[program.category],'eyebrow'),node('p',program.practitioner));
   if(program.duration!=null || program.price!=null){
     const info = [program.duration!=null?`${program.duration}분`:'',program.price!=null?`${Number(program.price).toLocaleString('ko-KR')}원`:''];
     card.append(node('p',info.filter(Boolean).join(' · ')));
@@ -57,7 +57,7 @@ function programCard(program){
       photo.src=data.signedUrl;
       photo.alt=program.title+' 프로그램 사진';
       photo.loading='lazy';
-      card.prepend(photo);
+      card.querySelector('summary').after(photo);
     });
   }
   return card;
@@ -66,7 +66,7 @@ async function showPublic(){
   const list=document.querySelector('#program-list');
   const result=await db?.from(table).select(fields).eq('status','approved').order('created_at',{ascending:false});
   if(!result || result.error){list.textContent='프로그램을 불러오지 못했어요. 잠시 후 다시 확인해 주세요.';return;}
-  if(!result.data.length){list.textContent='공개된 프로그램을 준비 중이에요. 예약 문의는 네이버 플레이스에서 하실 수 있어요.';return;}
+  if(!result.data.length){list.replaceChildren();return;}
   list.replaceChildren(...result.data.map(programCard));
 }
 function login(){

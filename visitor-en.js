@@ -36,9 +36,9 @@ function paragraph(text){
   return item;
 }
 function card(row, spa){
-  const item = document.createElement('article');
-  item.className = 'card';
-  const heading = document.createElement('h3');
+  const item = document.createElement(spa ? 'details' : 'article');
+  item.className = spa ? 'card treatment-detail' : 'card';
+  const heading = document.createElement(spa ? 'summary' : 'h3');
   heading.textContent = englishTitle(row.title);
   item.append(heading);
   const details = [];
@@ -48,6 +48,11 @@ function card(row, spa){
     details.push({recruiting:'Open for inquiries',full:'Full · waitlist available',upcoming:'Coming soon'}[row.status] || '');
   }
   if(details.filter(Boolean).length)item.append(paragraph(details.filter(Boolean).join(' · ')));
+  if(spa && row.description) {
+    const copy = paragraph(row.description);
+    copy.lang = 'ko';
+    item.append(copy);
+  }
   if(!spa && descriptions[row.title])item.append(paragraph(descriptions[row.title]));
   return item;
 }
@@ -55,7 +60,7 @@ async function loadPrograms(){
   const spa = document.body.dataset.brand === 'spa';
   const lists = document.querySelectorAll('[data-category]');
   const query = spa
-    ? client?.from('yj_spa_programs').select('title,duration,price,status').eq('status','approved').order('created_at',{ascending:false})
+    ? client?.from('yj_spa_programs').select('title,duration,price,status,description').eq('status','approved').order('created_at',{ascending:false})
     : client?.from('mw_programs').select('title,category,duration_minutes,status').eq('published',true).eq('approval_status','approved').in('category',['private','regular','oneday']).neq('status','ended').order('title');
   try{
     const result = await query;
@@ -63,7 +68,8 @@ async function loadPrograms(){
     for(const list of lists){
       const rows = spa ? result.data : result.data.filter(row=>row.category===list.dataset.category);
       if(rows.length)list.replaceChildren(...rows.map(row=>card(row,spa)));
-      else list.textContent = spa ? 'Treatments are being prepared. Please check Naver Place for booking.' : 'No classes are currently listed in this category.';
+      else if(spa)list.replaceChildren();
+      else list.textContent = 'No classes are currently listed in this category.';
     }
   }catch{
     for(const list of lists)list.textContent='The list could not be loaded. Please use the booking or inquiry links on this page.';
