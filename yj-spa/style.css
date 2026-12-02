@@ -46,7 +46,9 @@ dialog::backdrop{background:#24221a80}
 .visit-details{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:.75rem 1.25rem;flex-basis:100%;margin:0;padding:1rem 0;border-block:1px solid var(--line)}
 .visit-details dt{font-weight:650}
 .visit-details dd{margin:.25rem 0 0;color:var(--muted)}
-.practitioners{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.practitioners{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:980px){.practitioners{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.practitioners{grid-template-columns:minmax(0,1fr)}}
 .practitioner{display:flex;flex-direction:column}
 .practitioner img{aspect-ratio:1;max-inline-size:100%;object-position:center}
 .practitioner ul{margin:0 0 1.25rem;padding-inline-start:1.25rem}
