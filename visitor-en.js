@@ -66,7 +66,7 @@ async function loadPrograms(){
     const result = await query;
     if(!result || result.error)throw Error();
     for(const list of lists){
-      const rows = spa ? result.data : result.data.filter(row=>row.category===list.dataset.category);
+      const rows = spa ? (window.mergeSpaTreatmentOptions?.(result.data,'en') ?? result.data) : result.data.filter(row=>row.category===list.dataset.category);
       if(rows.length)list.replaceChildren(...rows.map(row=>card(row,spa)));
       else if(spa)list.replaceChildren();
       else list.textContent = 'No classes are currently listed in this category.';

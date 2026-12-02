@@ -67,7 +67,7 @@ async function showPublic(){
   const result=await db?.from(table).select(fields).eq('status','approved').order('created_at',{ascending:false});
   if(!result || result.error){list.textContent='프로그램을 불러오지 못했어요. 잠시 후 다시 확인해 주세요.';return;}
   if(!result.data.length){list.replaceChildren();return;}
-  list.replaceChildren(...result.data.map(programCard));
+  list.replaceChildren(...(window.mergeSpaTreatmentOptions?.(result.data,'ko') ?? result.data).map(programCard));
 }
 function login(){
   const form=node('form','','editor');
