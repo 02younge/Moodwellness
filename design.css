@@ -49,3 +49,60 @@ p,.description,.schedule,.note,.price,.mw-detail-copy,.mw-card-body,.mw-muted,.e
 .mw-conversion-card:focus-visible{outline:2px solid #8b714d;outline-offset:3px}
 @media(max-width:950px){.mw-conversion-hub{padding:42px 28px}.mw-conversion-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.mw-conversion-hub{padding:36px 20px}.mw-conversion-grid{gap:10px}.mw-conversion-card{min-height:175px;padding:18px 13px}.mw-conversion-card strong{font-size:16px}.mw-conversion-card>span:not(.eyebrow){font-size:11px}.mw-conversion-card em{font-size:11px;padding-top:14px}}
+
+
+/* December accessibility and visual polish — contact page first. */
+.header>nav a{color:#454137;font-weight:600;text-decoration:none;border-radius:999px;padding:9px 13px;line-height:1.6;transition:background-color .18s,color .18s}
+.header>nav a:hover{background:#e9e4d7;color:#282820;text-decoration:none}
+.header>nav a[aria-current="page"]{background:#484c3c;color:#fffdf7!important;box-shadow:none;text-decoration:none}
+.header>nav a[href="#contact"]:not([aria-current="page"]){border:1px solid #bab3a2;background:#f9f6ed;color:#353a2c}
+.header>nav a[href="#contact"][aria-current="page"]{border:1px solid #484c3c}
+.header>nav a:focus-visible,.mw-program-nav a:focus-visible{outline:3px solid #758c73;outline-offset:2px}
+#contact.mw-contact-page{background:#47493d;color:#fffdf6;padding:80px clamp(24px,6vw,80px) 86px;min-height:60vh}
+#contact .eyebrow{color:#e3e7ce;opacity:1;font-weight:700;letter-spacing:.13em}
+#contact h2{font-size:clamp(35px,5vw,55px);color:#fffdf6;line-height:1.35;margin:10px auto 17px}
+#contact p{color:#f4f1e8;line-height:1.85}
+#contact .mw-contact-help{max-width:540px;font-size:15px;margin:22px auto 25px;color:#f4f1e8}
+#contact .mw-contact-help strong{color:#ffffff}
+#contact .button{display:inline-flex;align-items:center;justify-content:center;min-height:50px;background:#f8f6ed;color:#32382d!important;border:1px solid #f8f6ed;font-size:14px;font-weight:700;box-shadow:0 8px 22px #171a1225;text-decoration:none;padding:13px 24px;border-radius:999px}
+#contact .button:hover{background:#e2e7d3;color:#22291f!important;border-color:#e2e7d3}
+#contact .button:focus-visible{outline:3px solid #e4edd3;outline-offset:3px}
+#contact .mw-collaboration-entry{margin:34px auto 0;padding:24px 22px;background:#ffffff10;border:1px solid #ffffff35;border-radius:13px;max-width:680px}
+#contact .mw-collaboration-entry p{margin:0 0 16px;font-size:14px}
+#contact .contact-grid{border-top:1px solid #ffffff61;gap:14px;margin-top:38px;padding-top:26px;text-align:left}
+#contact .contact-grid>div{border-radius:10px;padding:17px 18px;background:#ffffff0d;border:1px solid #ffffff25;min-width:0}
+#contact .contact-grid p{font-size:14px;margin-top:9px;overflow-wrap:anywhere}
+#contact .contact-grid a{color:#fffdf6;text-decoration:underline;text-underline-offset:4px}
+#contact .contact-grid a:hover{color:#e0f0d4}
+#contact .mw-map-link{display:inline-flex;margin-top:12px;padding:7px 0;color:#edf7df;text-decoration:underline;text-underline-offset:4px;font-size:13px;font-weight:600}
+#contact .mw-map-link:hover{color:#ffffff}
+.mw-conversion-card{background:#fcfaf4;border-color:#d5cebd;box-shadow:0 6px 18px #302d2510;gap:3px}
+.mw-conversion-card:hover{background:#fffdf7;box-shadow:0 14px 28px #302d2517}
+.mw-conversion-card .eyebrow{color:#645e51;font-weight:700}
+.mw-conversion-card strong{color:#39362e;line-height:1.45}
+.mw-conversion-card em{color:#3c4d3a}
+.mw-conversion-lead{font-size:15px;color:#554f43}
+.section-heading p{color:#565144}
+.program-card .description,.mw-card-body,.mw-detail-copy{line-height:1.85}
+.mw-program-row{padding:16px 12px;border-radius:8px}
+.mw-program-row:hover{background:#f5f1e7}
+.mw-row-title{font-weight:600}
+@media(max-width:960px){
+  .header>nav{justify-content:flex-start;gap:7px;overflow-x:auto;overscroll-behavior-inline:contain;padding:8px 3px;scrollbar-width:thin}
+  .header>nav a{font-size:13px;min-height:40px;display:inline-flex;align-items:center;padding:8px 12px}
+  #contact.mw-contact-page{padding:60px 28px 70px}
+}
+@media(max-width:600px){
+  .header>nav{width:100%;gap:6px}
+  .header>nav a{font-size:12px;padding:9px 12px;white-space:nowrap}
+  #contact.mw-contact-page{padding:46px 20px 64px}
+  #contact h2{font-size:34px}
+  #contact .mw-contact-help{font-size:14px}
+  #contact .button{width:100%;max-width:370px}
+  #contact .mw-collaboration-entry{padding:19px 16px}
+  #contact .contact-grid{grid-template-columns:1fr;gap:10px}
+  #contact .contact-grid>div{padding:15px 17px}
+  .mw-conversion-lead{font-size:14px}
+  .mw-conversion-card{min-height:178px}
+  .mw-program-row{padding:14px 9px}
+}
