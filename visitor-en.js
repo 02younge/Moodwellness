@@ -46,6 +46,8 @@ function card(row, spa){
   if(spa && row.price != null)details.push('₩'+Number(row.price).toLocaleString('en-US'));
   if(!spa){
     details.push({recruiting:'Open for inquiries',full:'Full · waitlist available',upcoming:'Coming soon'}[row.status] || '');
+    if(row.normal_price != null)details.push('Published class price ₩'+Number(row.normal_price).toLocaleString('en-US'));
+    if(row.trial_status === 'available')details.push('Trial available · confirm with instructor');
   }
   if(details.filter(Boolean).length)item.append(paragraph(details.filter(Boolean).join(' · ')));
   if(spa && row.description) {
@@ -54,6 +56,13 @@ function card(row, spa){
     item.append(copy);
   }
   if(!spa && descriptions[row.title])item.append(paragraph(descriptions[row.title]));
+  if(!spa){
+    const action=document.createElement('a');
+    action.className='button';
+    action.href='./#'+(row.category==='regular'?'crew':row.category);
+    action.textContent='View details & contact';
+    item.append(action);
+  }
   return item;
 }
 async function loadPrograms(){
@@ -62,7 +71,7 @@ async function loadPrograms(){
   const lists = document.querySelectorAll('[data-category]');
   const query = spa
     ? client?.from('yj_spa_programs').select('title,duration,price,status,description').eq('status','approved').order('created_at',{ascending:false})
-    : client?.from('mw_programs').select('title,category,duration_minutes,status').eq('published',true).eq('approval_status','approved').in('category',['private','regular','oneday']).neq('status','ended').order('title');
+    : client?.from('mw_programs').select('title,category,duration_minutes,status,normal_price,trial_status').eq('published',true).eq('approval_status','approved').in('category',['private','regular','oneday']).neq('status','ended').order('title');
   try{
     const result = await query;
     if(!result || result.error)throw Error();
