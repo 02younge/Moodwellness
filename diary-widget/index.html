@@ -135,6 +135,12 @@ html.app-mode .shell{display:none!important}
 .a-conn[data-state="live"]{background:#E8F6EE;border-color:#CBEAD9;color:#2B8757}
 .a-conn[data-state="demo"]{background:#FFF4E2;border-color:#F4E0BE;color:#A8731F}
 .a-conn.pulse{animation:apulse 1s ease 1}
+.a-sync{font-size:11px;font-weight:600;color:#7E90A4;padding:5px 9px;border-radius:9px;background:#F1F6FB;border:1px solid #E3ECF5;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.a-sync[hidden]{display:none}
+.a-sync[data-state="saved"]{color:#2B8757;background:#EDF8F1;border-color:#D3EDDF}
+.a-sync[data-state="saving"],.a-sync[data-state="loading"]{color:#2F6FD0;background:#EAF2FD;border-color:#D3E3F8}
+.a-sync[data-state="error"]{color:#B3475A;background:#FDEEF0;border-color:#F6D6DC;cursor:pointer}
+.a-sync[data-state="demo"]{color:#A8731F;background:#FFF4E2;border-color:#F4E0BE}
 @keyframes apulse{0%,100%{box-shadow:none}50%{box-shadow:0 0 0 4px rgba(63,130,224,.25)}}
 .a-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#EAF2FD;border:1px solid var(--blue-line);color:#3F67A0;border-radius:14px;padding:9px 14px;margin-bottom:12px;font-size:12px}
 .a-banner[hidden]{display:none}
@@ -781,6 +787,7 @@ html.app-mode .quad[data-priority="3"]{background:#F2EFF9;border-color:#E4DEF2}
     <header class="app-top">
       <h1 id="aTitle">홈</h1>
       <div class="app-top-right">
+        <span id="aSync" class="a-sync" role="status" aria-live="polite" hidden></span>
         <button type="button" id="aAuth" class="a-conn" data-state="locked">노션 연결</button>
         <button type="button" id="aRefreshTop" class="icon-btn" aria-label="새로고침" title="새로고침">↻</button>
         <div class="scope-seg" id="aScope" role="group" aria-label="범위">
@@ -1062,8 +1069,8 @@ function storeKey(k){try{localStorage.setItem(KEY_STORE,k)}catch{}}
 function forgetKey(){try{localStorage.removeItem(KEY_STORE)}catch{}}
 async function api(body){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','x-diary-key':access},body:JSON.stringify(body),cache:'no-store'});let j={};try{j=await r.json()}catch{};if(!r.ok){const err=Error(j.error||'연결 오류');err.status=r.status;throw err}return j}
 function markStatus(s){$('notice').textContent=s;$('banner').hidden=false}
-function lock(keepKey){mode='locked';access='';if(!keepKey)forgetKey();data={tasks:[],projects:[],events:[],memos:[]};projectFilter='all';markStatus('노션 연결 전입니다. 실제 데이터는 표시하지 않습니다.');render()}
-async function load(){if(mode!=='live')return;busy=true;markStatus('노션에서 최신 데이터를 불러오는 중…');try{const d=await api({action:'load'});if(mode!=='live')return;data=d;$('banner').hidden=true;render();toast('노션 데이터 동기화 완료');shareState()}catch(e){if(mode!=='live')throw e;markStatus('연결 실패 · '+e.message+' (기존 화면이 있다면 최신 상태가 아닐 수 있어요)');throw e}finally{busy=false;render()}}
+function lock(keepKey){try{window.__dgSync&&window.__dgSync.beforeLeave&&window.__dgSync.beforeLeave()}catch(_){}mode='locked';access='';if(!keepKey)forgetKey();data={tasks:[],projects:[],events:[],memos:[]};projectFilter='all';markStatus('노션 연결 전입니다. 실제 데이터는 표시하지 않습니다.');try{window.__dgSync&&window.__dgSync.reset&&window.__dgSync.reset()}catch(_){}render()}
+async function load(){if(mode!=='live')return;busy=true;try{window.__dgSync&&window.__dgSync.beforeLoad&&window.__dgSync.beforeLoad()}catch(_){}markStatus('노션에서 최신 데이터를 불러오는 중…');try{const d=await api({action:'load'});if(mode!=='live')return;data=d;try{window.__dgSync&&window.__dgSync.afterLoad&&window.__dgSync.afterLoad(d)}catch(err){console.error(err)}if(d&&Array.isArray(d.warnings)&&d.warnings.length)console.warn('확장 동기화 경고:',d.warnings.join(' / '));$('banner').hidden=true;render();toast('노션 데이터 동기화 완료');shareState()}catch(e){if(mode!=='live')throw e;try{window.__dgSync&&window.__dgSync.loadFailed&&window.__dgSync.loadFailed(e)}catch(_){}markStatus('연결 실패 · '+e.message+' (기존 화면이 있다면 최신 상태가 아닐 수 있어요)');throw e}finally{busy=false;render()}}
 async function autoConnect(){
 if(mode!=='locked')return;
 const saved=readStoredKey();if(!saved)return;
@@ -1079,7 +1086,7 @@ render();
 }
 }
 async function mutate(kind,id,fields){if(!enabled()){toast('먼저 노션에 연결하거나 체험 모드를 시작하세요.');return false}busy=true;try{let item;if(mode==='live'){item=(await api({action:id?'update':'create',kind,id,fields})).item}else{item={...(id?find(id):{id:crypto.randomUUID(),kind,done:false,hold:false,priority:0,created:new Date().toISOString()}),...fields}}const key=kind==='task'?'tasks':kind==='event'?'events':kind==='memo'?'memos':'projects';if(id)data[key]=data[key].map(x=>x.id===id?item:x);else data[key].push(item);toast(mode==='live'?'노션에 저장했어요':'체험 데이터 변경');if(mode==='live')shareChanges([{key,item}]);return true}catch(e){toast('저장 실패 · '+e.message);return false}finally{busy=false;render()}}
-function demo(){access='';mode='demo';projectFilter='all';const p=[{id:'demo-1',kind:'project',title:'브랜드 기획',area:'개인·일상',status:'진행 중',note:'새로운 프로젝트',date:{start:plus(today,-2),end:plus(today,4)}},{id:'demo-2',kind:'project',title:'클래스 준비',area:'무드웰니스 스튜디오',status:'진행 중',note:'다음 프로그램 준비',date:{start:plus(today,2),end:plus(today,8)}}];data={projects:p,tasks:[{id:'demo-t1',kind:'task',title:'기획안 초안 작성',priority:0,project:p[0].id,date:{start:today+'T10:00:00+09:00'},order:1},{id:'demo-t2',kind:'task',title:'프로그램 아이디어 정리',priority:1,project:p[1].id,date:{start:today},order:2},{id:'demo-t3',kind:'task',title:'확인 메시지 답장',priority:2,project:p[0].id},{id:'demo-t4',kind:'task',title:'참고 자료 모으기',priority:3,project:p[1].id},{id:'demo-t5',kind:'task',title:'이번 주 목표 정리',priority:1,done:true,project:p[0].id}],events:[{id:'demo-e1',kind:'event',title:'기획 미팅',project:p[0].id,date:{start:today+'T14:00:00+09:00',end:today+'T15:00:00+09:00'}}]};data.events.push({id:'demo-g1',kind:'event',title:'외부 미팅 (예시)',googleCalendar:'업무 캘린더',googleLinked:true,date:{start:today+'T16:00:00+09:00',end:today+'T17:00:00+09:00'}},{id:'demo-g2',kind:'event',title:'개인 일정 (예시)',googleCalendar:'개인 캘린더',googleLinked:true,date:{start:plus(today,2)}});calExcluded.clear();data.memos=[{id:'demo-m1',kind:'memo',title:'새로운 콘텐츠 주제 떠올리기',category:'미분류',created:new Date().toISOString()},{id:'demo-m2',kind:'memo',title:'좋아하는 문장 모아 두기',category:'메모',created:new Date().toISOString()}];memoScope='today';memoCategory='all';markStatus('체험 모드 · 아래는 예시이며 노션과 연결되지 않습니다. 새로고침하면 초기화됩니다.');render()}
+function demo(){try{window.__dgSync&&window.__dgSync.beforeLeave&&window.__dgSync.beforeLeave()}catch(_){}access='';mode='demo';projectFilter='all';const p=[{id:'demo-1',kind:'project',title:'브랜드 기획',area:'개인·일상',status:'진행 중',note:'새로운 프로젝트',date:{start:plus(today,-2),end:plus(today,4)}},{id:'demo-2',kind:'project',title:'클래스 준비',area:'무드웰니스 스튜디오',status:'진행 중',note:'다음 프로그램 준비',date:{start:plus(today,2),end:plus(today,8)}}];data={projects:p,tasks:[{id:'demo-t1',kind:'task',title:'기획안 초안 작성',priority:0,project:p[0].id,date:{start:today+'T10:00:00+09:00'},order:1},{id:'demo-t2',kind:'task',title:'프로그램 아이디어 정리',priority:1,project:p[1].id,date:{start:today},order:2},{id:'demo-t3',kind:'task',title:'확인 메시지 답장',priority:2,project:p[0].id},{id:'demo-t4',kind:'task',title:'참고 자료 모으기',priority:3,project:p[1].id},{id:'demo-t5',kind:'task',title:'이번 주 목표 정리',priority:1,done:true,project:p[0].id}],events:[{id:'demo-e1',kind:'event',title:'기획 미팅',project:p[0].id,date:{start:today+'T14:00:00+09:00',end:today+'T15:00:00+09:00'}}]};data.events.push({id:'demo-g1',kind:'event',title:'외부 미팅 (예시)',googleCalendar:'업무 캘린더',googleLinked:true,date:{start:today+'T16:00:00+09:00',end:today+'T17:00:00+09:00'}},{id:'demo-g2',kind:'event',title:'개인 일정 (예시)',googleCalendar:'개인 캘린더',googleLinked:true,date:{start:plus(today,2)}});calExcluded.clear();data.memos=[{id:'demo-m1',kind:'memo',title:'새로운 콘텐츠 주제 떠올리기',category:'미분류',created:new Date().toISOString()},{id:'demo-m2',kind:'memo',title:'좋아하는 문장 모아 두기',category:'메모',created:new Date().toISOString()}];memoScope='today';memoCategory='all';markStatus('체험 모드 · 아래는 예시이며 노션과 연결되지 않습니다. 새로고침하면 초기화됩니다.');try{window.__dgSync&&window.__dgSync.reset&&window.__dgSync.reset()}catch(_){}render()}
 function button(txt,fn,cls){const b=el('button',cls,txt);b.type='button';b.onclick=fn;return b}const sorted=ts=>[...ts].sort((a,b)=>(a.order??999999)-(b.order??999999)||(a.date?.start||'').localeCompare(b.date?.start||''));
 function card(t,updown=false){const c=el('div','task'+(t.done?' done':''));c.draggable=enabled();c.ondragstart=e=>{drag={id:t.id,kind:t.kind,field:'date'};e.dataTransfer.setData('text/plain',t.id)};c.ondragend=()=>drag=null;c.ondragover=e=>{if(drag?.kind==='task'){e.preventDefault()}};c.ondrop=async e=>{e.preventDefault();e.stopPropagation();const a=find(drag?.id);drag=null;if(a&&a.id!==t.id&&a.kind==='task'){await mutate('task',a.id,{priority:t.priority,order:(t.order??100)-.5})}};const check=button(t.done?'✓':'',()=>mutate('task',t.id,{done:!t.done,...(!t.done?{hold:false}:{})}),'check');check.setAttribute('aria-label',t.done?'완료 취소':'완료');const name=button(t.title,()=>edit(t.kind,t),'name');const proj=project(t.project);if(proj)name.append(el('small','mini',proj.title));c.append(check,name,button(t.hold?'재개':'Ⅱ',()=>mutate('task',t.id,{hold:!t.hold,done:false}),'hold'));if(updown){let ob=el('div','order-buttons');ob.append(button('▲',()=>shiftOrder(t,-1)),button('▼',()=>shiftOrder(t,1)));c.append(ob)}return c}
 async function shiftOrder(t,dir){const rows=sorted(data.tasks.filter(x=>match(x)&&dayOf(x.date?.start)===today&&!x.done&&!x.hold)),i=rows.findIndex(x=>x.id===t.id),other=rows[i+dir];if(!other)return;let a=t.order??i+1,b=other.order??i+dir+1;if(a===b){a=i+1;b=i+dir+1}if(await mutate('task',t.id,{order:b}))await mutate('task',other.id,{order:a})}
@@ -1225,8 +1232,8 @@ function loadAS(){
 }
 const AS=loadAS();
 let saveTimer=null;
-function saveAS(){ clearTimeout(saveTimer); saveTimer=setTimeout(()=>{ try{ localStorage.setItem(AKEY,JSON.stringify(AS)) }catch{} },120) }
-function saveNow(){ clearTimeout(saveTimer); try{ localStorage.setItem(AKEY,JSON.stringify(AS)) }catch{} }
+function saveAS(){ clearTimeout(saveTimer); saveTimer=setTimeout(()=>{ try{ localStorage.setItem(AKEY,JSON.stringify(AS)) }catch{}; dgSyncTouch(); },120) }
+function saveNow(){ clearTimeout(saveTimer); try{ localStorage.setItem(AKEY,JSON.stringify(AS)) }catch{}; dgSyncTouch(); }
 window.addEventListener('pagehide',saveNow);
 
 /* ---------- small helpers ---------- */
@@ -1436,7 +1443,7 @@ function renderOrder(){
     const slotBox=el('div','slot-btns');
     PERIODS.forEach(([k,label])=>{
       const b=el('button','slot-btn'+(AS.slots[t.id]===k?' on':''),label); b.type='button';
-      b.onclick=()=>{ if(!enabled()){ needConn(); return } if(AS.slots[t.id]===k) delete AS.slots[t.id]; else AS.slots[t.id]=k; saveNow(); renderApp(); };
+      b.onclick=()=>{ if(!enabled()){ needConn(); return } const next=(AS.slots[t.id]===k)?null:k; if(next) AS.slots[t.id]=next; else delete AS.slots[t.id]; saveNow(); renderApp(); if(mode==='live') dgPushMeta('task',t.id,{timeSlot:next}); };
       slotBox.append(b);
     });
     const up=el('button','icon-btn sm','▲'); up.type='button'; up.setAttribute('aria-label','위로'); up.disabled=i===0; up.onclick=()=>shiftDayOrder(t,-1);
@@ -2205,7 +2212,9 @@ function calSelectDay(d){
 async function calSetPri(t,p){
   if(!enabled()){ needConn(); return }
   AS.calPri[t.id]=p; saveNow();
-  if(normPriority(t)!==p-1){ await mutate('task',t.id,{priority:p-1}) }
+  const pr=(normPriority(t)!==p-1)?{priority:p-1}:{};
+  if(mode==='live'){ await dgPushMeta('task',t.id,{rank:p,...pr}); }
+  else if(Object.keys(pr).length){ await mutate('task',t.id,pr) }
   renderCal();
 }
 async function calDelete(item){
@@ -2219,10 +2228,12 @@ async function calDelete(item){
   const key=item.kind==='event'?'events':'tasks';
   data[key]=data[key].filter(x=>x.id!==item.id);
   delete AS.calCat[item.id]; delete AS.calPri[item.id]; delete AS.calLinks[item.id];
-  if(item.kind==='event'){ Object.keys(AS.calLinks).forEach(tid=>{ if(AS.calLinks[tid]===item.id) delete AS.calLinks[tid] }) }
+  const orphanKids=[];
+  if(item.kind==='event'){ Object.keys(AS.calLinks).forEach(tid=>{ if(AS.calLinks[tid]===item.id){ delete AS.calLinks[tid]; orphanKids.push(tid) } }) }
   AS.unclassified=(AS.unclassified||[]).filter(id=>id!==item.id);
   if(calChildFor===item.id) calChildFor=null;
   saveNow(); toast('삭제했어요'); renderCal();
+  if(mode==='live') orphanKids.forEach(tid=>{ dgPushMeta('task',tid,{parentEventId:null}) });
 }
 function startChildAdd(evId,zone){
   if(!enabled()){ needConn(); return }
@@ -2254,7 +2265,8 @@ function calChildForm(ev,zone){
     if(!enabled()){ needConn(); return }
     const before=new Set(data.tasks.map(t=>t.id));
     const startDay=dayOf(ev.date&&ev.date.start)||AS.calSel;
-    const ok=await mutate('task',null,{title:title.slice(0,250),priority:1,date:{start:startDay},note:''});
+    const evCatName=calCatDef(calCatOf(ev)).name;
+    const ok=await mutate('task',null,{title:title.slice(0,250),priority:1,date:{start:startDay},note:'',parentEventId:ev.id,category:evCatName,rank:2});
     if(!ok) return;
     const added=data.tasks.find(t=>!before.has(t.id));
     if(added){ AS.calLinks[added.id]=ev.id; AS.calCat[added.id]=calCatOf(ev); AS.calPri[added.id]=2; saveNow() }
@@ -2425,7 +2437,7 @@ function calCatSelect(item){
   const s=el('select','cal-catsel'); s.setAttribute('aria-label','카테고리');
   calCats().forEach(c=>{ const o=el('option','',c.name); o.value=c.id; s.append(o) });
   s.value=calCatOf(item);
-  s.onchange=()=>{ AS.calCat[item.id]=s.value; saveNow(); renderCal() };
+  s.onchange=()=>{ AS.calCat[item.id]=s.value; saveNow(); renderCal(); if(mode==='live') dgPushMeta(item.kind,item.id,{category:calCatDef(s.value).name}); };
   s.onclick=e=>e.stopPropagation();
   return s;
 }
@@ -2592,12 +2604,12 @@ async function calComposeSubmit(d){
   let ok=false;
   if(type==='event'){
     const tm=(calDraft.time||'').trim();
-    ok=await mutate('event',null,{title:title.slice(0,250),date:{start:d+(tm?'T'+tm+':00+09:00':'')},note:'',project:null});
+    ok=await mutate('event',null,{title:title.slice(0,250),date:{start:d+(tm?'T'+tm+':00+09:00':'')},note:'',project:null,category:calCatDef(catVal).name});
     if(ok){ const added=data.events.find(x=>!before.has(x.id)); if(added) AS.calCat[added.id]=catVal }
   } else {
     const pri=Number(calDraft.pri)||1;
     const link=ls?ls.value:'';
-    ok=await mutate('task',null,{title:title.slice(0,250),priority:pri-1,date:{start:d},note:''});
+    ok=await mutate('task',null,{title:title.slice(0,250),priority:pri-1,date:{start:d},note:'',category:calCatDef(catVal).name,rank:pri,...(link?{parentEventId:link}:{})});
     if(ok){
       const added=data.tasks.find(x=>!before.has(x.id));
       if(added){ AS.calCat[added.id]=catVal; AS.calPri[added.id]=pri; if(link) AS.calLinks[added.id]=link }
@@ -2822,6 +2834,7 @@ function renderApp(){
   const a=$('aAuth');
   a.textContent=mode==='live'?'노션 연결됨':mode==='demo'?'체험 모드':'노션 연결';
   a.dataset.state=mode;
+  try{ dgRenderSync() }catch(_){}
   const db=$('aBannerDemo'); if(db) db.hidden=(mode==='demo');
   if(AS.tab==='home') renderHome();
   else if(AS.tab==='calendar') renderCal();
@@ -2966,6 +2979,253 @@ function startDemo(){
   renderApp();
   toast('체험 모드 · 예시 데이터로 둘러보는 중이에요.');
 }
+
+/* ---------- full Notion sync (app_state + 캘린더 확장 메타) ---------- */
+const AZ_KEYS=['motto','weekNotes','monthGoals','monthReflect','dLines','diary','reviews','habitDefs','habits','money','goods','briefings','worklogs','deadlines'];
+const AZ_GROUPS={goals:['motto','weekNotes','monthGoals','monthReflect','dLines','diary','reviews'],habits:['habitDefs','habits'],ledger:['money','goods'],logs:['briefings','worklogs'],deadlines:['deadlines']};
+const AZ_KEY_GROUP={}; Object.keys(AZ_GROUPS).forEach(g=>AZ_GROUPS[g].forEach(k=>{ AZ_KEY_GROUP[k]=g }));
+const AZ_DEBOUNCE=1000;
+let appStateLoaded=false, syncInFlight=false, syncTimer=null, syncState='idle', syncError='', metaError='', lastSavedAt=0, lastStats=null, serverDefsMissing=false, dgApplying=false, syncLoading=false, dgEpoch=0;
+let pendingKeys=new Set(), syncBaseline={}, blockedGroups=new Set(), metaRetry=[];
+const dgClone=v=>JSON.parse(JSON.stringify(v===undefined?null:v));
+function dgStable(v){
+  if(v===null||typeof v!=='object') return JSON.stringify(v);
+  if(Array.isArray(v)) return '['+v.map(dgStable).join(',')+']';
+  return '{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+dgStable(v[k])).join(',')+'}';
+}
+const dgIsPlain=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+function dgStrMap(v){ const o={}; if(dgIsPlain(v)) Object.keys(v).forEach(k=>{ if(typeof v[k]==='string') o[k]=v[k] }); return o }
+function dgNormValue(k,v){
+  if(k==='motto') return typeof v==='string'?v:'';
+  if(k==='weekNotes'||k==='dLines'||k==='diary'||k==='reviews'||k==='monthReflect') return dgStrMap(v);
+  if(k==='monthGoals'){
+    const o={};
+    if(dgIsPlain(v)) Object.keys(v).forEach(ym=>{
+      const arr=Array.isArray(v[ym])?v[ym]:[];
+      o[ym]=arr.filter(x=>x&&typeof x==='object').map(x=>({id:String(x.id||x.widgetId||''),text:typeof x.text==='string'?x.text:String(x.text==null?'':x.text),done:!!x.done}));
+    });
+    return o;
+  }
+  if(k==='habitDefs') return Array.isArray(v)?v.filter(h=>h&&typeof h.id==='string'&&typeof h.name==='string').map(h=>({id:h.id,name:h.name})):[];
+  if(k==='habits'){
+    const o={};
+    if(dgIsPlain(v)) Object.keys(v).forEach(wk=>{
+      const w=v[wk]; if(!dgIsPlain(w)) return;
+      const w2={};
+      Object.keys(w).forEach(hid=>{ const c=w[hid]; if(!dgIsPlain(c)) return; const c2={}; Object.keys(c).forEach(dt=>{ if(c[dt]) c2[dt]=true }); if(Object.keys(c2).length) w2[hid]=c2 });
+      if(Object.keys(w2).length) o[wk]=w2;
+    });
+    return o;
+  }
+  if(k==='money') return Array.isArray(v)?v.filter(x=>x&&typeof x==='object').map(x=>({id:String(x.id||''),date:String(x.date||''),type:x.type==='income'?'income':'expense',category:String(x.category||''),title:String(x.title||''),amount:Number(x.amount)||0,...(x.created==null?{}:{created:x.created})})).filter(x=>x.id):[];
+  if(k==='goods') return Array.isArray(v)?v.filter(x=>x&&typeof x==='object').map(x=>({id:String(x.id||''),date:String(x.date||''),name:String(x.name||''),qty:Number(x.qty)||1,price:Number(x.price)||0,cost:Number(x.cost)||0,channel:String(x.channel||''),...(x.created==null?{}:{created:x.created})})).filter(x=>x.id):[];
+  if(k==='briefings') return Array.isArray(v)?v.filter(x=>x&&typeof x==='object').map(x=>({id:String(x.id||''),date:String(x.date||''),title:String(x.title||''),body:String(x.body||''),...(x.created==null?{}:{created:x.created})})).filter(x=>x.id):[];
+  if(k==='worklogs') return Array.isArray(v)?v.filter(x=>x&&typeof x==='object').map(x=>({id:String(x.id||''),date:String(x.date||''),title:String(x.title||''),body:String(x.body||''),done:!!x.done,...(x.created==null?{}:{created:x.created})})).filter(x=>x.id):[];
+  if(k==='deadlines') return Array.isArray(v)?v.filter(x=>x&&typeof x==='object'&&x.id).map(x=>({id:String(x.id),title:String(x.title||''),due:String(x.due||''),scope:x.scope==='personal'?'personal':'work',items:Array.isArray(x.items)?x.items.filter(it=>it&&typeof it==='object'&&it.id).map(it=>({id:String(it.id),title:String(it.title||''),due:String(it.due||''),done:!!it.done})):[],...(x.created==null?{}:{created:x.created})})):[];
+  return dgClone(v);
+}
+function dgSnapKey(k){
+  if(k==='monthGoals'){ const o={}; const m=AS.monthGoals||{}; Object.keys(m).forEach(ym=>{ if(Array.isArray(m[ym])&&m[ym].length) o[ym]=m[ym] }); return dgStable(o) }
+  if(k==='habits'){ const o={}; const h=AS.habits||{}; Object.keys(h).forEach(wk=>{ const w=h[wk]||{}; const w2={}; Object.keys(w).forEach(hid=>{ const c=w[hid]||{}; if(Object.keys(c).length) w2[hid]=c }); if(Object.keys(w2).length) o[wk]=w2 }); return dgStable(o) }
+  return dgStable(AS[k]===undefined?null:AS[k]);
+}
+function dgSetBaseline(){ AZ_KEYS.forEach(k=>{ syncBaseline[k]=dgSnapKey(k) }) }
+function dgDirtyKeys(){ const out=[]; AZ_KEYS.forEach(k=>{ if(blockedGroups.has(AZ_KEY_GROUP[k])) return; if(dgSnapKey(k)!==syncBaseline[k]) out.push(k) }); return out }
+function dgBlockedFromWarnings(warnings){
+  const out=new Set();
+  (Array.isArray(warnings)?warnings:[]).forEach(w=>{
+    const s=String(w||'');
+    Object.keys(AZ_GROUPS).forEach(g=>{ if(s.includes('NOTION_DB_'+g.toUpperCase())||s.toLowerCase().startsWith(g+':')) out.add(g) });
+  });
+  return out;
+}
+function dgResolveCatId(item){
+  const id=item&&item.categoryId;
+  if(id&&calCats().some(c=>c.id===id)) return id;
+  const label=(item&&typeof item.category==='string')?item.category.trim():'';
+  if(!label) return null;
+  const base=CAL_CATS_BASE.find(c=>c.name===label);
+  if(base) return base.id;
+  const list=Array.isArray(AS.calCats)?AS.calCats:[];
+  let cc=list.find(c=>c&&c.name===label);
+  if(!cc){ cc={id:'cc-'+uid().slice(0,8),name:label.slice(0,12),color:CAL_PALETTE[list.length%CAL_PALETTE.length]}; AS.calCats=[...list,cc] }
+  return cc.id;
+}
+function dgApplyMeta(d){
+  const tasks=Array.isArray(d.tasks)?d.tasks:[], events=Array.isArray(d.events)?d.events:[];
+  tasks.forEach(t=>{
+    if(t.parentEventId) AS.calLinks[t.id]=t.parentEventId;
+    const cid=dgResolveCatId(t); if(cid) AS.calCat[t.id]=cid;
+    const rk=Number(t.rank); if(rk>=1&&rk<=3) AS.calPri[t.id]=rk;
+    if(t.timeSlot==='morning'||t.timeSlot==='afternoon'||t.timeSlot==='night') AS.slots[t.id]=t.timeSlot;
+  });
+  events.forEach(e=>{ const cid=dgResolveCatId(e); if(cid) AS.calCat[e.id]=cid });
+}
+function dgPushMeta(kind,id,fields){
+  if(mode!=='live'||!id) return Promise.resolve(false);
+  const key=kind==='task'?'tasks':'events';
+  return (async()=>{
+    try{
+      const r=await api({action:'update',kind,id,fields});
+      if(mode!=='live') return false;
+      if(r&&r.item&&Array.isArray(data[key])) data[key]=data[key].map(x=>x.id===id?r.item:x);
+      return true;
+    }catch(e){
+      if(mode==='live'){ metaError=(e&&e.message)?e.message:'연결 오류'; metaRetry.push({kind,id,fields}); dgRenderSync() }
+      return false;
+    }
+  })();
+}
+/* local에서만 고쳐 둔 캘린더 메타(카테고리·순위·시간대·연계 일정)를 노션 빈 컬럼에 한 번 옮겨 둔다 */
+function dgBootstrapMeta(d){
+  const tasks=Array.isArray(d.tasks)?d.tasks:[], events=Array.isArray(d.events)?d.events:[];
+  const ops=[];
+  tasks.forEach(t=>{
+    const f={};
+    if(!t.parentEventId&&AS.calLinks[t.id]&&events.some(e=>e.id===AS.calLinks[t.id])) f.parentEventId=AS.calLinks[t.id];
+    if(!t.categoryId&&!t.category){ const cd=AS.calCat[t.id]?calCats().find(c=>c.id===AS.calCat[t.id]):null; if(cd) f.category=cd.name }
+    if(t.rank==null&&[1,2,3].includes(Number(AS.calPri[t.id]))) f.rank=Number(AS.calPri[t.id]);
+    if(!t.timeSlot&&['morning','afternoon','night'].includes(AS.slots[t.id])) f.timeSlot=AS.slots[t.id];
+    if(Object.keys(f).length) ops.push({kind:'task',id:t.id,fields:f});
+  });
+  events.forEach(e=>{
+    if(!e.categoryId&&!e.category){ const cd=AS.calCat[e.id]?calCats().find(c=>c.id===AS.calCat[e.id]):null; if(cd) ops.push({kind:'event',id:e.id,fields:{category:cd.name}}) }
+  });
+  if(!ops.length) return;
+  (async()=>{ for(const op of ops){ if(mode!=='live') break; await dgPushMeta(op.kind,op.id,op.fields) } })();
+}
+function dgArmSync(){ clearTimeout(syncTimer); syncTimer=setTimeout(()=>{ syncTimer=null; dgFlush() },AZ_DEBOUNCE) }
+function dgSyncTouch(){
+  if(dgApplying) return;
+  if(mode==='live'&&appStateLoaded&&!syncLoading){
+    const keys=dgDirtyKeys();
+    if(keys.length){ keys.forEach(k=>pendingKeys.add(k)); if(!syncInFlight) syncState='pending'; dgArmSync() }
+  }
+  dgRenderSync();
+}
+async function dgFlush(onlyKeys){
+  if(mode!=='live'||!appStateLoaded||syncLoading||syncInFlight) return;
+  syncTimer=null;
+  let keys=(onlyKeys&&onlyKeys.length?onlyKeys:[...pendingKeys]).slice();
+  keys=keys.filter(k=>AZ_KEYS.includes(k)&&!blockedGroups.has(AZ_KEY_GROUP[k])&&dgSnapKey(k)!==syncBaseline[k]);
+  if(keys.includes('habits')&&!blockedGroups.has('habits')&&serverDefsMissing&&!keys.includes('habitDefs')&&Array.isArray(AS.habitDefs)&&AS.habitDefs.length) keys.push('habitDefs');
+  keys=[...new Set(keys)];
+  if(!keys.length){ pendingKeys.clear(); if(syncState==='pending') syncState='saved'; dgRenderSync(); return }
+  keys.forEach(k=>pendingKeys.delete(k));
+  const payload={}, sent={};
+  for(const k of keys){ payload[k]=dgClone(AS[k]); sent[k]=dgSnapKey(k) }
+  const epoch=dgEpoch;
+  syncInFlight=true; syncState='saving'; syncError=''; dgRenderSync();
+  try{
+    const r=await api({action:'app_state',op:'save',state:payload});
+    if(mode!=='live'||epoch!==dgEpoch) return;
+    if(r&&r.state&&typeof r.state==='object'){
+      for(const k of keys){
+        if(dgSnapKey(k)!==sent[k]){ pendingKeys.add(k); continue }
+        if(Object.prototype.hasOwnProperty.call(r.state,k)){
+          const v=dgNormValue(k,r.state[k]);
+          if(k==='habitDefs'&&(!v||!v.length)&&Array.isArray(AS.habitDefs)&&AS.habitDefs.length){ /* keep local defs */ }
+          else AS[k]=v;
+        }
+        syncBaseline[k]=dgSnapKey(k);
+      }
+      if(keys.includes('habitDefs')&&Array.isArray(r.state.habitDefs)&&r.state.habitDefs.length) serverDefsMissing=false;
+    } else {
+      keys.forEach(k=>{ syncBaseline[k]=sent[k] });
+    }
+    if(r&&r.stats) lastStats=r.stats;
+    lastSavedAt=Date.now(); metaError='';
+    syncState=pendingKeys.size?'pending':'saved';
+  }catch(e){
+    if(mode!=='live'||epoch!==dgEpoch) return;
+    keys.forEach(k=>{ if(dgSnapKey(k)!==syncBaseline[k]) pendingKeys.add(k) });
+    syncState='error'; syncError=(e&&e.message)?e.message:'연결 오류';
+  }finally{
+    if(epoch===dgEpoch){
+      syncInFlight=false;
+      if(mode==='live'&&pendingKeys.size&&syncState!=='error') dgArmSync();
+      dgRenderSync();
+    }
+  }
+}
+async function dgRetry(){
+  if(mode!=='live') return;
+  if(metaRetry.length){
+    const q=metaRetry.splice(0,metaRetry.length);
+    for(const m of q){ if(mode!=='live') break; await dgPushMeta(m.kind,m.id,m.fields) }
+    if(!metaRetry.length) metaError='';
+  }
+  const dirty=dgDirtyKeys();
+  if(dirty.length||pendingKeys.size){
+    dirty.forEach(k=>pendingKeys.add(k));
+    pendingKeys=new Set([...pendingKeys].filter(k=>dgSnapKey(k)!==syncBaseline[k]&&!blockedGroups.has(AZ_KEY_GROUP[k])));
+    syncState='pending'; await dgFlush();
+  } else if(syncState==='error'){ syncState='saved'; syncError='' }
+  dgRenderSync();
+}
+function dgBeforeLoad(){ dgEpoch++; syncInFlight=false; syncLoading=true; syncState='loading'; syncError=''; metaError=''; pendingKeys.clear(); clearTimeout(syncTimer); syncTimer=null; dgRenderSync() }
+function dgLoadFailed(e){ syncLoading=false; if(!appStateLoaded){ syncState='error'; syncError=(e&&e.message)?e.message:'연결 오류' } else { dgSyncTouch() } dgRenderSync() }
+function dgAfterLoad(d){
+  dgApplying=true;
+  try{
+    syncLoading=false;
+    const remote=(d&&d.appState&&typeof d.appState==='object')?d.appState:null;
+    if(!remote){ appStateLoaded=false; syncState='unsupported'; dgRenderSync(); return }
+    blockedGroups=dgBlockedFromWarnings(d&&d.warnings);
+    pendingKeys.clear(); clearTimeout(syncTimer); syncTimer=null;
+    AZ_KEYS.forEach(k=>{
+      if(k==='habitDefs'||blockedGroups.has(AZ_KEY_GROUP[k])) return;
+      if(!Object.prototype.hasOwnProperty.call(remote,k)) return;
+      AS[k]=dgNormValue(k,remote[k]);
+    });
+    if(!blockedGroups.has('habits')){
+      const hasDefs=Object.prototype.hasOwnProperty.call(remote,'habitDefs');
+      const rdefs=hasDefs?dgNormValue('habitDefs',remote.habitDefs):null;
+      if(rdefs&&rdefs.length){ AS.habitDefs=rdefs; serverDefsMissing=false }
+      else { if(!Array.isArray(AS.habitDefs)||!AS.habitDefs.length) AS.habitDefs=dgDefaultHabits(); serverDefsMissing=!!hasDefs&&rdefs.length===0 }
+    }
+    if(!Array.isArray(AS.habitDefs)||!AS.habitDefs.length) AS.habitDefs=dgDefaultHabits();
+    appStateLoaded=true;
+    dgApplyMeta(d);
+    dgSetBaseline();
+    try{ localStorage.setItem(AKEY,JSON.stringify(AS)) }catch(_){}
+    syncState='saved'; syncError=''; lastSavedAt=Date.now();
+    dgRenderSync();
+  } finally { dgApplying=false }
+  try{ dgBootstrapMeta(d) }catch(err){ console.error(err) }
+}
+function dgReset(){
+  dgEpoch++; syncLoading=false; appStateLoaded=false; pendingKeys.clear(); clearTimeout(syncTimer); syncTimer=null;
+  syncInFlight=false; syncState='idle'; syncError=''; metaError=''; metaRetry=[]; blockedGroups=new Set(); serverDefsMissing=false; syncBaseline={};
+  dgRenderSync();
+}
+function dgBeforeLeave(){
+  if(mode==='live'&&appStateLoaded&&!syncInFlight){
+    const keys=[...new Set([...pendingKeys,...dgDirtyKeys()])].filter(k=>!blockedGroups.has(AZ_KEY_GROUP[k]));
+    if(keys.length) dgFlush(keys);
+  }
+}
+function dgRenderSync(){
+  const node=document.getElementById('aSync'); if(!node) return;
+  let text='', st='idle', title='';
+  if(mode==='live'){
+    if(syncLoading||!appStateLoaded){
+      if(!syncLoading&&syncState==='unsupported'){ text='동기화 미지원'; st='error'; title='서버가 확장 동기화를 지원하지 않아요.' }
+      else { text='불러오는 중…'; st='loading' }
+    } else if(syncState==='saving'||syncState==='pending'||syncInFlight){ text='동기화 중...'; st='saving' }
+    else if(syncState==='error'||metaError){ text='저장 실패'; st='error'; title=((syncError||metaError||'')+' · 눌러서 다시 시도').trim() }
+    else {
+      text='노션 저장됨'; st='saved';
+      if(lastSavedAt){ try{ title='마지막 저장 '+new Date(lastSavedAt).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}) }catch(_){} }
+    }
+    if(blockedGroups.size) title+=((title?' · ':'')+'일부 항목('+[...blockedGroups].join(', ')+')은 서버 연결이 안 돼 이 기기에만 저장돼요');
+  } else if(mode==='demo'){ text='체험 · 이 기기에만 저장'; st='demo'; title='체험 모드에서는 노션에 저장하지 않아요' }
+  node.textContent=text; node.dataset.state=st; node.hidden=!text; node.title=title||'';
+  node.onclick=(st==='error')?dgRetry:null;
+}
+window.__dgSync={ beforeLoad:dgBeforeLoad, afterLoad:dgAfterLoad, loadFailed:dgLoadFailed, reset:dgReset, beforeLeave:dgBeforeLeave,
+  debug:()=>({appStateLoaded,syncState,syncError,metaError,pending:[...pendingKeys],blocked:[...blockedGroups],serverDefsMissing,baseline:{...syncBaseline},calCat:dgClone(AS.calCat),calPri:dgClone(AS.calPri),calLinks:dgClone(AS.calLinks),slots:dgClone(AS.slots)}) };
+dgRenderSync();
 
 /* ---------- wiring ---------- */
 document.querySelectorAll('.app-nav button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
