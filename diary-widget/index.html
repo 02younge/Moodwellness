@@ -150,6 +150,8 @@ html.app-mode .shell{display:none!important}
 .mood-input:focus{outline:none}
 .mood-input::placeholder{color:#A9B7C6;font-weight:600}
 .mood-clock{font-size:12px;color:#8294A8;white-space:nowrap;font-weight:550}
+.mood-card.slim{justify-content:flex-end;padding:9px 16px;margin-bottom:14px;border-radius:14px}
+@media(min-width:761px){.mood-card.slim{width:max-content;margin-left:auto;padding:7px 15px;border-radius:99px}}
 .view{display:none}
 .view.on{display:block}
 .fpane{display:none}
@@ -352,6 +354,7 @@ html.app-mode .quad[data-priority="3"]{background:#F2EFF9;border-color:#E4DEF2}
   .app-top h1{font-size:18px}
   .scope-seg button{padding:6px 12px}
   .mood-card{padding:13px 15px;border-radius:15px}
+  .mood-card.slim{padding:8px 14px}
   .mood-input{font-size:14.5px;flex-basis:100%}
   .mood-clock{font-size:11px}
   .card{padding:14px 14px;border-radius:16px}
@@ -820,6 +823,23 @@ html[data-widget="dump"] .cn-board.single{max-width:none}
 .cal-catsel,.cal-prisel{border:1px solid #E1E9F2;background:#F7FAFD;border-radius:8px;padding:3px 5px;font-size:10px;font-weight:600;color:#4E6884;box-shadow:none;width:auto;max-width:120px}
 .cal-linkbtn{border:1px solid #D3E3F7;background:#EEF5FD;color:#2F6FD0;border-radius:8px;padding:3px 7px;font-size:10px;font-weight:700;box-shadow:none;white-space:nowrap;line-height:1.3}
 .cal-linkbtn:hover{background:#E1EEFC;filter:none}
+/* 🔗 단독 ↔ 연계 할 일 연결 컨트롤 (2026-12-23) */
+.cal-linkpick{display:inline-flex;align-items:center;gap:4px;min-width:0;max-width:100%}
+.cal-linkcap{font-size:10px;font-weight:700;color:#3B6FB8;white-space:nowrap}
+select.cal-linksel{border:1px solid #D3E3F7;background:#EEF5FD;color:#2F6FD0;border-radius:8px;padding:3px 5px;font-size:10px;font-weight:700;box-shadow:none;width:auto;max-width:150px;min-width:0;text-overflow:ellipsis;line-height:1.3}
+select.cal-linksel.linked{background:#E1EEFC;border-color:#B6D3F7;color:#245FAE}
+select.cal-linksel.kid{max-width:210px;padding:2px 4px;font-size:9.5px}
+select.cal-linksel.dlg{width:100%;max-width:none;flex:1 1 auto;font-size:12.5px;padding:9px 10px;border-radius:10px;background:#F7FAFD;border-color:#DCE7F3;color:#2F4E77}
+.cal-kid.two{flex-direction:column;align-items:stretch;gap:2px}
+.cal-kid.two::after{top:9px}
+.cal-kid.two:last-child::before{bottom:auto;height:10px}
+.cal-kidtop{display:flex;align-items:center;gap:4px;min-width:0}
+.cal-kidlink{display:flex;align-items:center;gap:3px;min-width:0;padding-left:17px}
+.cal-kidunlink{border:1px solid #D3E3F7;background:#fff;color:#2F6FD0;border-radius:7px;padding:2px 6px;font-size:9.5px;font-weight:750;box-shadow:none;white-space:nowrap;line-height:1.35;flex:0 0 auto}
+.cal-kidunlink:hover{background:#EAF2FD;filter:none}
+.cal-kidunlink[hidden]{display:none}
+.cal-dlg-linkrow{display:flex;align-items:center;gap:6px;margin-top:2px}
+.cal-dlg-linkrow .cal-kidunlink{padding:9px 10px;font-size:11.5px}
 .cal-pribadge{font-size:9.5px;font-weight:700;border-radius:6px;padding:2px 5px;white-space:nowrap;flex-shrink:0}
 .cal-pribadge.p1{background:#FDF2E3;color:#B4771F}
 .cal-pribadge.p2{background:#EAF2FD;color:#356FB8}
@@ -913,6 +933,9 @@ html[data-widget="dump"] .cn-board.single{max-width:none}
   #aCalRoot .cal-ev .cal-gb{min-width:10px;height:10px;padding:0 1px;font-size:6.5px;border-radius:3px}
   #aCalRoot .cal-ev .cal-evadd{flex:0 0 14px;width:14px;height:14px;font-size:11px}
   #aCalRoot .cal-ev.google .cal-evdot{display:none}
+  .cal-kidlink{padding-left:16px}
+  select.cal-linksel{max-width:156px}
+  select.cal-linksel.kid{max-width:176px}
 }
 @media(max-width:420px){
   .cal-evtime{display:none}
@@ -1049,8 +1072,7 @@ html[data-widget="dump"] .cn-board.single{max-width:none}
       <span id="aBannerText">노션 연결 전입니다. 실제 데이터는 표시하지 않습니다.</span>
       <span class="a-banner-btns"><button type="button" id="aBannerConnect" class="btn-blue sm">노션 연결</button><button type="button" id="aBannerDemo" class="btn-soft sm">체험해 보기</button></span>
     </div>
-    <div class="mood-card">
-      <input id="aMood" class="mood-input" type="text" maxlength="80" aria-label="오늘의 한마디" placeholder="오늘의 한마디를 적어 보세요" autocomplete="off">
+    <div class="mood-card slim">
       <div id="aClock" class="mood-clock"></div>
     </div>
     <div id="aViews">
@@ -1350,8 +1372,47 @@ const calExcluded=new Set(),GCOLOR=["#d9e7ff","#f0d9e9","#e2e7f2","#f4e2c7","#d7
 function moveDate(d,newDay,sourceDay){if(!d?.start)return{start:newDay};const old=sourceDay||dayOf(d.start);const delta=Math.round((Date.parse(newDay)-Date.parse(old))/864e5);const shift=v=>v.includes('T')?new Date(Date.parse(v)+delta*864e5).toISOString():plus(v,delta);return{start:shift(d.start),...(d.end?{end:shift(d.end)}:{})}}
 function renderCalendar(){renderSources();const cal=$('calendar');cal.replaceChildren();$('monthText').textContent=month.getUTCFullYear()+'년 '+(month.getUTCMonth()+1)+'월';['일','월','화','수','목','금','토'].forEach(x=>cal.append(el('div','dow',x)));let start=plus(month.toISOString().slice(0,10),-month.getUTCDay());const entries=calEntries();for(let i=0;i<42;i++){let d=plus(start,i);let cell=el('div','day'+(d.slice(0,7)!==month.toISOString().slice(0,7)?' off':'')+(d===today?' today':''));const h=el('div','day-top');h.append(button(String(Number(d.slice(8))),()=>showDay(d,entries),'date-num'),button('+',()=>edit('event',null,{date:{start:d}})));cell.append(h);const dayEntries=entries.filter(e=>{let r=rangeOf(e.d);return r&&r[0]<=d&&r[1]>=d});if(widget==='monthly'&&innerHeight<=450&&dayEntries.length>1){h.insertBefore(el('span','day-count','+'+(dayEntries.length-1)),h.lastChild)}dayEntries.forEach(e=>{let p=button((e.field==='due'?'마감 · ':e.x.kind==='project'?'▰ ':'')+e.x.title,()=>openCal(e.x),'pill'+(e.x.googleLinked?' google':''));p.style.setProperty('--c',e.x.googleLinked?sourceColor(e.x):color(e.x.kind==='project'?e.x.id:e.x.project));p.title=sourceOf(e.x)+' · '+e.x.title;p.draggable=enabled()&&!e.x.googleLinked;p.ondragstart=ev=>{drag={id:e.x.id,kind:e.x.kind,field:e.field,sourceDay:d};ev.dataTransfer.setData('text/plain',e.x.id)};p.ondragend=()=>drag=null;cell.append(p)});cell.ondragover=e=>{if(drag&&drag.kind!=="memo"){e.preventDefault();cell.classList.add('drop')}};cell.ondragleave=()=>cell.classList.remove('drop');cell.ondrop=e=>{e.preventDefault();cell.classList.remove('drop');const a=find(drag?.id);if(!a||a.kind==="memo"||a.googleLinked)return;const {field,sourceDay}=drag;drag=null;mutate(a.kind,a.id,{[field]:moveDate(a[field],d,sourceDay)})};cal.append(cell)}}
 function field(container,label,id,type,value,opts){const l=el('label','',label);l.htmlFor=id;let input=el(type==='select'?'select':type==='textarea'?'textarea':'input');input.id=id;if(type==='select'){opts.forEach(([k,v])=>{const o=el('option','',v);o.value=k;input.append(o)});input.value=value??''}else{if(type!=='textarea')input.type=type;input.value=value??''}container.append(l,input);return input}
-function edit(kind,item=null,defaults={}){if(item?.googleLinked){openCal(item);return}if(!enabled()){toast('노션 연결 또는 체험하기를 먼저 선택하세요.');return}editing={kind,item};const x={...item,...defaults};$('editHeading').textContent=(item?'수정':'새')+' '+({task:'할 일',project:'폴더',event:'일정'}[kind]);let a=$('fields');a.replaceChildren();field(a,'제목','fTitle','text',x.title).required=true;if(kind==='task'){field(a,'중요도','fPri','select',String(x.priority??0),PRI.map((p,i)=>[i,p.join(' · ')]));field(a,'실행 순서','fOrder','number',x.order??'');field(a,'마감일','fDue','date',dayOf(x.due?.start)||'')}if(kind==='project'){field(a,'영역','fArea','select',x.area||'', [['','선택'],...AREAS.map(v=>[v,v])]);field(a,'상태','fStatus','select',x.status||'진행 중',['진행 중','대기','완료'].map(v=>[v,v]))}else field(a,'프로젝트','fProject','select',x.project|| (projectFilter!=='all'?projectFilter:''),[['','미지정'],...data.projects.map(p=>[p.id,p.title])]);field(a,kind==='task'?'실행 날짜':kind==='project'?'시작일':'일정 날짜','fDate','date',dayOf(x.date?.start)||'');if(kind!=='project')field(a,'시작 시간','fTime','time',timeOf(x.date?.start));field(a,'종료 날짜 (선택)','fEnd','date',dayOf(x.date?.end)||'');if(kind!=='project')field(a,'종료 시간 (선택)','fEndTime','time',timeOf(x.date?.end));field(a,kind==='project'?'핵심 목표':'메모','fNote','textarea',x.note||'');$('openNotion').hidden=!item?.url;$('openNotion').onclick=()=>{if(item?.url&&/^https:\/\/(www\.notion\.so|app\.notion\.com)\//.test(item.url))window.open(item.url,'_blank','noopener')};$('editor').showModal()}
-$('editForm').onsubmit=async e=>{e.preventDefault();const {kind,item}=editing;const val=id=>$(id)?.value||'';let date=val('fDate')?{start:val('fDate')+(val('fTime')?'T'+val('fTime')+':00+09:00':''),...(val('fEnd')?{end:val('fEnd')+(val('fEndTime')?'T'+val('fEndTime')+':00+09:00':'')}:val('fEndTime')?{end:val('fDate')+'T'+val('fEndTime')+':00+09:00'}:{})}:null;if(date?.end&&Date.parse(date.end)<Date.parse(date.start)){toast('종료 날짜를 확인해 주세요.');return}let fields={title:val('fTitle').trim(),date,note:val('fNote')};if(kind==='task')Object.assign(fields,{priority:+val('fPri'),order:val('fOrder')?Number(val('fOrder')):null,due:val('fDue')?{start:val('fDue')}:null});if(kind==='project')Object.assign(fields,{area:val('fArea')||null,status:val('fStatus')});else fields.project=val('fProject')||null;$('save').disabled=true;try{if(await mutate(kind,item?.id,fields))$('editor').close()}finally{$('save').disabled=false}};
+function edit(kind,item=null,defaults={}){if(item?.googleLinked){openCal(item);return}if(!enabled()){toast('노션 연결 또는 체험하기를 먼저 선택하세요.');return}editing={kind,item};const x={...item,...defaults};$('editHeading').textContent=(item?'수정':'새')+' '+({task:'할 일',project:'폴더',event:'일정'}[kind]);let a=$('fields');a.replaceChildren();field(a,'제목','fTitle','text',x.title).required=true;if(kind==='task'){field(a,'중요도','fPri','select',String(x.priority??0),PRI.map((p,i)=>[i,p.join(' · ')]));field(a,'실행 순서','fOrder','number',x.order??'');field(a,'마감일','fDue','date',dayOf(x.due?.start)||'');const CL=window.__calLink;if(CL){const ll=el('label','cal-dlg-linklbl','🔗 일정 연결');ll.htmlFor='fLink';a.append(ll);const curLink=item?(CL.parentOf(item)||item.parentEventId||''):'';const lsel=CL.select(item||{},{id:'fLink',value:curLink,cls:'dlg',aria:'일정 연결'});const lun=el('button','cal-kidunlink','단독으로');lun.type='button';lun.id='fLinkUnlink';lun.setAttribute('aria-label','일정 연결 해제 · 단독 할 일로 옮기기');lun.hidden=!curLink;lun.onclick=()=>{lsel.value='';lsel.classList.remove('linked');lun.hidden=true;lsel.dispatchEvent(new Event('change',{bubbles:true}))};lsel.addEventListener('change',()=>{lun.hidden=!lsel.value;lsel.classList.toggle('linked',!!lsel.value)});const lrow=el('div','cal-dlg-linkrow');lrow.append(lsel,lun);a.append(lrow)}}if(kind==='project'){field(a,'영역','fArea','select',x.area||'', [['','선택'],...AREAS.map(v=>[v,v])]);field(a,'상태','fStatus','select',x.status||'진행 중',['진행 중','대기','완료'].map(v=>[v,v]))}else field(a,'프로젝트','fProject','select',x.project|| (projectFilter!=='all'?projectFilter:''),[['','미지정'],...data.projects.map(p=>[p.id,p.title])]);field(a,kind==='task'?'실행 날짜':kind==='project'?'시작일':'일정 날짜','fDate','date',dayOf(x.date?.start)||'');if(kind!=='project')field(a,'시작 시간','fTime','time',timeOf(x.date?.start));field(a,'종료 날짜 (선택)','fEnd','date',dayOf(x.date?.end)||'');if(kind!=='project')field(a,'종료 시간 (선택)','fEndTime','time',timeOf(x.date?.end));field(a,kind==='project'?'핵심 목표':'메모','fNote','textarea',x.note||'');$('openNotion').hidden=!item?.url;$('openNotion').onclick=()=>{if(item?.url&&/^https:\/\/(www\.notion\.so|app\.notion\.com)\//.test(item.url))window.open(item.url,'_blank','noopener')};$('editor').showModal()}
+$('editForm').onsubmit=async e=>{
+  e.preventDefault();
+  const {kind,item}=editing;
+  const val=id=>$(id)?.value||'';
+  let date=val('fDate')?{start:val('fDate')+(val('fTime')?'T'+val('fTime')+':00+09:00':''),...(val('fEnd')?{end:val('fEnd')+(val('fEndTime')?'T'+val('fEndTime')+':00+09:00':'')}:val('fEndTime')?{end:val('fDate')+'T'+val('fEndTime')+':00+09:00'}:{})}:null;
+  if(date?.end&&Date.parse(date.end)<Date.parse(date.start)){toast('종료 날짜를 확인해 주세요.');return}
+  let fields={title:val('fTitle').trim(),date,note:val('fNote')};
+  if(kind==='task')Object.assign(fields,{priority:+val('fPri'),order:val('fOrder')?Number(val('fOrder')):null,due:val('fDue')?{start:val('fDue')}:null});
+  if(kind==='project')Object.assign(fields,{area:val('fArea')||null,status:val('fStatus')});else fields.project=val('fProject')||null;
+  /* 🔗 일정 연결 변경 · 해제 */
+  let linkVal=null, linkChanged=false;
+  if(kind==='task'&&$('fLink')){
+    linkVal=$('fLink').value||'';
+    const cur=item?((window.__calLink&&window.__calLink.parentOf(item))||item.parentEventId||''):'';
+    linkChanged=linkVal!==cur;
+    if(linkChanged){
+      fields.parentEventId=linkVal||null;
+      if(linkVal&&!date){
+        const ev=data.events.find(x=>x.id===linkVal);
+        const ed=ev?dayOf(ev.date&&ev.date.start):null;
+        if(ed) fields.date={start:ed};
+      }
+    }
+  }
+  $('save').disabled=true;
+  try{
+    const before=kind==='task'?new Set(data.tasks.map(x=>x.id)):null;
+    if(await mutate(kind,item?.id,fields)){
+      if(kind==='task'&&linkChanged){
+        let tid=item?.id;
+        if(!tid){ const added=data.tasks.find(x=>!before.has(x.id)); tid=added?added.id:null }
+        if(tid){
+          if(window.__calLink&&window.__calLink.applyLink) window.__calLink.applyLink(tid,linkVal||null);
+          else { const td=item||data.tasks.find(x=>x.id===tid); if(td) td.parentEventId=linkVal||null; }
+        }
+      }
+      $('editor').close()
+    }
+  }finally{$('save').disabled=false}
+};
 $('loginForm').onsubmit=async e=>{e.preventDefault();const remember=!!($('rememberKey')&&$('rememberKey').checked);const attempted=$('key').value;access=attempted;$('key').value='';mode='live';data={tasks:[],projects:[],events:[],memos:[],contents:[]};projectFilter='all';$('login').close();try{await load();if(remember)storeKey(attempted);else forgetKey()}catch(e){if(readStoredKey()===attempted)forgetKey();access='';mode='locked';render()}};$('auth').onclick=()=>{if(mode==='live'){lock();shareLock()}else $('login').showModal()};$('demo').onclick=demo;$('refresh').onclick=()=>load().catch(()=>{});document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());document.querySelectorAll('[data-new]').forEach(b=>b.onclick=()=>edit(b.dataset.new));$('addToday').onclick=()=>edit('task',null,{date:{start:today}});$('prev').onclick=()=>{month.setUTCMonth(month.getUTCMonth()-1);renderCalendar()};$('next').onclick=()=>{month.setUTCMonth(month.getUTCMonth()+1);renderCalendar()};$('thisMonth').onclick=()=>{month=new Date(today+'T12:00:00Z');month.setUTCDate(1);renderCalendar()};document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{calMode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('active',x===b));renderCalendar()});$('roll').onclick=async()=>{const ts=data.tasks.filter(t=>match(t)&&!t.done&&!t.hold&&dayOf(t.date?.start)===today);if(!ts.length){toast('오늘로 지정된 남은 일이 없어요.');return}if(!confirm(ts.length+'개 할 일의 실행 날짜를 내일로 옮길까요? 마감일은 변경되지 않습니다.'))return;let n=0;for(const t of ts)if(await mutate('task',t.id,{date:moveDate(t.date,plus(today,1),today)}))n++;toast(n+'/'+ts.length+'개 이동 완료')};
 
 const MCATS=['미분류','아이디어','할 일','메모','AI 프롬프트','업무','다이어리'],MCOL=['#eeeae4','#efd8d7','#e2d9ef','#dce9da','#f3e1c7','#d9e7ef','#ecdcd2'];let memoScope='today',memoCategory='all';
@@ -2776,6 +2837,93 @@ function calCatOf(x){
 const calPriOf=t=>{ const v=Number(AS.calPri&&AS.calPri[t.id]); if(v>=1&&v<=3) return v; const p=normPriority(t); return p>=2?3:p+1 };
 const calParentOf=t=>(AS.calLinks&&AS.calLinks[t.id])||null;
 const calHasParent=t=>{ const pid=calParentOf(t); return !!(pid&&data.events.some(e=>e.id===pid)) };
+/* 🔗 단독 ↔ 연계 할 일 연결 (2026-12-23) */
+function calLinkEventOf(t){ const pid=calParentOf(t); return pid?(data.events.find(e=>e.id===pid)||null):null }
+function calLinkDay(t){
+  const ev=calLinkEventOf(t);
+  if(ev&&ev.date&&ev.date.start) return dayOf(ev.date.start);
+  if(t&&t.date&&t.date.start) return dayOf(t.date.start);
+  return AS.calSel;
+}
+function calLinkGroups(t){
+  const base=calLinkDay(t);
+  const b0=new Date(base+'T00:00:00Z').getTime();
+  const dist=e=>{
+    const r=rangeOf(e&&e.date); if(!r) return 9999;
+    const a=(new Date(r[0]+'T00:00:00Z').getTime()-b0)/86400000, b=(new Date(r[1]+'T00:00:00Z').getTime()-b0)/86400000;
+    return (a<=0&&b>=0)?0:Math.min(Math.abs(a),Math.abs(b));
+  };
+  const items=data.events.filter(e=>e&&e.id).map(e=>({e,d:dist(e)}));
+  items.sort((x,y)=>x.d-y.d||String(rangeOf(x.e.date)?rangeOf(x.e.date)[0]:'9999').localeCompare(String(rangeOf(y.e.date)?rangeOf(y.e.date)[0]:'9999'))||String(calTimeOf(x.e)).localeCompare(String(calTimeOf(y.e))));
+  return {same:items.filter(x=>x.d===0).map(x=>x.e),near:items.filter(x=>x.d>0&&x.d<=7).map(x=>x.e),far:items.filter(x=>x.d>7).map(x=>x.e)};
+}
+function calLinkOptLabel(e,base){
+  const r=rangeOf(e&&e.date), ed=r?r[0]:'', tm=calTimeOf(e);
+  let when='';
+  if(ed&&ed!==base){ const wd=CAL_DOW[calDow(ed)]; when=' · '+Number(ed.slice(5,7))+'/'+Number(ed.slice(8,10))+'('+wd+')' }
+  return (e.title||'일정')+(tm?' ('+tm+')':'')+when;
+}
+function calLinkSelect(t,opts){
+  opts=opts||{};
+  const cur=opts.value!==undefined?opts.value:(calParentOf(t)||'');
+  const s=el('select','cal-linksel'+(cur?' linked':'')+(opts.cls?' '+opts.cls:''));
+  if(opts.id) s.id=opts.id;
+  s.setAttribute('aria-label',opts.aria||'일정 연결');
+  const o0=el('option','','연결 안 함 (단독 할 일)'); o0.value=''; s.append(o0);
+  const d=calLinkDay(t||{}), g=calLinkGroups(t||{});
+  const add=(label,arr)=>{ if(!arr.length) return; const og=document.createElement('optgroup'); og.label=label; arr.forEach(e=>{ const o=el('option','',calLinkOptLabel(e,d)); o.value=e.id; og.append(o) }); s.append(og) };
+  add('같은 날',g.same); add('가까운 날 (±7일)',g.near); add('그 외',g.far);
+  if(cur&&!data.events.some(e=>e.id===cur)){ const o=el('option','','연결된 일정 (목록에 없음)'); o.value=cur; s.append(o) }
+  s.value=cur;
+  s.onclick=e=>e.stopPropagation();
+  if(opts.onChange) s.onchange=e=>{ e.stopPropagation(); opts.onChange(s.value,s) };
+  return s;
+}
+function calFocusDay(d){
+  if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+  if(AS.calView==='day'){ AS.calSel=d; AS.calAnchor=d; return }
+  if(AS.calView==='week'){ const sun=plus(AS.calAnchor,-calDow(AS.calAnchor)); if(d<sun||d>plus(sun,6)) AS.calAnchor=plus(d,-calDow(d)); AS.calSel=d; return }
+  AS.calSel=d; if(d.slice(0,7)!==AS.calAnchor.slice(0,7)) AS.calAnchor=d;
+}
+function calSetLink(t,evId){
+  if(!t) return;
+  if(!enabled()){ needConn(); return }
+  const prev=calParentOf(t)||'';
+  const next=String(evId||'');
+  if(prev===next){ renderCal(); return }
+  if(next){
+    const ev=data.events.find(e=>e.id===next);
+    if(!ev){ toast('연결할 일정을 찾지 못했어요'); renderCal(); return }
+    AS.calLinks[t.id]=next;
+    const extra={};
+    if(!(t.date&&t.date.start)){
+      const ed=dayOf(ev.date&&ev.date.start);
+      if(ed){ const nd={...(t.date||{}),start:ed}; t.date=nd; extra.date=nd }
+    }
+    t.parentEventId=next;
+    const evDay=dayOf(ev.date&&ev.date.start);
+    if(evDay) calFocusDay(evDay);
+    saveNow(); renderCal();
+    toast('“'+(ev.title||'일정')+'”에 연결했어요');
+    if(mode==='live') dgPushMeta('task',t.id,{parentEventId:next,...extra});
+  } else {
+    delete AS.calLinks[t.id];
+    t.parentEventId=null;
+    const td=(t.date&&t.date.start)?dayOf(t.date.start):AS.calSel;
+    calFocusDay(td);
+    saveNow(); renderCal();
+    toast('단독 할 일로 옮겼어요');
+    if(mode==='live') dgPushMeta('task',t.id,{parentEventId:null});
+  }
+}
+window.__calLink={ parentOf:calParentOf, select:calLinkSelect, set:calSetLink, focusDay:calFocusDay,
+  applyLink(tid,link){
+    if(!tid) return;
+    if(link) AS.calLinks[tid]=link; else delete AS.calLinks[tid];
+    const t=data.tasks.find(x=>x.id===tid); if(t) t.parentEventId=link||null;
+    saveNow();
+    try{ renderApp() }catch(_){}
+  } };
 const calEventsOn=d=>data.events.filter(e=>{ const r=rangeOf(e.date); return r&&r[0]<=d&&r[1]>=d }).sort((a,b)=>String(a.date&&a.date.start||'').localeCompare(String(b.date&&b.date.start||'')));
 const calKids=evId=>data.tasks.filter(t=>inScopeTask(t)&&calParentOf(t)===evId).sort(byOrder);
 const calTaskOnDay=(t,d)=>{ if(t.date&&t.date.start) return dayOf(t.date.start)===d; return d===today&&!t.done };
@@ -2910,22 +3058,37 @@ function calChildForm(ev,zone){
   return f;
 }
 function calKidRow(t,zone){
+  if(zone==='panel'){
+    const row=el('div','cal-kid two'+(t.done?' done':'')); row.dataset.id=t.id;
+    const chk=el('button','cal-check sm'+(t.done?' on':''),t.done?'✓':''); chk.type='button';
+    chk.setAttribute('aria-label',(t.title||'할 일')+(t.done?' 완료 취소':' 완료'));
+    chk.onclick=ev=>{ ev.stopPropagation(); toggleDone(t) };
+    const top=el('div','cal-kidtop');
+    top.append(chk);
+    const nm=el('button','cal-kidtitle asbtn',t.title||'(제목 없음)'); nm.type='button'; nm.title='눌러서 수정';
+    nm.onclick=ev=>{ ev.stopPropagation(); if(enabled()) edit('task',t); else needConn() };
+    top.append(nm);
+    top.append(el('span','cal-pribadge p'+calPriOf(t),calPriOf(t)+'순위'));
+    const un=el('button','cal-kidunlink','↩ 단독으로'); un.type='button';
+    un.title='일정 연결을 풀고 단독 할 일로 옮기기';
+    un.setAttribute('aria-label',(t.title||'할 일')+' 연결 해제 · 단독 할 일로 옮기기');
+    un.onclick=ev=>{ ev.stopPropagation(); calSetLink(t,'') };
+    top.append(un);
+    const del=el('button','cal-icodel','✕'); del.type='button'; del.setAttribute('aria-label',(t.title||'할 일')+' 삭제');
+    del.onclick=ev=>{ ev.stopPropagation(); calDelete(t) };
+    top.append(del);
+    const lk=el('div','cal-kidlink');
+    lk.append(el('span','cal-linkcap','🔗'));
+    lk.append(calLinkSelect(t,{cls:'kid',aria:(t.title||'할 일')+' 연결된 일정 바꾸기',onChange:v=>calSetLink(t,v)}));
+    row.append(top,lk);
+    return row;
+  }
   const row=el('div','cal-kid'+(t.done?' done':'')); row.dataset.id=t.id;
   const chk=el('button','cal-check sm'+(t.done?' on':''),t.done?'✓':''); chk.type='button';
   chk.setAttribute('aria-label',(t.title||'할 일')+(t.done?' 완료 취소':' 완료'));
   chk.onclick=ev=>{ ev.stopPropagation(); toggleDone(t) };
   row.append(chk);
-  if(zone==='panel'){
-    const nm=el('button','cal-kidtitle asbtn',t.title||'(제목 없음)'); nm.type='button'; nm.title='눌러서 수정';
-    nm.onclick=ev=>{ ev.stopPropagation(); if(enabled()) edit('task',t); else needConn() };
-    row.append(nm);
-    row.append(el('span','cal-pribadge p'+calPriOf(t),calPriOf(t)+'순위'));
-    const del=el('button','cal-icodel','✕'); del.type='button'; del.setAttribute('aria-label',(t.title||'할 일')+' 삭제');
-    del.onclick=ev=>{ ev.stopPropagation(); calDelete(t) };
-    row.append(del);
-  } else {
-    const sp=el('span','cal-kidtitle',t.title||'(제목 없음)'); sp.title=t.title||''; row.append(sp);
-  }
+  const sp=el('span','cal-kidtitle',t.title||'(제목 없음)'); sp.title=t.title||''; row.append(sp);
   return row;
 }
 function calStandaloneRow(t){
@@ -3133,6 +3296,10 @@ function calTaskCard(t){
   ps.value=String(calPriOf(t)); ps.onchange=()=>calSetPri(t,Number(ps.value));
   meta.append(ps);
   meta.append(calCatSelect(t));
+  const lp=el('span','cal-linkpick');
+  lp.append(el('span','cal-linkcap','🔗 일정 연결'));
+  lp.append(calLinkSelect(t,{aria:(t.title||'할 일')+' 일정 연결',onChange:v=>calSetLink(t,v)}));
+  meta.append(lp);
   const tm=calTimeOf(t); if(tm) meta.append(el('span','cal-pcardtime',tm));
   card.append(meta);
   return card;
@@ -3461,7 +3628,7 @@ function renderApp(){
   document.querySelectorAll('#aViews .view').forEach(v=>v.classList.toggle('on',v.dataset.view===AS.tab));
   $('aTitle').textContent=TAB_TITLE[AS.tab]||'홈';
   document.querySelectorAll('#aScope button').forEach(b=>b.classList.toggle('on',b.dataset.scope===AS.scope));
-  const mood=$('aMood'); if(document.activeElement!==mood&&mood.value!==(AS.motto||'')) mood.value=AS.motto||'';
+  const mood=$('aMood'); if(mood&&document.activeElement!==mood&&mood.value!==(AS.motto||'')) mood.value=AS.motto||'';
   $('aClock').textContent=clockText();
   const oldB=$('banner'), ab=$('aBanner');
   ab.hidden=oldB.hidden;
@@ -3869,9 +4036,7 @@ document.querySelectorAll('#aFlowTabs button').forEach(b=>b.onclick=()=>{ AS.vie
 document.querySelectorAll('#aPeriodSeg button').forEach(b=>b.onclick=()=>{ period=b.dataset.period; renderNow() });
 document.querySelectorAll('#aProjSeg button').forEach(b=>b.onclick=()=>{ projFilter=b.dataset.pf; openMenu=null; renderProjects() });
 
-$('aMood').addEventListener('input',()=>{ AS.motto=$('aMood').value; saveAS() });
-$('aMood').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); $('aMood').blur() } });
-$('aMood').addEventListener('blur',()=>{ if(!$('aMood').value.trim()){ AS.motto=ADEF.motto; $('aMood').value=AS.motto } saveNow() });
+/* '오늘의 한마디' 입력(#aMood)은 홈 헤더에서 제거(2026-12-23) — motto 상태·app_state 기본값은 그대로 유지 */
 
 $('aDayPrev').onclick=()=>{ AS.day=plus(AS.day,-1); chooserId=null; saveNow(); renderApp() };
 $('aDayNext').onclick=()=>{ AS.day=plus(AS.day,1); chooserId=null; saveNow(); renderApp() };
