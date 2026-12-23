@@ -325,6 +325,14 @@ html.app-mode .quad[data-priority="3"]{background:#F2EFF9;border-color:#E4DEF2}
 .more-list{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
 .more-list button{width:100%;text-align:left;border:1px solid #E1E9F2;background:#F7FAFD;border-radius:10px;padding:10px 12px;font-size:12.5px;font-weight:600;color:#33465A;box-shadow:none}
 .more-list button:hover{background:#EEF5FD;border-color:#C5DCF7;color:#2F6FD0}
+/* 홈 탭 브레인덤프 카드 */
+.h-dump-card{margin-top:2px}
+.h-dump-title{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-bottom:11px;border-bottom:1px solid #e9ecf2;margin:0 0 13px}
+.h-dump-title h2{display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:750;letter-spacing:-.3px;margin:0}
+.h-dump-sub{font-size:11px;color:#8496A9}
+#hDump .dump-layout{grid-template-columns:minmax(0,1.65fr) minmax(230px,1fr);gap:16px;align-items:start}
+#hDump .dump-layout>aside{border-top:0;padding-top:0}
+#hDump .memo-feed{max-height:320px}
 @media(max-width:1040px){.home-grid{grid-template-columns:1fr}.app-main{padding:16px 18px 44px}}
 @media(max-width:760px){
   #appRoot{display:block;padding-bottom:74px}
@@ -346,6 +354,8 @@ html.app-mode .quad[data-priority="3"]{background:#F2EFF9;border-color:#E4DEF2}
   .entry-form input,.entry-form select{flex-basis:calc(50% - 3px)}
   .qsub{margin-left:0}
   .embed-wrap>.section.panel{border-radius:16px}
+  #hDump .dump-layout{grid-template-columns:minmax(0,1fr);gap:12px}
+  #hDump .dump-layout>aside{border-top:1px solid #e9edf5;padding-top:10px}
 }
 </style>
 <style id="diary-style">
@@ -618,6 +628,27 @@ html.app-mode .quad[data-priority="3"]{background:#F2EFF9;border-color:#E4DEF2}
             </div>
           </div>
         </div>
+        <section class="card h-dump-card" id="hDump" aria-label="브레인덤프">
+          <div class="card-title h-dump-title"><h2><span class="window-symbol" aria-hidden="true">✎</span>브레인덤프 · 빠른 기록</h2><span class="h-dump-sub">생각 먼저, 정리는 나중에.</span></div>
+          <form id="hDumpForm" class="dump-compose">
+            <textarea id="hDumpInput" maxlength="1800" rows="2" placeholder="머릿속에 떠오르는 생각을 자유롭게…" aria-label="새 생각" required></textarea>
+            <button id="hDumpSend" class="primary" type="submit">기록하기 <span aria-hidden="true">↗</span></button>
+          </form>
+          <div class="dump-layout">
+            <div>
+              <div class="memo-bar">
+                <div class="filter"><button id="hMemoToday" type="button">오늘</button><button id="hMemoAll" type="button">전체</button></div>
+                <span id="hMemoLabel" class="subtle"></span>
+              </div>
+              <div id="hMemoFeed" class="memo-feed"></div>
+            </div>
+            <aside>
+              <div id="hMemoStatus" class="memo-status"></div>
+              <div id="hMemoCats" class="memo-cats"></div>
+              <p class="subtle">카드를 폴더에 끌어 놓거나 분류를 선택하세요. 할 일로 전환하면 중요도 매트릭스와 연결됩니다.</p>
+            </aside>
+          </div>
+        </section>
       </section>
 
       <section class="view" data-view="dayflow"><div class="embed-wrap" id="aSlotDayflow"></div></section>
@@ -759,11 +790,60 @@ $('editForm').onsubmit=async e=>{e.preventDefault();const {kind,item}=editing;co
 $('loginForm').onsubmit=async e=>{e.preventDefault();access=$('key').value;$('key').value='';mode='live';data={tasks:[],projects:[],events:[],memos:[]};projectFilter='all';$('login').close();try{await load()}catch(e){access='';mode='locked';render()}};$('auth').onclick=()=>{if(mode==='live'){lock();shareLock()}else $('login').showModal()};$('demo').onclick=demo;$('refresh').onclick=()=>load().catch(()=>{});document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());document.querySelectorAll('[data-new]').forEach(b=>b.onclick=()=>edit(b.dataset.new));$('addToday').onclick=()=>edit('task',null,{date:{start:today}});$('prev').onclick=()=>{month.setUTCMonth(month.getUTCMonth()-1);renderCalendar()};$('next').onclick=()=>{month.setUTCMonth(month.getUTCMonth()+1);renderCalendar()};$('thisMonth').onclick=()=>{month=new Date(today+'T12:00:00Z');month.setUTCDate(1);renderCalendar()};document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{calMode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('active',x===b));renderCalendar()});$('roll').onclick=async()=>{const ts=data.tasks.filter(t=>match(t)&&!t.done&&!t.hold&&dayOf(t.date?.start)===today);if(!ts.length){toast('오늘로 지정된 남은 일이 없어요.');return}if(!confirm(ts.length+'개 할 일의 실행 날짜를 내일로 옮길까요? 마감일은 변경되지 않습니다.'))return;let n=0;for(const t of ts)if(await mutate('task',t.id,{date:moveDate(t.date,plus(today,1),today)}))n++;toast(n+'/'+ts.length+'개 이동 완료')};
 
 const MCATS=['미분류','아이디어','할 일','메모','AI 프롬프트','업무','다이어리'],MCOL=['#eeeae4','#efd8d7','#e2d9ef','#dce9da','#f3e1c7','#d9e7ef','#ecdcd2'];let memoScope='today',memoCategory='all';
+const MEMO_VIEWS=[{p:'',form:'dumpForm',input:'dumpInput',send:'dumpSend',feed:'memoFeed',cats:'memoCats',status:'memoStatus',label:'memoLabel',today:'memoToday',all:'memoAll'},{p:'h',form:'hDumpForm',input:'hDumpInput',send:'hDumpSend',feed:'hMemoFeed',cats:'hMemoCats',status:'hMemoStatus',label:'hMemoLabel',today:'hMemoToday',all:'hMemoAll'}].filter(v=>$(v.feed));
 function memoRows(){return (data.memos||[]).filter(m=>memoScope==='all'||dayOf(m.created)===today)}
 function selectMemo(m,what,opts,val){const s=el('select');s.setAttribute('aria-label',what);for(const [v,t] of opts){let o=el('option','',t);o.value=v;s.append(o)}s.value=val||'';s.disabled=!enabled();return s}
-function renderMemos(){const rows=memoRows(),counts=rows.filter(m=>(m.category||'미분류')==='미분류').length,feed=$('memoFeed'),cats=$('memoCats');$('dumpInput').disabled=!enabled();$('dumpSend').disabled=!enabled();$('memoToday').classList.toggle('active',memoScope==='today');$('memoAll').classList.toggle('active',memoScope==='all');$('memoStatus').textContent=mode==='locked'?'노션에 연결 후 기록':rows.length?(counts?'미분류 '+counts+'개 · 천천히 정리해요':'✓ '+(memoScope==='today'?'오늘':'전체')+' 메모 정리 완료'):'아직 기록이 없어요';$('memoLabel').textContent=rows.length+'개 기록';cats.replaceChildren();[['all','전체','#f1f3ed'],...MCATS.map((c,i)=>[c,c,MCOL[i]])].forEach(([key,label,col])=>{let b=button('',()=>{memoCategory=key;renderMemos()},'memo-cat'+(memoCategory===key?' active':''));b.style.setProperty('--mc',col);b.append(el('span','mini-folder'),el('span','cat-label',label),el('strong','',key==='all'?rows.length:rows.filter(m=>(m.category||'미분류')===key).length));if(key!=='all'){b.ondragover=e=>{if(drag?.kind==='memo'){e.preventDefault();b.classList.add('drop')}};b.ondragleave=()=>b.classList.remove('drop');b.ondrop=e=>{e.preventDefault();b.classList.remove('drop');let m=drag;drag=null;if(m?.kind==='memo')mutate('memo',m.id,{category:key})}}cats.append(b)});feed.replaceChildren();let list=rows.filter(m=>memoCategory==='all'||(m.category||'미분류')===memoCategory).sort((a,b)=>(b.created||'').localeCompare(a.created||''));if(!list.length)feed.append(el('div','empty',mode==='locked'?'연결하거나 체험 모드를 시작하세요.':'이 폴더에 아직 메모가 없어요.'));for(const m of list){let c=el('article','memo-card');c.draggable=enabled();c.ondragstart=e=>{drag={id:m.id,kind:'memo'};e.dataTransfer.setData('text/plain',m.id)};c.ondragend=()=>drag=null;let p=el('p');const editButton=button(m.title,()=>{if(!enabled())return;const t=prompt('생각 수정',m.title);if(t!==null&&t.trim())mutate('memo',m.id,{title:t.trim().slice(0,1800)})},'memo-edit');p.append(editButton);let controls=el('div','memo-controls');const category=selectMemo(m,'분류',MCATS.map(c=>[c,c]),m.category||'미분류');category.onchange=()=>mutate('memo',m.id,{category:category.value});const pj=selectMemo(m,'업무 폴더',[['','업무 미지정'],...data.projects.map(p=>[p.id,p.title])],m.project);pj.onchange=()=>mutate('memo',m.id,{project:pj.value||null});let promote=button(m.linkedTask?'✓ 할 일 연결됨':'할 일로 전환',()=>promoteMemo(m));promote.disabled=!!m.linkedTask||!enabled();controls.append(category,pj,promote);c.append(p,el('div','subtle',m.created?dayOf(m.created)+' · '+timeOf(m.created):''),controls);feed.append(c)}}
+function renderMemos(){
+  const rows=memoRows(),counts=rows.filter(m=>(m.category||'미분류')==='미분류').length;
+  for(const v of MEMO_VIEWS){
+    const feed=$(v.feed),cats=$(v.cats);
+    $(v.input).disabled=!enabled();$(v.send).disabled=!enabled();
+    $(v.today).classList.toggle('active',memoScope==='today');$(v.all).classList.toggle('active',memoScope==='all');
+    $(v.status).textContent=mode==='locked'?'노션에 연결 후 기록':rows.length?(counts?'미분류 '+counts+'개 · 천천히 정리해요':'✓ '+(memoScope==='today'?'오늘':'전체')+' 메모 정리 완료'):'아직 기록이 없어요';
+    $(v.label).textContent=rows.length+'개 기록';
+    cats.replaceChildren();
+    [['all','전체','#f1f3ed'],...MCATS.map((c,i)=>[c,c,MCOL[i]])].forEach(([key,label,col])=>{
+      let b=button('',()=>{memoCategory=key;renderMemos()},'memo-cat'+(memoCategory===key?' active':''));
+      b.style.setProperty('--mc',col);
+      b.append(el('span','mini-folder'),el('span','cat-label',label),el('strong','',key==='all'?rows.length:rows.filter(m=>(m.category||'미분류')===key).length));
+      if(key!=='all'){
+        b.ondragover=e=>{if(drag?.kind==='memo'){e.preventDefault();b.classList.add('drop')}};
+        b.ondragleave=()=>b.classList.remove('drop');
+        b.ondrop=e=>{e.preventDefault();b.classList.remove('drop');let m=drag;drag=null;if(m?.kind==='memo')mutate('memo',m.id,{category:key})};
+      }
+      cats.append(b);
+    });
+    feed.replaceChildren();
+    let list=rows.filter(m=>memoCategory==='all'||(m.category||'미분류')===memoCategory).sort((a,b)=>(b.created||'').localeCompare(a.created||''));
+    if(!list.length)feed.append(el('div','empty',mode==='locked'?'연결하거나 체험 모드를 시작하세요.':'이 폴더에 아직 메모가 없어요.'));
+    for(const m of list){
+      let c=el('article','memo-card');
+      c.draggable=enabled();
+      c.ondragstart=e=>{drag={id:m.id,kind:'memo'};e.dataTransfer.setData('text/plain',m.id)};
+      c.ondragend=()=>drag=null;
+      let p=el('p');
+      const editButton=button(m.title,()=>{if(!enabled())return;const t=prompt('생각 수정',m.title);if(t!==null&&t.trim())mutate('memo',m.id,{title:t.trim().slice(0,1800)})},'memo-edit');
+      p.append(editButton);
+      let controls=el('div','memo-controls');
+      const category=selectMemo(m,'분류',MCATS.map(c=>[c,c]),m.category||'미분류');
+      category.onchange=()=>mutate('memo',m.id,{category:category.value});
+      const pj=selectMemo(m,'업무 폴더',[['','업무 미지정'],...data.projects.map(p=>[p.id,p.title])],m.project);
+      pj.onchange=()=>mutate('memo',m.id,{project:pj.value||null});
+      let promote=button(m.linkedTask?'✓ 할 일 연결됨':'할 일로 전환',()=>promoteMemo(m));
+      promote.disabled=!!m.linkedTask||!enabled();
+      controls.append(category,pj,promote);
+      c.append(p,el('div','subtle',m.created?dayOf(m.created)+' · '+timeOf(m.created):''),controls);
+      feed.append(c);
+    }
+  }
+}
 async function promoteMemo(m){if(!enabled()||m.linkedTask)return;busy=true;renderMemos();try{let r;if(mode==='live'){r=await api({action:'promote',id:m.id})}else{let task={id:crypto.randomUUID(),kind:'task',title:m.title.slice(0,250),priority:3,done:false,hold:false,project:m.project,note:m.title.length>250?m.title:''};r={task,memo:{...m,category:'할 일',linkedTask:task.id}}}data.memos=data.memos.map(x=>x.id===m.id?r.memo:x);if(!data.tasks.some(t=>t.id===r.task.id))data.tasks.push(r.task);toast('할 일로 연결했어요 · 중요도는 나중에 칸에서 변경하세요.');if(mode==='live')shareChanges([{key:'tasks',item:r.task},{key:'memos',item:r.memo}])}catch(e){toast('전환 실패 · '+e.message+' (새로고침 후 다시 확인해 주세요)')}finally{busy=false;render()}}
-$('memoToday').onclick=()=>{memoScope='today';memoCategory='all';renderMemos()};$('memoAll').onclick=()=>{memoScope='all';memoCategory='all';renderMemos()};$('dumpForm').onsubmit=async e=>{e.preventDefault();if(!enabled())return;const t=$('dumpInput').value.trim();if(!t)return;$('dumpSend').disabled=true;if(await mutate('memo',null,{title:t,category:'미분류'})){$('dumpInput').value='';memoScope='today';memoCategory='all';renderMemos()}$('dumpSend').disabled=!enabled()};$('dumpInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('dumpForm').requestSubmit()}});
+for(const v of MEMO_VIEWS){
+  $(v.today).onclick=()=>{memoScope='today';memoCategory='all';renderMemos()};
+  $(v.all).onclick=()=>{memoScope='all';memoCategory='all';renderMemos()};
+  $(v.form).onsubmit=async e=>{e.preventDefault();if(!enabled())return;const inp=$(v.input),t=inp.value.trim();if(!t)return;$(v.send).disabled=true;if(await mutate('memo',null,{title:t,category:'미분류'})){inp.value='';memoScope='today';memoCategory='all';renderMemos()}$(v.send).disabled=!enabled()};
+  $(v.input).addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$(v.form).requestSubmit()}});
+}
 
 
 /* Ephemeral same-origin, same-top-level-site panel coordination. No key in URLs,
