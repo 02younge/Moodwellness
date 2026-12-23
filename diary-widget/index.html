@@ -675,6 +675,34 @@ html.app-mode .quad[data-priority="3"]{background:#F2EFF9;border-color:#E4DEF2}
 .cal-swatch:hover{filter:brightness(.96)}
 .cal-more{border:0;background:transparent;box-shadow:none;color:#5A8AD0;font-size:9.5px;font-weight:700;padding:1px 2px;text-align:left;border-radius:5px;line-height:1.3;align-self:flex-start}
 .cal-more:hover{background:#EAF2FD;color:#2F6FD0;filter:none}
+/* Google 캘린더 G배지 · 캘린더별 보기 / 동기화 상태 스트립 */
+#aCalRoot .cal-gb{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-width:14px;height:14px;padding:0 3px;border-radius:5px;background:#E8F1FD;color:#2B6CB0;border:1px solid #CFE0F8;font-size:8.5px;font-weight:800;letter-spacing:0;line-height:1;box-shadow:none;box-sizing:border-box}
+#aCalRoot .cal-ev.google{border-left:2px solid #9BC0EE}
+#aCalRoot .cal-pcard.ev.google{border-left:3px solid #9BC0EE}
+#aCalRoot .cal-srcbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:-4px 2px 12px;min-width:0}
+#aCalRoot .cal-srcbar[hidden]{display:none}
+#aCalRoot .cal-src-toggle{display:inline-flex;align-items:center;gap:4px;border:0;background:transparent;box-shadow:none;padding:3px 5px;border-radius:8px;color:#4C6279;font-size:10.5px;font-weight:750;letter-spacing:-.1px;line-height:1.3;white-space:nowrap}
+#aCalRoot .cal-src-toggle:hover{background:#EEF5FD;color:#2B6CB0;filter:none}
+#aCalRoot .cal-src-toggle[aria-expanded="false"] .cal-src-caret{transform:rotate(-90deg)}
+#aCalRoot .cal-src-caret{display:inline-block;font-size:9px;color:#8AA0B6;transition:transform .15s}
+#aCalRoot .cal-src-pills{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}
+#aCalRoot .cal-src-pills[hidden]{display:none}
+#aCalRoot .cal-srcpill{display:inline-flex;align-items:center;gap:4px;border:1px solid #DCE7F3;background:#F7FAFD;color:#5D7289;border-radius:99px;padding:3px 9px;font-size:10px;font-weight:650;line-height:1.3;box-shadow:none;white-space:nowrap;max-width:190px;min-width:0;letter-spacing:-.1px}
+#aCalRoot .cal-srcpill:hover{background:#EEF5FD;border-color:#BBD7F8;color:#2F6FD0;filter:none}
+#aCalRoot .cal-srcpill.on{background:#E8F1FD;border-color:#BBD7F8;color:#2B5F9F}
+#aCalRoot .cal-srcpill.off{background:#F7FAFD;border-style:dashed;color:#93A5B7}
+#aCalRoot .cal-srcpill.off .cal-catdot{opacity:.35}
+#aCalRoot .cal-srcpill .cal-gb{min-width:12px;height:12px;padding:0 2px;font-size:7.5px;border-radius:4px}
+#aCalRoot .cal-srcname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#aCalRoot .cal-srcpiln{font-size:9px;font-weight:700;color:#8AA0B6;margin-left:1px;flex:0 0 auto}
+#aCalRoot .cal-src-clear{border:0;background:transparent;box-shadow:none;color:#3B6FB8;font-size:10px;font-weight:700;padding:3px 6px;border-radius:7px;white-space:nowrap;line-height:1.3}
+#aCalRoot .cal-src-clear:hover{background:#EAF2FD;filter:none}
+#aCalRoot .cal-src-meta{display:inline-flex;align-items:center;gap:5px;margin-left:auto;font-size:10px;font-weight:600;color:#7C90A5;white-space:nowrap}
+#aCalRoot .cal-syncdot{width:6px;height:6px;border-radius:50%;background:#C3D0DE;display:inline-block;flex:0 0 6px}
+#aCalRoot .cal-syncdot.on{background:#46A870;box-shadow:0 0 0 2px rgba(70,168,112,.16)}
+#aCalRoot .cal-gname{font-size:9.5px;font-weight:650;color:#5B7FA8;margin:3px 0 0 2px;letter-spacing:-.1px;overflow-wrap:anywhere}
+#aCalRoot .cal-linkbtn.gopen{background:#E8F1FD;border-color:#C9DDF7;color:#2B6CB0}
+#aCalRoot .cal-linkbtn.gopen:hover{background:#D9E8FC;filter:none}
 @media(max-width:1040px){.cal-layout{grid-template-columns:minmax(0,1fr)}.cal-panel{order:2}}
 @media(max-width:760px){
   .cal-title{font-size:15.5px;margin:0 2px 0 0}
@@ -702,6 +730,13 @@ html.app-mode .quad[data-priority="3"]{background:#F2EFF9;border-color:#E4DEF2}
   .cal-catbar{padding:8px 10px;gap:5px}
   .cal-pill{padding:4px 10px;font-size:11px}
   .cal-hour{grid-template-columns:46px minmax(0,1fr)}
+  #aCalRoot .cal-srcbar{margin:-2px 0 10px;gap:4px}
+  #aCalRoot .cal-src-meta{margin-left:auto;white-space:normal;font-size:9.5px}
+  #aCalRoot .cal-srcpill{max-width:150px;padding:3px 8px;font-size:9.5px}
+  #aCalRoot .cal-ev{gap:2px}
+  #aCalRoot .cal-ev .cal-gb{min-width:10px;height:10px;padding:0 1px;font-size:6.5px;border-radius:3px}
+  #aCalRoot .cal-ev .cal-evadd{flex:0 0 14px;width:14px;height:14px;font-size:11px}
+  #aCalRoot .cal-ev.google .cal-evdot{display:none}
 }
 @media(max-width:420px){
   .cal-evtime{display:none}
@@ -860,6 +895,11 @@ html.app-mode .quad[data-priority="3"]{background:#F2EFF9;border-color:#E4DEF2}
             <section class="view" data-view="calendar">
         <div id="aCalRoot" class="cal-root">
           <div class="cal-catbar" id="calCatBar" role="group" aria-label="카테고리 필터"></div>
+          <div class="cal-srcbar" id="calSrcBar" aria-label="캘린더별 보기·동기화 상태">
+            <button type="button" id="calSrcToggle" class="cal-src-toggle" aria-expanded="true" aria-controls="calSrcPills"><span class="cal-gb" aria-hidden="true">G</span><span>캘린더별 보기</span><span class="cal-src-caret" aria-hidden="true">▾</span></button>
+            <div class="cal-src-pills" id="calSrcPills" role="group" aria-label="캘린더 소스 필터"></div>
+            <span class="cal-src-meta" id="calSrcMeta"></span>
+          </div>
           <div class="cal-toolbar">
             <div class="cal-head-left">
               <h2 class="cal-title" id="calTitle"></h2>
@@ -1130,13 +1170,16 @@ const DG_HABIT_DEFS=['쇼핑 안 하기','자기 개발','기록 & 업로드','�
 const DGDOW=['월','화','수','목','금','토','일'];
 const dgMonday=d=>{ const w=new Date(d+'T12:00:00Z').getUTCDay(); return plus(d,-((w+6)%7)) };
 const dgDefaultHabits=()=>DG_HABIT_DEFS.map((name,i)=>({id:'h'+(i+1),name}));
-const ADEF={motto:'오늘도 차분하게 하나씩 ✨',scope:'all',tab:'home',day:today,view:'classify',diaryView:'week',diaryWeek:'',diaryDay:today,diaryYear:0,weekNotes:{},dLines:{},monthGoals:{},monthReflect:{},habits:{},habitDefs:null,slots:{},unclassified:[],reviews:{},diary:{},progress:{},subtasks:{},deadlines:[],money:[],goods:[],briefings:[],worklogs:[],calView:'month',calAnchor:today,calSel:today,calPanel:'list',calFilter:'all',calCats:[],calCat:{},calLinks:{},calPri:{}};
+const ADEF={motto:'오늘도 차분하게 하나씩 ✨',scope:'all',tab:'home',day:today,view:'classify',diaryView:'week',diaryWeek:'',diaryDay:today,diaryYear:0,weekNotes:{},dLines:{},monthGoals:{},monthReflect:{},habits:{},habitDefs:null,slots:{},unclassified:[],reviews:{},diary:{},progress:{},subtasks:{},deadlines:[],money:[],goods:[],briefings:[],worklogs:[],calView:'month',calAnchor:today,calSel:today,calPanel:'list',calFilter:'all',calCats:[],calCat:{},calLinks:{},calPri:{},calSrcOff:[],calSrcOpen:true};
 function loadAS(){
   let raw={}; try{ raw=JSON.parse(localStorage.getItem(AKEY)||'{}')||{} }catch{}
   const s={...ADEF,...raw};
   ['motto','scope','tab','day','view'].forEach(k=>{ if(typeof s[k]!=='string'||!s[k]) s[k]=ADEF[k] });
   ['slots','reviews','diary','progress','subtasks','weekNotes','dLines','monthGoals','monthReflect','habits','calCat','calLinks','calPri'].forEach(k=>{ s[k]=(raw[k]&&typeof raw[k]==='object'&&!Array.isArray(raw[k]))?raw[k]:{} });
   ['unclassified','deadlines','money','goods','briefings','worklogs','calCats'].forEach(k=>{ if(!Array.isArray(s[k])) s[k]=[] });
+  if(!Array.isArray(s.calSrcOff)) s.calSrcOff=[];
+  s.calSrcOff=s.calSrcOff.filter(x=>typeof x==='string');
+  if(typeof s.calSrcOpen!=='boolean') s.calSrcOpen=true;
   if(!/^\d{4}-\d{2}-\d{2}$/.test(s.day)) s.day=today;
   if(!['home','dayflow','calendar','diary','memo','money','goods','briefing','worklog','folders'].includes(s.tab)) s.tab='home';
   if(!['classify','order','review'].includes(s.view)) s.view='classify';
@@ -2069,8 +2112,19 @@ const calEventsOn=d=>data.events.filter(e=>{ const r=rangeOf(e.date); return r&&
 const calKids=evId=>data.tasks.filter(t=>inScopeTask(t)&&calParentOf(t)===evId).sort(byOrder);
 const calTaskOnDay=(t,d)=>{ if(t.date&&t.date.start) return dayOf(t.date.start)===d; return d===today&&!t.done };
 const calTitleHit=s=>!calSearch||String(s||'').toLowerCase().includes(calSearch);
+const CAL_SRC_NOTION='노션 일정';
+const calSrcName=e=>e.googleLinked?'Google · '+(e.googleCalendar||'기타'):CAL_SRC_NOTION;
+const calSrcLabel=e=>e.googleLinked?(e.googleCalendar||'기타'):CAL_SRC_NOTION;
+const calSrcOff=name=>Array.isArray(AS.calSrcOff)&&AS.calSrcOff.includes(name);
+let calGOpenT=null;
+function calGoogleOpen(e){
+  const u=String(e&&e.googleUrl||'');
+  if(/^https:\/\/(www\.google\.com\/calendar\/|calendar\.google\.com\/|google\.com\/calendar\/)/.test(u)){ try{ window.open(u,'_blank','noopener,noreferrer') }catch(_){} return true }
+  if(e&&e.googleLinked) toast(mode==='demo'?'체험용 구글 일정이에요 · 실제 연결하면 구글 원본이 열려요.':'구글 원본 링크가 없어요 · 구글 캘린더에서 확인해 주세요.');
+  return false;
+}
 const calKidsShown=e=>{ const kids=calKids(e.id); if(!calSearch||calTitleHit(e.title)) return kids; return kids.filter(t=>calTitleHit(t.title)) };
-const calEventVisible=e=>{ if(AS.calFilter!=='all'&&calCatOf(e)!==AS.calFilter) return false; if(!calSearch||calTitleHit(e.title)) return true; return calKids(e.id).some(t=>calTitleHit(t.title)) };
+const calEventVisible=e=>{ if(calSrcOff(calSrcName(e))) return false; if(AS.calFilter!=='all'&&calCatOf(e)!==AS.calFilter) return false; if(!calSearch||calTitleHit(e.title)) return true; return calKids(e.id).some(t=>calTitleHit(t.title)) };
 const calTaskVisible=t=>{ if(AS.calFilter!=='all'&&calCatOf(t)!==AS.calFilter) return false; return calTitleHit(t.title) };
 function calStandaloneOn(d){
   return data.tasks.filter(inScopeTask).filter(t=>calTaskOnDay(t,d)&&!calHasParent(t)&&calTaskVisible(t))
@@ -2129,6 +2183,7 @@ async function calSetPri(t,p){
   renderCal();
 }
 async function calDelete(item){
+  if(item&&item.googleLinked){ toast('구글 일정은 구글 캘린더에서 수정·삭제할 수 있어요.'); return }
   if(!enabled()){ needConn(); return }
   if(!confirm('"'+(item.title||'')+'" '+(item.kind==='event'?'일정':'할 일')+'을(를) 삭제할까요?')) return;
   if(mode==='live'){
@@ -2212,12 +2267,19 @@ function calStandaloneRow(t){
 function calEvNode(e,d){
   const cd=calCatDef(calCatOf(e));
   const wrap=el('div','cal-node');
-  const box=el('div','cal-ev'); box.style.setProperty('--c',cd.color); box.style.setProperty('--evbg',cd.color+'14');
+  const box=el('div','cal-ev'+(e.googleLinked?' google':'')); box.style.setProperty('--c',cd.color); box.style.setProperty('--evbg',cd.color+'14');
   box.dataset.id=e.id; box.tabIndex=0; box.setAttribute('role','button');
-  box.setAttribute('aria-label',(e.title||'일정')+' · '+cd.name);
-  box.title='클릭: 이 날 보기 · 더블클릭: 연계 할 일 추가';
+  box.setAttribute('aria-label',(e.title||'일정')+' · '+cd.name+(e.googleLinked?' · Google 캘린더 '+(e.googleCalendar||'기타'):''));
+  box.title=e.googleLinked?'Google 캘린더 · '+(e.googleCalendar||'기타')+' · 클릭: 구글 원본 열기 · 더블클릭: 연계 할 일 추가':'클릭: 이 날 보기 · 더블클릭: 연계 할 일 추가';
   const r=rangeOf(e.date), tm=calTimeOf(e);
   box.append(el('span','cal-evdot'));
+  if(e.googleLinked){
+    const gb=el('button','cal-gb','G'); gb.type='button'; gb.title='구글 캘린더에서 열기';
+    gb.setAttribute('aria-label',(e.title||'일정')+' 구글 캘린더에서 열기');
+    gb.onclick=ev=>{ ev.stopPropagation(); calGoogleOpen(e) };
+    gb.ondblclick=ev=>ev.stopPropagation();
+    box.append(gb);
+  }
   if(r&&r[0]!==r[1]) box.append(el('span','cal-evtime','기간'));
   else if(tm) box.append(el('span','cal-evtime',tm));
   box.append(el('span','cal-evtitle',e.title||'일정'));
@@ -2226,8 +2288,8 @@ function calEvNode(e,d){
   add.onclick=ev=>{ ev.stopPropagation(); startChildAdd(e.id,'grid') };
   add.ondblclick=ev=>ev.stopPropagation();
   box.append(add);
-  box.onclick=ev=>{ ev.stopPropagation(); calSelectDay(d) };
-  box.ondblclick=ev=>{ ev.stopPropagation(); startChildAdd(e.id,'grid') };
+  box.onclick=ev=>{ ev.stopPropagation(); calSelectDay(d); if(!e.googleLinked) return; clearTimeout(calGOpenT); if(ev.detail>1){ calGOpenT=null; return } calGOpenT=setTimeout(()=>{ calGOpenT=null; calGoogleOpen(e) },240) };
+  box.ondblclick=ev=>{ ev.stopPropagation(); clearTimeout(calGOpenT); calGOpenT=null; startChildAdd(e.id,'grid') };
   box.onkeydown=ev=>{ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); calSelectDay(d) } };
   wrap.append(box);
   const kids=calKidsShown(e);
@@ -2343,22 +2405,32 @@ function calCatSelect(item){
 }
 function calEventCard(e){
   const cd=calCatDef(calCatOf(e));
-  const card=el('div','cal-pcard ev'); card.dataset.id=e.id;
+  const card=el('div','cal-pcard ev'+(e.googleLinked?' google':'')); card.dataset.id=e.id;
   const head=el('div','cal-pcardhead');
   const dot=el('span','cal-catdot'); dot.style.setProperty('--c',cd.color);
   head.append(dot);
   const r=rangeOf(e.date);
   const tm=(r&&r[0]!==r[1])?'기간':(calTimeOf(e)||'종일');
   head.append(el('span','cal-pcardtime',tm));
-  const title=el('button','cal-pcardtitle',e.title||'일정'); title.type='button'; title.title='눌러서 수정';
-  title.onclick=()=>{ if(enabled()) edit('event',e); else needConn() };
+  if(e.googleLinked) head.append(el('span','cal-gb','G'));
+  const title=el('button','cal-pcardtitle',e.title||'일정'); title.type='button'; title.title=e.googleLinked?'구글 캘린더에서 열기':'눌러서 수정';
+  title.onclick=()=>{ if(e.googleLinked){ calGoogleOpen(e); return } if(enabled()) edit('event',e); else needConn() };
   head.append(title);
-  const del=el('button','cal-icodel','✕'); del.type='button'; del.setAttribute('aria-label',(e.title||'일정')+' 삭제');
-  del.onclick=()=>calDelete(e);
-  head.append(del);
+  if(!e.googleLinked){
+    const del=el('button','cal-icodel','✕'); del.type='button'; del.setAttribute('aria-label',(e.title||'일정')+' 삭제');
+    del.onclick=()=>calDelete(e);
+    head.append(del);
+  }
   card.append(head);
+  if(e.googleLinked) card.append(el('div','cal-gname','Google 캘린더 · '+(e.googleCalendar||'기타')));
   const meta=el('div','cal-pmeta');
   meta.append(calCatSelect(e));
+  if(e.googleLinked){
+    const go=el('button','cal-linkbtn gopen','구글에서 열기 ↗'); go.type='button';
+    go.setAttribute('aria-label',(e.title||'일정')+' 구글 캘린더에서 열기');
+    go.onclick=ev=>{ ev.stopPropagation(); calGoogleOpen(e) };
+    meta.append(go);
+  }
   const add=el('button','cal-linkbtn','＋ 연계 할 일'); add.type='button';
   add.onclick=()=>startChildAdd(e.id,'panel');
   meta.append(add);
@@ -2560,6 +2632,57 @@ function renderCalPanel(){
     if(ti){ ti.focus(); try{ ti.setSelectionRange(ti.value.length,ti.value.length) }catch(_){} }
   }
 }
+function renderCalSources(){
+  const bar=$('calSrcBar'); if(!bar) return;
+  const show=!!(data.events&&data.events.length)&&mode!=='locked';
+  bar.hidden=!show; if(!show) return;
+  const open=AS.calSrcOpen!==false;
+  const tg=$('calSrcToggle'); if(tg) tg.setAttribute('aria-expanded',String(open));
+  const pills=$('calSrcPills'), meta=$('calSrcMeta');
+  const gmap=new Map(); let notionN=0;
+  data.events.forEach(e=>{
+    if(e.googleLinked){ const nm=calSrcName(e); const cur=gmap.get(nm); if(cur) cur.count++; else gmap.set(nm,{count:1,color:sourceColor(e),label:calSrcLabel(e)}); }
+    else notionN++;
+  });
+  const defs=[{name:CAL_SRC_NOTION,label:CAL_SRC_NOTION,color:'#dce8ec',count:notionN,google:false}];
+  [...gmap.entries()].sort((a,b)=>a[0].localeCompare(b[0])).forEach(([nm,o])=>defs.push({name:nm,label:o.label,color:o.color,count:o.count,google:true}));
+  const known=new Set(defs.map(d=>d.name));
+  const offList=(Array.isArray(AS.calSrcOff)?AS.calSrcOff:[]).filter(n=>known.has(n));
+  if(pills){
+    pills.hidden=!open;
+    pills.replaceChildren();
+    if(open){
+      defs.forEach(df=>{
+        const off=offList.includes(df.name);
+        const b=el('button','cal-srcpill '+(off?'off':'on')); b.type='button';
+        b.setAttribute('aria-pressed',String(!off));
+        b.title=df.name+(off?' · 눌러서 켜기':' · 눌러서 숨기기');
+        b.setAttribute('aria-label',df.name+' '+df.count+'개'+(off?' 숨김':' 보임'));
+        const dot=el('i','cal-catdot'); dot.style.setProperty('--c',df.color); b.append(dot);
+        if(df.google) b.append(el('span','cal-gb','G'));
+        b.append(el('span','cal-srcname',df.label),el('span','cal-srcpiln',String(df.count)));
+        b.onclick=()=>{
+          const cur=new Set(Array.isArray(AS.calSrcOff)?AS.calSrcOff:[]);
+          if(cur.has(df.name)) cur.delete(df.name); else cur.add(df.name);
+          AS.calSrcOff=[...cur]; calChildFor=null; saveNow(); renderCal();
+        };
+        pills.append(b);
+      });
+      if(offList.length){
+        const clr=el('button','cal-src-clear','전체 보기'); clr.type='button';
+        clr.onclick=()=>{ AS.calSrcOff=[]; saveNow(); renderCal() };
+        pills.append(clr);
+      }
+    }
+  }
+  if(meta){
+    meta.replaceChildren();
+    const gN=data.events.filter(e=>e.googleLinked).length;
+    meta.append(el('span','cal-syncdot'+(mode==='live'?' on':'')));
+    const base=mode==='live'?'구글 일정 '+gN+'개 · 구글 캘린더 자동 동기화':mode==='demo'?'체험용 구글 일정 '+gN+'개 · 실제 데이터 아님':'노션 연결 후 구글 캘린더별로 볼 수 있어요';
+    meta.append(el('span','',base+(offList.length?' · 캘린더 '+offList.length+'개 숨김':'')));
+  }
+}
 function renderCalChrome(){
   const bar=$('calCatBar');
   if(bar){
@@ -2578,6 +2701,7 @@ function renderCalChrome(){
     });
     const add=el('button','cal-pill add','＋ 카테고리'); add.type='button'; add.onclick=openCalCatDialog; bar.append(add);
   }
+  renderCalSources();
   const t=$('calTitle'); if(t) t.textContent=calHeading();
   document.querySelectorAll('#calSeg button').forEach(b=>{
     const on=b.dataset.cv===AS.calView; b.classList.toggle('on',on); b.setAttribute('aria-selected',String(on));
@@ -2620,6 +2744,7 @@ function openCalCatDialog(){
 $('calPrev').onclick=()=>calNav(-1);
 $('calNext').onclick=()=>calNav(1);
 $('calTodayBtn').onclick=calGoToday;
+$('calSrcToggle').onclick=()=>{ AS.calSrcOpen=!(AS.calSrcOpen!==false); saveNow(); renderCalSources() };
 document.querySelectorAll('#calSeg button').forEach(b=>b.onclick=()=>{ AS.calView=b.dataset.cv; calChildFor=null; saveNow(); renderCal() });
 $('calSearchBtn').onclick=()=>{
   calSearchOpen=!calSearchOpen;
