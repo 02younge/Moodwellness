@@ -1411,25 +1411,89 @@ const KEY_STORE='soyoung-diary-access-key-v1';
 function readStoredKey(){try{const v=localStorage.getItem(KEY_STORE);return typeof v==='string'&&v.length>=32?v:''}catch{return ''}}
 function storeKey(k){try{localStorage.setItem(KEY_STORE,k)}catch{}}
 function forgetKey(){try{localStorage.removeItem(KEY_STORE)}catch{}}
+/* [속도 최적화 2026-12-23] 마지막 성공 load 결과(data)를 이 기기에만 캐시한다 — 새로 열 때 즉시 그려 두고(stale-while-revalidate)
+ * 뒤에서 조용히 최신으로 맞춘다. 잠금(연결 해제)하면 함께 지운다. 노션 키는 저장하지 않는다. */
+const SNAP_KEY='soyoung-diary-snapshot-v1';
+const SNAP_MAX_AGE=7*864e5;
+function readSnapshot(){
+  try{
+    const raw=localStorage.getItem(SNAP_KEY); if(!raw) return null;
+    const s=JSON.parse(raw);
+    if(!s||typeof s!=='object'||!s.data||typeof s.at!=='number') return null;
+    if(Date.now()-s.at>SNAP_MAX_AGE) return null;
+    const d=s.data;
+    if(!Array.isArray(d.tasks)||!Array.isArray(d.projects)||!Array.isArray(d.events)) return null;
+    return {at:s.at,data:{tasks:d.tasks,projects:d.projects,events:d.events,memos:Array.isArray(d.memos)?d.memos:[],contents:Array.isArray(d.contents)?d.contents:[]}};
+  }catch{return null}
+}
+function storeSnapshot(){
+  try{
+    if(mode!=='live'||!data||!Array.isArray(data.tasks)||!Array.isArray(data.projects)||!Array.isArray(data.events)) return;
+    localStorage.setItem(SNAP_KEY,JSON.stringify({at:Date.now(),data:{tasks:data.tasks,projects:data.projects,events:data.events,memos:Array.isArray(data.memos)?data.memos:[],contents:Array.isArray(data.contents)?data.contents:[]}}));
+  }catch{}
+}
+function forgetSnapshot(){try{localStorage.removeItem(SNAP_KEY)}catch{}}
 async function api(body){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','x-diary-key':access},body:JSON.stringify(body),cache:'no-store'});let j={};try{j=await r.json()}catch{};if(!r.ok){const err=Error(j.error||'연결 오류');err.status=r.status;throw err}return j}
 function markStatus(s){$('notice').textContent=s;$('banner').hidden=false}
-function lock(keepKey){try{window.__dgSync&&window.__dgSync.beforeLeave&&window.__dgSync.beforeLeave()}catch(_){}mode='locked';access='';if(!keepKey)forgetKey();data={tasks:[],projects:[],events:[],memos:[],contents:[]};projectFilter='all';markStatus('노션 연결 전입니다. 실제 데이터는 표시하지 않습니다.');try{window.__dgSync&&window.__dgSync.reset&&window.__dgSync.reset()}catch(_){}render()}
-async function load(){if(mode!=='live')return;busy=true;try{window.__dgSync&&window.__dgSync.beforeLoad&&window.__dgSync.beforeLoad()}catch(_){}markStatus('노션에서 최신 데이터를 불러오는 중…');try{const d=await api({action:'load'});if(mode!=='live')return;data=d;if(!Array.isArray(data.contents)){cnServerMissing=data&&data.contents===undefined;data.contents=[]}else cnServerMissing=false;try{window.__dgSync&&window.__dgSync.afterLoad&&window.__dgSync.afterLoad(d)}catch(err){console.error(err)}if(d&&Array.isArray(d.warnings)&&d.warnings.length)console.warn('확장 동기화 경고:',d.warnings.join(' / '));$('banner').hidden=true;render();toast('노션 데이터 동기화 완료');shareState()}catch(e){if(mode!=='live')throw e;try{window.__dgSync&&window.__dgSync.loadFailed&&window.__dgSync.loadFailed(e)}catch(_){}markStatus('연결 실패 · '+e.message+' (기존 화면이 있다면 최신 상태가 아닐 수 있어요)');throw e}finally{busy=false;render()}}
+function lock(keepKey){try{window.__dgSync&&window.__dgSync.beforeLeave&&window.__dgSync.beforeLeave()}catch(_){}mode='locked';access='';if(!keepKey){forgetKey();forgetSnapshot()}data={tasks:[],projects:[],events:[],memos:[],contents:[]};projectFilter='all';markStatus('노션 연결 전입니다. 실제 데이터는 표시하지 않습니다.');try{window.__dgSync&&window.__dgSync.reset&&window.__dgSync.reset()}catch(_){}render()}
+let loadSeq=0, lastLoadAt=0, lastLoadWasForce=false;
+/* [속도 최적화 2026-12-23] opts.background=true → 스냅샷을 이미 그린 뒤 조용히 최신으로 맞추는 백그라운드 load.
+ * opts.force=true → 서버 캐시도 건너뛰고 노션 실시간 값을 읽는다(수동 새로고침). */
+async function load(opts){
+opts=opts||{};
+if(mode!=='live')return;
+const force=!!opts.force, background=!!opts.background;
+const seq=++loadSeq;
+if(!background)busy=true;
+try{window.__dgSync&&window.__dgSync.beforeLoad&&window.__dgSync.beforeLoad({background,force})}catch(_){}
+if(!background)markStatus('노션에서 최신 데이터를 불러오는 중…');
+try{
+const req={action:'load'};if(force)req.force=true;
+const d=await api(req);
+if(mode!=='live'||seq!==loadSeq)return;
+data=d;
+if(!Array.isArray(data.contents)){cnServerMissing=data&&data.contents===undefined;data.contents=[]}else cnServerMissing=false;
+lastLoadAt=Date.now();lastLoadWasForce=force;
+try{window.__dgSync&&window.__dgSync.afterLoad&&window.__dgSync.afterLoad(d,{background,force})}catch(err){console.error(err)}
+if(d&&Array.isArray(d.warnings)&&d.warnings.length)console.warn('확장 동기화 경고:',d.warnings.join(' / '));
+$('banner').hidden=true;
+storeSnapshot();
+render();
+if(!background)toast('노션 데이터 동기화 완료');
+shareState();
+}catch(e){
+if(mode!=='live')throw e;
+try{window.__dgSync&&window.__dgSync.loadFailed&&window.__dgSync.loadFailed(e)}catch(_){}
+markStatus('연결 실패 · '+e.message+' (기존 화면이 있다면 최신 상태가 아닐 수 있어요)');
+throw e;
+}finally{if(!background)busy=false;render()}
+}
 async function autoConnect(){
 if(mode!=='locked')return;
 const saved=readStoredKey();if(!saved)return;
-access=saved;mode='live';data={tasks:[],projects:[],events:[],memos:[],contents:[]};projectFilter='all';
-try{await load()}
+access=saved;mode='live';projectFilter='all';
+/* [SWR 2026-12-23] 마지막 성공 스냅샷이 있으면 즉시 그려 두고, 최신 데이터는 뒤에서 조용히 맞춘다. */
+const snap=readSnapshot();
+if(snap){
+data={tasks:snap.data.tasks,projects:snap.data.projects,events:snap.data.events,memos:snap.data.memos,contents:snap.data.contents};
+cnServerMissing=false;
+try{window.__dgBootSnapshotAt=snap.at}catch(_){}
+}else{
+data={tasks:[],projects:[],events:[],memos:[],contents:[]};
+try{window.__dgBootSnapshotAt=0}catch(_){}
+}
+try{await load({background:!!snap})}
 catch(e){
 if(mode!=='live')return;
 const invalid=!!e&&(e.status===401||e.status===403);
-if(invalid)forgetKey();
-access='';mode='locked';
+if(invalid){forgetKey();forgetSnapshot()}
+access='';mode='locked';data={tasks:[],projects:[],events:[],memos:[],contents:[]};
 markStatus(invalid?'저장된 접근 키가 만료되었거나 올바르지 않아요. 다시 연결해 주세요.':'노션에 자동 연결하지 못했어요 · '+(e&&e.message?e.message:'연결 오류')+' (다시 시도하거나 키를 입력해 주세요)');
+try{window.__dgSync&&window.__dgSync.reset&&window.__dgSync.reset()}catch(_){}
 render();
 }
 }
-async function mutate(kind,id,fields){if(!enabled()){toast('먼저 노션에 연결하거나 체험 모드를 시작하세요.');return false}busy=true;try{let item;if(mode==='live'){item=(await api({action:id?'update':'create',kind,id,fields})).item}else{item={...(id?find(id):{id:crypto.randomUUID(),kind,done:false,hold:false,priority:0,created:new Date().toISOString(),...(kind==='content'?{stage:'아이디어',status:'제작 전',brand:[]}:{})}),...fields}}const key=kind==='task'?'tasks':kind==='event'?'events':kind==='memo'?'memos':kind==='content'?'contents':'projects';if(!Array.isArray(data[key]))data[key]=[];if(id)data[key]=data[key].map(x=>x.id===id?item:x);else data[key].push(item);toast(mode==='live'?'노션에 저장했어요':'체험 데이터 변경');if(mode==='live')shareChanges([{key,item}]);return true}catch(e){toast('저장 실패 · '+e.message);return false}finally{busy=false;render()}}
+async function mutate(kind,id,fields){if(!enabled()){toast('먼저 노션에 연결하거나 체험 모드를 시작하세요.');return false}busy=true;try{let item;if(mode==='live'){item=(await api({action:id?'update':'create',kind,id,fields})).item}else{item={...(id?find(id):{id:crypto.randomUUID(),kind,done:false,hold:false,priority:0,created:new Date().toISOString(),...(kind==='content'?{stage:'아이디어',status:'제작 전',brand:[]}:{})}),...fields}}const key=kind==='task'?'tasks':kind==='event'?'events':kind==='memo'?'memos':kind==='content'?'contents':'projects';if(!Array.isArray(data[key]))data[key]=[];if(id)data[key]=data[key].map(x=>x.id===id?item:x);else data[key].push(item);toast(mode==='live'?'노션에 저장했어요':'체험 데이터 변경');if(mode==='live'){storeSnapshot();shareChanges([{key,item}])}return true}catch(e){toast('저장 실패 · '+e.message);return false}finally{busy=false;render()}}
 function demo(){try{window.__dgSync&&window.__dgSync.beforeLeave&&window.__dgSync.beforeLeave()}catch(_){}access='';mode='demo';projectFilter='all';const p=[{id:'demo-1',kind:'project',title:'브랜드 기획',area:'개인·일상',status:'진행 중',note:'새로운 프로젝트',date:{start:plus(today,-2),end:plus(today,4)}},{id:'demo-2',kind:'project',title:'클래스 준비',area:'무드웰니스 스튜디오',status:'진행 중',note:'다음 프로그램 준비',date:{start:plus(today,2),end:plus(today,8)}}];data={projects:p,tasks:[{id:'demo-t1',kind:'task',title:'기획안 초안 작성',priority:0,project:p[0].id,date:{start:today+'T10:00:00+09:00'},order:1},{id:'demo-t2',kind:'task',title:'프로그램 아이디어 정리',priority:1,project:p[1].id,date:{start:today},order:2},{id:'demo-t3',kind:'task',title:'확인 메시지 답장',priority:2,project:p[0].id},{id:'demo-t4',kind:'task',title:'참고 자료 모으기',priority:3,project:p[1].id},{id:'demo-t5',kind:'task',title:'이번 주 목표 정리',priority:1,done:true,project:p[0].id}],events:[{id:'demo-e1',kind:'event',title:'기획 미팅',project:p[0].id,date:{start:today+'T14:00:00+09:00',end:today+'T15:00:00+09:00'}}]};data.events.push({id:'demo-g1',kind:'event',title:'외부 미팅 (예시)',googleCalendar:'업무 캘린더',googleLinked:true,date:{start:today+'T16:00:00+09:00',end:today+'T17:00:00+09:00'}},{id:'demo-g2',kind:'event',title:'개인 일정 (예시)',googleCalendar:'개인 캘린더',googleLinked:true,date:{start:plus(today,2)}});calExcluded.clear();data.memos=[{id:'demo-m1',kind:'memo',title:'새로운 콘텐츠 주제 떠올리기',category:'미분류',created:new Date().toISOString()},{id:'demo-m2',kind:'memo',title:'좋아하는 문장 모아 두기',category:'메모',created:new Date().toISOString()},{id:'demo-m3',kind:'memo',title:'겨울 바레 홈트 루틴 — 릴스로 찍어보기',category:'미분류',created:new Date().toISOString()}];data.contents=[{id:'demo-c1',kind:'content',title:'겨울 실내 바레 루틴 3종',stage:'아이디어',status:'제작 전',channel:'릴스',brand:['무드웰니스'],pageType:'기획안',refLinks:'https://www.instagram.com/youngmood_/\nhttps://blog.naver.com/02_______',priorityPublish:false,reusable:false,body:'집에서도 할 수 있는 바레 동작 3가지를 짧은 릴스로. 콜드 스타트 동작 포함.',publishDate:null,uploaded:false,created:new Date().toISOString()},{id:'demo-c2',kind:'content',title:'원데이 클래스 후기 모음 카드뉴스',stage:'아이디어',status:'제작 전',channel:'카드뉴스',brand:['무드웰니스'],pageType:'기획안',refLinks:'https://blog.naver.com/02_______',priorityPublish:false,reusable:false,body:'수강생 후기 사진 + 한 줄 소감을 모아 카드뉴스 8장으로.',publishDate:null,uploaded:false,created:new Date().toISOString()},{id:'demo-c3',kind:'content',title:'박사과정 병행하며 지킨 아침 루틴',stage:'아이디어',status:null,channel:'블로그',brand:['무드웰니스'],pageType:'기획안',refLinks:'',priorityPublish:false,reusable:false,body:'',publishDate:null,uploaded:false,created:new Date().toISOString()},{id:'demo-c4',kind:'content',title:'겨울 스트레칭 5분 루틴',stage:'발행 준비',status:'제작 중',channel:'릴스',brand:['무드웰니스','리바디'],pageType:'발행 일정',refLinks:'https://www.youtube.com/',priorityPublish:true,reusable:false,body:'촬영: 스튜디오 창가 · 자막: 명조체',publishDate:{start:plus(today,2)},uploaded:false,created:new Date().toISOString()},{id:'demo-c5',kind:'content',title:'12월 원데이 클래스 오픈 공지',stage:'발행 준비',status:'제작 전',channel:'카드뉴스',brand:['무드웰니스'],pageType:'발행 일정',refLinks:'',priorityPublish:true,reusable:false,body:'',publishDate:{start:plus(today,4)},uploaded:false,created:new Date().toISOString()},{id:'demo-c6',kind:'content',title:'바레 기본 동작 용어 정리',stage:'발행 준비',status:'제작 완료',channel:'블로그',brand:['무드웰니스'],pageType:'기획안',refLinks:'',priorityPublish:false,reusable:false,body:'plié, tendu, relevé … 초보자용 설명.',publishDate:{start:plus(today,5)},uploaded:false,created:new Date().toISOString()},{id:'demo-c7',kind:'content',title:'항회전 운동 카드뉴스',stage:'발행 완료',status:'제작 완료',channel:'카드뉴스',brand:['영무드'],pageType:'발행 일정',refLinks:'',priorityPublish:false,reusable:true,body:'',publishDate:{start:plus(today,-5)},uploaded:true,created:new Date().toISOString()},{id:'demo-c8',kind:'content',title:'12월 클래스 후기 릴스',stage:'발행 완료',status:'제작 완료',channel:'릴스',brand:['무드웰니스'],pageType:'발행 일정',refLinks:'',priorityPublish:false,reusable:true,body:'',publishDate:{start:plus(today,-8)},uploaded:true,created:new Date().toISOString()},{id:'demo-c9',kind:'content',title:'하체 라인 정리 루틴',stage:'발행 완료',status:'제작 완료',channel:'릴스',brand:['리바디'],pageType:'발행 일정',refLinks:'',priorityPublish:false,reusable:false,body:'',publishDate:{start:plus(today,-12)},uploaded:true,created:new Date().toISOString()}];cnStageSel='all';cnChanSel='all';cnExpanded={};cnServerMissing=false;memoScope='today';memoCategory='all';markStatus('체험 모드 · 아래는 예시이며 노션과 연결되지 않습니다. 새로고침하면 초기화됩니다.');try{window.__dgSync&&window.__dgSync.reset&&window.__dgSync.reset()}catch(_){}render()}
 function button(txt,fn,cls){const b=el('button',cls,txt);b.type='button';b.onclick=fn;return b}const sorted=ts=>[...ts].sort((a,b)=>(a.order??999999)-(b.order??999999)||(a.date?.start||'').localeCompare(b.date?.start||''));
 function card(t,updown=false){const c=el('div','task'+(t.done?' done':''));c.draggable=enabled();c.ondragstart=e=>{drag={id:t.id,kind:t.kind,field:'date'};e.dataTransfer.setData('text/plain',t.id)};c.ondragend=()=>drag=null;c.ondragover=e=>{if(drag?.kind==='task'){e.preventDefault()}};c.ondrop=async e=>{e.preventDefault();e.stopPropagation();const a=find(drag?.id);drag=null;if(a&&a.id!==t.id&&a.kind==='task'){await mutate('task',a.id,{priority:t.priority,order:(t.order??100)-.5})}};const check=button(t.done?'✓':'',()=>mutate('task',t.id,{done:!t.done,...(!t.done?{hold:false}:{})}),'check');check.setAttribute('aria-label',t.done?'완료 취소':'완료');const name=button(t.title,()=>edit(t.kind,t),'name');const proj=project(t.project);if(proj)name.append(el('small','mini',proj.title));c.append(check,name,button(t.hold?'재개':'Ⅱ',()=>mutate('task',t.id,{hold:!t.hold,done:false}),'hold'));if(updown){let ob=el('div','order-buttons');ob.append(button('▲',()=>shiftOrder(t,-1)),button('▼',()=>shiftOrder(t,1)));c.append(ob)}return c}
@@ -1487,7 +1551,7 @@ $('editForm').onsubmit=async e=>{
     }
   }finally{$('save').disabled=false}
 };
-$('loginForm').onsubmit=async e=>{e.preventDefault();const remember=!!($('rememberKey')&&$('rememberKey').checked);const attempted=$('key').value;access=attempted;$('key').value='';mode='live';data={tasks:[],projects:[],events:[],memos:[],contents:[]};projectFilter='all';$('login').close();try{await load();if(remember)storeKey(attempted);else forgetKey()}catch(e){if(readStoredKey()===attempted)forgetKey();access='';mode='locked';render()}};$('auth').onclick=()=>{if(mode==='live'){lock();shareLock()}else $('login').showModal()};$('demo').onclick=demo;$('refresh').onclick=()=>load().catch(()=>{});document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());document.querySelectorAll('[data-new]').forEach(b=>b.onclick=()=>edit(b.dataset.new));$('addToday').onclick=()=>edit('task',null,{date:{start:today}});$('prev').onclick=()=>{month.setUTCMonth(month.getUTCMonth()-1);renderCalendar()};$('next').onclick=()=>{month.setUTCMonth(month.getUTCMonth()+1);renderCalendar()};$('thisMonth').onclick=()=>{month=new Date(today+'T12:00:00Z');month.setUTCDate(1);renderCalendar()};document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{calMode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('active',x===b));renderCalendar()});$('roll').onclick=async()=>{const ts=data.tasks.filter(t=>match(t)&&!t.done&&!t.hold&&dayOf(t.date?.start)===today);if(!ts.length){toast('오늘로 지정된 남은 일이 없어요.');return}if(!confirm(ts.length+'개 할 일의 실행 날짜를 내일로 옮길까요? 마감일은 변경되지 않습니다.'))return;let n=0;for(const t of ts)if(await mutate('task',t.id,{date:moveDate(t.date,plus(today,1),today)}))n++;toast(n+'/'+ts.length+'개 이동 완료')};
+$('loginForm').onsubmit=async e=>{e.preventDefault();const remember=!!($('rememberKey')&&$('rememberKey').checked);const attempted=$('key').value;access=attempted;$('key').value='';mode='live';data={tasks:[],projects:[],events:[],memos:[],contents:[]};projectFilter='all';$('login').close();try{await load();if(remember)storeKey(attempted);else{forgetKey();forgetSnapshot()}}catch(e){if(readStoredKey()===attempted)forgetKey();access='';mode='locked';render()}};$('auth').onclick=()=>{if(mode==='live'){lock();shareLock()}else $('login').showModal()};$('demo').onclick=demo;$('refresh').onclick=()=>load({force:true}).catch(()=>{});document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());document.querySelectorAll('[data-new]').forEach(b=>b.onclick=()=>edit(b.dataset.new));$('addToday').onclick=()=>edit('task',null,{date:{start:today}});$('prev').onclick=()=>{month.setUTCMonth(month.getUTCMonth()-1);renderCalendar()};$('next').onclick=()=>{month.setUTCMonth(month.getUTCMonth()+1);renderCalendar()};$('thisMonth').onclick=()=>{month=new Date(today+'T12:00:00Z');month.setUTCDate(1);renderCalendar()};document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{calMode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('active',x===b));renderCalendar()});$('roll').onclick=async()=>{const ts=data.tasks.filter(t=>match(t)&&!t.done&&!t.hold&&dayOf(t.date?.start)===today);if(!ts.length){toast('오늘로 지정된 남은 일이 없어요.');return}if(!confirm(ts.length+'개 할 일의 실행 날짜를 내일로 옮길까요? 마감일은 변경되지 않습니다.'))return;let n=0;for(const t of ts)if(await mutate('task',t.id,{date:moveDate(t.date,plus(today,1),today)}))n++;toast(n+'/'+ts.length+'개 이동 완료')};
 
 const MCATS=['미분류','아이디어','할 일','메모','AI 프롬프트','업무','다이어리'],MCOL=['#eeeae4','#efd8d7','#e2d9ef','#dce9da','#f3e1c7','#d9e7ef','#ecdcd2'];let memoScope='today',memoCategory='all';
 const MEMO_VIEWS=[{p:'',form:'dumpForm',input:'dumpInput',send:'dumpSend',feed:'memoFeed',cats:'memoCats',status:'memoStatus',label:'memoLabel',today:'memoToday',all:'memoAll'},{p:'h',form:'hDumpForm',input:'hDumpInput',send:'hDumpSend',feed:'hMemoFeed',cats:'hMemoCats',status:'hMemoStatus',label:'hMemoLabel',today:'hMemoToday',all:'hMemoAll'}].filter(v=>$(v.feed));
@@ -2798,7 +2862,11 @@ function shiftMonth(ym,n){ const p=ym.split('-').map(Number); const d=new Date(D
 /* ---------- 리바디 매출 탭 (읽기 전용 대시보드 · 노션 rebody:* 행, 2026-12-23) ----------
  * 데이터: appState.money 의 rebody:* 행(load) + 노션 장부 목록(ledger list, 읽기 전용 상세 메모)
  * 안전장치: 이 탭은 편집 기능이 없고, money/goods 는 절대 app_state 저장에 보내지 않는다(AZ_NEVER_SAVE). */
-let rbMonth='', rbMode='total', rbLedger=null, rbLedgerState='idle', rbLedgerEpoch=-1;
+let rbMonth='', rbMode='total', rbLedger=null, rbLedgerState='idle', rbLedgerEpoch=-1, rbLedgerAt=0, rbLedgerForce=false;
+/* [속도 최적화 2026-12-23] 탭을 오가거나 load 직후에도 30초 안에 받은 장부 목록은 다시 요청하지 않는다.
+ * 수동 새로고침(force)은 rbLedgerForce 로 표시해 서버 캐시까지 건너뛰고 새로 읽는다. */
+const RB_LEDGER_FRESH_MS=30000;
+function rbInvalidateLedger(){ rbLedger=null; rbLedgerState='idle'; rbLedgerEpoch=-1; rbLedgerAt=0; rbLedgerForce=true }
 const RB_TYPES=['신규','재등록','체험'];
 function rbParseMemo(v){
   if(v&&typeof v==='object') return v;
@@ -2863,12 +2931,13 @@ async function rbLoadLedger(){
   const ep=dgEpoch; rbLedgerEpoch=ep; rbLedgerState='loading';
   let again=false;
   try{
-    const r=await api({action:'ledger',op:'list'});
+    const req={action:'ledger',op:'list'}; if(rbLedgerForce) req.fresh=true;
+    const r=await api(req);
     if(mode!=='live'||ep!==dgEpoch){ if(mode==='live') again=true; }
-    else { rbLedger=Array.isArray(r&&r.items)?r.items:[]; rbLedgerState='ready'; }
+    else { rbLedger=Array.isArray(r&&r.items)?r.items:[]; rbLedgerState='ready'; rbLedgerAt=Date.now(); rbLedgerForce=false; }
   }catch(e){
     if(mode!=='live'||ep!==dgEpoch){ if(mode==='live') again=true; }
-    else { rbLedger=null; rbLedgerState='error'; console.warn('리바디 장부 목록을 불러오지 못했어요:', (e&&e.message)||e) }
+    else { rbLedger=null; rbLedgerState='error'; rbLedgerForce=false; console.warn('리바디 장부 목록을 불러오지 못했어요:', (e&&e.message)||e) }
   }
   if(again){ if(rbLedgerEpoch===ep){ rbLedgerState='idle'; rbLedgerEpoch=-1 } }
   if(mode==='live'&&AS.tab==='rebody'){ try{ renderApp() }catch(_){} }
@@ -3001,7 +3070,11 @@ function rbStep(dir){
 function renderRebody(){
   const host=$('rbBody'); if(!host) return;
   if(mode!=='live'){ rbLedger=null; rbLedgerState='idle'; rbLedgerEpoch=-1 }
-  else if(rbLedgerEpoch!==-1&&rbLedgerEpoch!==dgEpoch){ rbLedger=null; rbLedgerState='idle'; rbLedgerEpoch=-1 }
+  else if(rbLedgerEpoch!==-1&&rbLedgerEpoch!==dgEpoch){
+    /* 방금(30초 내) 받은 장부 목록이면 그대로 유지 — 탭 전환·load 직후 재요청 방지 */
+    if(rbLedgerState==='ready'&&rbLedger&&!rbLedgerForce&&Date.now()-rbLedgerAt<RB_LEDGER_FRESH_MS){ rbLedgerEpoch=dgEpoch }
+    else { rbLedger=null; rbLedgerState='idle'; rbLedgerEpoch=-1 }
+  }
   const badge=$('rbBadge'), sub=$('rbSub');
   if(mode==='demo'){ badge.textContent='체험 모드 · 예시 데이터(가짜)'; badge.className='rb-badge demo'; sub.textContent='화면 확인용 가짜 예시예요 · 실제 수치와 무관해요'; }
   else { badge.textContent='노션·엑셀 연동 (읽기 전용)'; badge.className='rb-badge'; sub.textContent='원드라이브 엑셀 → 노션 자동 반영 · 이번 달 vs 지난 달 비교'; }
@@ -3089,7 +3162,7 @@ function renderRebody(){
   /* 이번 달 상세 내역 */
   host.append(rbDetail(rows,rbMonth,rbMode));
 }
-window.__dgRebody={ debug:()=>({month:rbMonth,mode:rbMode,ledgerState:rbLedgerState,rows:rbAllRows().length,moneyRows:Array.isArray(AS.money)?AS.money.length:0}) };
+window.__dgRebody={ debug:()=>({month:rbMonth,mode:rbMode,ledgerState:rbLedgerState,ledgerAt:rbLedgerAt,ledgerForce:rbLedgerForce,rows:rbAllRows().length,moneyRows:Array.isArray(AS.money)?AS.money.length:0}) };
 
 function renderBriefings(){
   $('aBriefDate').value=$('aBriefDate').value||today;
@@ -3990,7 +4063,8 @@ async function quickAdd(){
 }
 async function doRefresh(btn){
   if(btn){ btn.classList.add('spin'); setTimeout(()=>btn.classList.remove('spin'),750) }
-  if(mode==='live'){ try{ await load() }catch(e){} }
+  /* 수동 새로고침은 force:true — 서버 TTL 캐시까지 건너뛰고 100% 실시간 노션 값으로 맞춘다. */
+  if(mode==='live'){ try{ rbInvalidateLedger(); await load({force:true}) }catch(e){} }
   else { toast(mode==='demo'?'체험 데이터는 새로고침하면 초기화돼요.':'노션에 연결하면 최신 데이터를 불러와요.'); renderApp() }
 }
 function openDlDialog(){
@@ -4293,21 +4367,28 @@ async function dgRetry(){
   dgRenderSync();
 }
 function dgBeforeLoad(){ dgEpoch++; syncInFlight=false; syncLoading=true; syncState='loading'; syncError=''; metaError=''; pendingKeys.clear(); clearTimeout(syncTimer); syncTimer=null; dgRenderSync() }
-function dgLoadFailed(e){ syncLoading=false; if(!appStateLoaded){ syncState='error'; syncError=(e&&e.message)?e.message:'연결 오류' } else { dgSyncTouch() } dgRenderSync() }
-function dgAfterLoad(d){
+function dgLoadFailed(e){ syncLoading=false; if(!appStateLoaded){ syncState='error'; syncError=(e&&e.message)?e.message:'연결 오류' } else { if(syncState==='loading') syncState='saved'; dgSyncTouch() } dgRenderSync() }
+function dgAfterLoad(d, opts){
+  opts=opts||{};
   dgApplying=true;
+  let preserved=[];
   try{
     syncLoading=false;
     const remote=(d&&d.appState&&typeof d.appState==='object')?d.appState:null;
     if(!remote){ appStateLoaded=false; syncState='unsupported'; dgRenderSync(); return }
+    /* [SWR 2026-12-23] 이미 한 번 로드된 화면(appStateLoaded)을 백그라운드/수동 새로고침으로 다시 맞출 때는
+     * 아직 저장되지 않은 로컬 편집(dirty·pending 키)을 서버 값으로 덮지 않는다 — 기준선을 그대로 두고 flush 예약. */
+    const keepLocal=!!appStateLoaded&&!opts.boot;
+    const keep=new Set(keepLocal?[...pendingKeys,...dgDirtyKeys()]:[]);
     blockedGroups=dgBlockedFromWarnings(d&&d.warnings);
     pendingKeys.clear(); clearTimeout(syncTimer); syncTimer=null;
     AZ_KEYS.forEach(k=>{
       if(k==='habitDefs'||blockedGroups.has(AZ_KEY_GROUP[k])) return;
+      if(keep.has(k)) return;
       if(!Object.prototype.hasOwnProperty.call(remote,k)) return;
       AS[k]=dgNormValue(k,remote[k]);
     });
-    if(!blockedGroups.has('habits')){
+    if(!blockedGroups.has('habits')&&!keep.has('habitDefs')){
       const hasDefs=Object.prototype.hasOwnProperty.call(remote,'habitDefs');
       const rdefs=hasDefs?dgNormValue('habitDefs',remote.habitDefs):null;
       if(rdefs&&rdefs.length){ AS.habitDefs=rdefs; serverDefsMissing=false }
@@ -4316,12 +4397,21 @@ function dgAfterLoad(d){
     if(!Array.isArray(AS.habitDefs)||!AS.habitDefs.length) AS.habitDefs=dgDefaultHabits();
     appStateLoaded=true;
     dgApplyMeta(d);
-    dgSetBaseline();
+    preserved=AZ_KEYS.filter(k=>keep.has(k)&&!blockedGroups.has(AZ_KEY_GROUP[k]));
+    if(preserved.length){
+      AZ_KEYS.forEach(k=>{ if(!keep.has(k)) syncBaseline[k]=dgSnapKey(k) });
+      preserved.forEach(k=>pendingKeys.add(k));
+      syncState='pending'; syncError='';
+    } else {
+      dgSetBaseline();
+      syncState='saved'; syncError='';
+    }
+    lastSavedAt=Date.now();
     try{ localStorage.setItem(AKEY,JSON.stringify(AS)) }catch(_){}
-    syncState='saved'; syncError=''; lastSavedAt=Date.now();
     dgRenderSync();
   } finally { dgApplying=false }
   try{ dgBootstrapMeta(d) }catch(err){ console.error(err) }
+  if(preserved.length) dgArmSync();
 }
 function dgReset(){
   dgEpoch++; syncLoading=false; appStateLoaded=false; pendingKeys.clear(); clearTimeout(syncTimer); syncTimer=null;
@@ -4353,7 +4443,20 @@ function dgRenderSync(){
   node.onclick=(st==='error')?dgRetry:null;
 }
 window.__dgSync={ beforeLoad:dgBeforeLoad, afterLoad:dgAfterLoad, loadFailed:dgLoadFailed, reset:dgReset, beforeLeave:dgBeforeLeave,
-  debug:()=>({appStateLoaded,syncState,syncError,metaError,pending:[...pendingKeys],blocked:[...blockedGroups],serverDefsMissing,baseline:{...syncBaseline},neverSave:[...AZ_NEVER_SAVE],moneyRows:Array.isArray(AS.money)?AS.money.length:0,goodsRows:Array.isArray(AS.goods)?AS.goods.length:0,calCat:dgClone(AS.calCat),calPri:dgClone(AS.calPri),calLinks:dgClone(AS.calLinks),slots:dgClone(AS.slots)}) };
+  debug:()=>({appStateLoaded,syncState,syncError,metaError,pending:[...pendingKeys],blocked:[...blockedGroups],serverDefsMissing,baseline:{...syncBaseline},neverSave:[...AZ_NEVER_SAVE],moneyRows:Array.isArray(AS.money)?AS.money.length:0,goodsRows:Array.isArray(AS.goods)?AS.goods.length:0,calCat:dgClone(AS.calCat),calPri:dgClone(AS.calPri),calLinks:dgClone(AS.calLinks),slots:dgClone(AS.slots),bootSnapshot:!!window.__dgBootSnapshotAt}) };
+/* ---------- SWR 부팅(2026-12-23): rememberKey 자동 연결 + 로컬 스냅샷이 있으면 ----------
+ * 화면 데이터는 이미 autoConnect 가 채운 스냅샷으로 renderApp() 이 그린다. 여기서는 동기화 상태만
+ * "기준선 있음 + 불러오는 중"으로 세워 편집을 바로 받을 수 있게 하고, 뒤따르는 백그라운드 load 응답이
+ * dgAfterLoad 로 최신 데이터와 reconcile(미저장 편집은 보존)한다. */
+if(mode==='live'&&access&&typeof window.__dgBootSnapshotAt==='number'&&window.__dgBootSnapshotAt>0){
+  try{
+    dgApplyMeta(data);
+    dgSetBaseline();
+    pendingKeys.clear(); clearTimeout(syncTimer); syncTimer=null;
+    appStateLoaded=true; syncLoading=true; syncState='loading'; syncError='';
+    lastSavedAt=window.__dgBootSnapshotAt;
+  }catch(err){ console.error(err) }
+}
 dgRenderSync();
 
 /* ---------- wiring ---------- */
