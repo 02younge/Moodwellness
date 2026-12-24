@@ -1047,20 +1047,20 @@ select.cal-linksel.dlg{width:100%;max-width:none;flex:1 1 auto;font-size:12.5px;
 .cal-clg{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:-2px 4px 10px;font-size:10.5px;color:#7E93A8}
 .cal-clg-ch{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .cal-clg-ch::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--c,#9AA9BA)}
-.cal-clg-ch.reels{--c:#E58FB7}
-.cal-clg-ch.card{--c:#9C8FE6}
-.cal-clg-ch.blog{--c:#7FBF9B}
-.cal-clg-ch.thread{--c:#6F9EDC}
+.cal-clg-ch.k-reels{--c:#E58FB7}
+.cal-clg-ch.k-card{--c:#9C8FE6}
+.cal-clg-ch.k-blog{--c:#7FBF9B}
+.cal-clg-ch.k-thread{--c:#6F9EDC}
 .cal-clg-done{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;color:#93A5B7}
 .cal-clg-done::before{content:'✓';font-weight:800;color:#8FB7A0}
 .cal-cellleft{display:flex;align-items:center;min-width:0;flex:1;overflow:hidden}
 .cal-rts{display:inline-flex;align-items:center;margin-left:5px;min-width:0;overflow:hidden;white-space:nowrap;font-size:9.5px;font-weight:650;height:20px;color:#A3B2C1;letter-spacing:-.2px}
 .cal-rts .rt{display:inline-flex;align-items:center;white-space:nowrap}
 .cal-rts .rt+.rt::before{content:'·';color:#C3CFDB;margin:0 2px}
-.cal-rts .rt.blog{color:#6E9E82}
-.cal-rts .rt.card{color:#8B7FC9}
-.cal-rts .rt.reels{color:#C27AA0}
-.cal-rts .rt.shoot{color:#B38F4C}
+.cal-rts .rt.k-blog{color:#6E9E82}
+.cal-rts .rt.k-card{color:#8B7FC9}
+.cal-rts .rt.k-reels{color:#C27AA0}
+.cal-rts .rt.k-shoot{color:#B38F4C}
 .cal-cell.content{min-height:96px;gap:1px}
 .cal-cell.content .cal-cellhead{min-height:20px}
 .cal-cpill{display:flex;align-items:center;gap:5px;width:100%;border:0;background:transparent;border-radius:7px;padding:2px 4px;text-align:left;min-width:0;box-shadow:none;line-height:1.3;cursor:pointer}
@@ -4034,7 +4034,7 @@ function calContentDayCell(d,opts){
   const rts=calRoutineOf(d);
   if(rts.length){
     const tags=el('span','cal-rts');
-    rts.forEach(r=>{ const t=el('span','rt '+r.cls,r.short||r.badge); t.title=r.label+' · 고정 주간 루틴'; tags.append(t) });
+    rts.forEach(r=>{ const t=el('span','rt k-'+r.cls,r.short||r.badge); t.title=r.label+' · 고정 주간 루틴'; tags.append(t) });
     left.append(tags);
   }
   head.append(left);
@@ -4130,7 +4130,7 @@ function calContentEventCard(e){
 function renderCalContentLegend(){
   const lg=$('calContentLegend'); if(!lg) return;
   lg.replaceChildren();
-  [['릴스','reels'],['카드뉴스','card'],['블로그','blog'],['스레드','thread']].forEach(([name,cls])=>lg.append(el('span','cal-clg-ch '+cls,name)));
+  [['릴스','reels'],['카드뉴스','card'],['블로그','blog'],['스레드','thread']].forEach(([name,cls])=>lg.append(el('span','cal-clg-ch k-'+cls,name)));
   lg.append(el('span','cal-clg-done','완료'));
 }
 function renderCalContentPanel(){
