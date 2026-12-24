@@ -1862,7 +1862,7 @@ html.app-mode .dg-ev{background:#FBFAF7;border-color:#E4E4DE}
 html.app-mode .dg-ym-title{color:#232724}
 html.app-mode .dg-sub{color:#8A8F86}
 /* 월별 목표 컬러 카드 4장 */
-html.app-mode .qg-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 12px}
+html.app-mode .qg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 12px}
 html.app-mode .qg-card{border-radius:16px;padding:12px 14px 10px;min-width:0;display:flex;flex-direction:column;border:1px solid rgba(0,0,0,.04);color:#2E332D}
 html.app-mode .qg-card.qg-0{background:#C9DFD8}
 html.app-mode .qg-card.qg-1{background:#D3C39D}
@@ -1918,6 +1918,97 @@ html.app-mode .cn-row .cn-steps{margin-left:0}
   html.app-mode .app-nav{flex-wrap:nowrap;overflow-x:auto}
   html.app-mode .app-nav button{border-radius:12px}
   html.app-mode .app-side{background:rgba(252,252,250,.97)}
+}
+</style>
+<style id="cal-mobile-dense">
+/* ===== 모바일 달력 고밀도 개편 (2026-12-25 · IMG_8030 스타일) =====
+ * 640px 이하 app-mode 전용 — ?widget= 노션 임베드에는 미적용.
+ * 테두리 없는 풀-블리드 그리드 + 한 줄 고밀도 항목(색 바 / 파스텔 바 / ○✓). */
+@media(max-width:640px){
+  /* 보드: 풀-블리드 · 셀 테두리 제거 · 얇은 가로 구분선만 */
+  html.app-mode #aCalRoot .cal-board{margin:0 -12px;padding:0;border:0;border-radius:0;background:#fff;box-shadow:none;overflow:visible}
+  html.app-mode #aCalRoot .cal-grid{border:0;border-radius:0;overflow:visible;background:#fff}
+  html.app-mode #aCalRoot .cal-dow{background:transparent;border:0;padding:7px 0 5px;font-size:10px;font-weight:650;letter-spacing:.1px;color:#7C8179}
+  html.app-mode #aCalRoot .cal-dow.sun{color:#DE4B3B}
+  html.app-mode #aCalRoot .cal-dow.sat{color:#3E74D9}
+  html.app-mode #aCalRoot .cal-cell{min-height:0;border:0;border-bottom:1px solid #F0F0EB;border-radius:0;padding:3px 1px 7px;gap:1px;background:#fff;overflow:visible}
+  html.app-mode #aCalRoot .cal-cell.off{background:#FAFAF7}
+  html.app-mode #aCalRoot .cal-cell.off .cal-daynum{color:#C4C8C1}
+  html.app-mode #aCalRoot .cal-cell.today:not(.sel){background:#fff}
+  html.app-mode #aCalRoot .cal-cell.sel{background:#F5F7F3;box-shadow:inset 0 0 0 1px #D3DACD;border-radius:4px}
+  html.app-mode #aCalRoot .cal-cell.tall{min-height:0}
+  html.app-mode #aCalRoot .cal-cellhead{min-height:20px;justify-content:flex-start}
+  html.app-mode #aCalRoot .cal-daynum{width:20px;height:20px;font-size:12.5px;font-weight:700;color:#2B302B}
+  html.app-mode #aCalRoot .cal-cell.today .cal-daynum{background:#E5482E;color:#fff;box-shadow:none;font-weight:750}
+  html.app-mode #aCalRoot .cal-cell.sun:not(.today) .cal-daynum{color:#DE4B3B}
+  html.app-mode #aCalRoot .cal-cell.sat:not(.today) .cal-daynum{color:#3E74D9}
+  html.app-mode #aCalRoot .cal-cell.off .cal-ev,html.app-mode #aCalRoot .cal-cell.off .cal-task,html.app-mode #aCalRoot .cal-cell.off .cal-kid{opacity:.55}
+  html.app-mode #aCalRoot .cal-celladd,html.app-mode #aCalRoot .cal-evadd{display:none!important}
+
+  /* 시간 일정: 왼쪽 2.5px 색 바 + 한 줄 텍스트 */
+  html.app-mode #aCalRoot .cal-node{gap:1px}
+  html.app-mode #aCalRoot .cal-ev{flex-direction:row;align-items:center;gap:0;border:0;border-left:2.5px solid var(--c,#8FA7C0);border-radius:0;background:transparent;padding:1px 1px 1px 2px;min-width:0;min-height:0;line-height:1.25;text-align:left}
+  html.app-mode #aCalRoot .cal-ev:hover{background:#F4F4EF}
+  html.app-mode #aCalRoot .cal-ev .cal-evdot{display:none}
+  html.app-mode #aCalRoot .cal-evtime{display:none}
+  html.app-mode #aCalRoot .cal-ev .cal-gb{flex:0 0 auto;min-width:0;height:10px;padding:0 2px;margin-right:2px;font-size:6.5px;line-height:10px;border-radius:3px;background:#EEF1F5;border-color:transparent;color:#7C90A5}
+  html.app-mode #aCalRoot .cal-evtitle{flex:1;min-width:0;display:block;font-size:10.5px;font-weight:600;line-height:1.25;color:#2B302B;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;word-break:normal;-webkit-line-clamp:unset}
+  /* 종일 · 기간 일정: 연한 파스텔 바 배경 */
+  html.app-mode #aCalRoot .cal-ev.allday{border-left:0;border-radius:3px;background:var(--evbg2,#EDF0F3);padding:1px 2px}
+  html.app-mode #aCalRoot .cal-ev.allday .cal-evtitle{color:#3B403A}
+
+  /* 할 일: ○ / ✓ + 한 줄 텍스트 */
+  html.app-mode #aCalRoot .cal-task{flex-direction:row;align-items:center;gap:2px;padding:1px;border-radius:4px}
+  html.app-mode #aCalRoot .cal-task:hover{background:#F4F4EF}
+  html.app-mode #aCalRoot .cal-kids{margin:0;gap:0}
+  html.app-mode #aCalRoot .cal-kid{align-items:center;gap:2px;padding:1px 1px 1px 3px;border-radius:4px}
+  html.app-mode #aCalRoot .cal-kid:hover{background:#F4F4EF}
+  html.app-mode #aCalRoot .cal-check.sm,html.app-mode #aCalRoot .cal-task .cal-check{flex:0 0 9px;width:9px;height:9px;margin:0!important;border-width:1.1px;border-color:#B5BDB5;font-size:6px;line-height:1;color:transparent}
+  html.app-mode #aCalRoot .cal-check.sm.on,html.app-mode #aCalRoot .cal-task .cal-check.on{background:#6FA789;border-color:#6FA789;color:#fff}
+  html.app-mode #aCalRoot .cal-task .cal-ktitle,html.app-mode #aCalRoot .cal-kidtitle{flex:1;min-width:0;display:block;font-size:10.5px;font-weight:500;line-height:1.25;color:#353A35;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;word-break:normal;-webkit-line-clamp:unset}
+  html.app-mode #aCalRoot .cal-task.done .cal-ktitle,html.app-mode #aCalRoot .cal-kid.done .cal-kidtitle{color:#A8ADA6;text-decoration:line-through}
+
+  /* 주간 헤더 (주 보기) */
+  html.app-mode #aCalRoot .cal-whead{padding:5px 0}
+  html.app-mode #aCalRoot .cal-whead .cal-wdate{min-width:19px;height:19px;font-size:11px}
+  html.app-mode #aCalRoot .cal-whead.today .cal-wdate{background:#E5482E;color:#fff}
+  html.app-mode #aCalRoot .cal-whead.today .cal-wdow{color:#E5482E}
+  html.app-mode #aCalRoot .cal-whead.sel .cal-wdate{box-shadow:inset 0 0 0 1.5px #C3CCBF}
+
+  /* 콘텐츠 캘린더 셀: 같은 톤의 한 줄 */
+  html.app-mode #aCalRoot .cal-cell.content{min-height:0;padding:3px 2px 7px;gap:0}
+  html.app-mode #aCalRoot .cal-cell.content .cal-cellhead{min-height:20px}
+  html.app-mode #aCalRoot .cal-cell.content .cal-cellleft{flex-wrap:wrap;align-items:center;row-gap:0}
+  html.app-mode #aCalRoot .cal-cell.content .cal-rts{width:100%;margin-left:0;height:auto;white-space:normal;flex-wrap:wrap;font-size:7.5px;line-height:1.25}
+  html.app-mode #aCalRoot .cal-cpill,html.app-mode #aCalRoot .cal-cevpill{align-items:center;padding:1px 2px;gap:2px}
+  html.app-mode #aCalRoot .cal-cpdot,html.app-mode #aCalRoot .cal-cevpill .cal-evdot{margin:0;flex:0 0 5px;width:5px;height:5px}
+  html.app-mode #aCalRoot .cal-cptitle,html.app-mode #aCalRoot .cal-cevtitle{display:block;font-size:10.5px;font-weight:550;line-height:1.25;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-line-clamp:unset}
+  html.app-mode #aCalRoot .cal-cevpill .cal-evtime{font-size:8px;font-weight:650}
+  html.app-mode #aCalRoot .cal-cpchk{font-size:8px}
+
+  /* 상단 컨트롤 바: 2줄로 컴팩트 */
+  html.app-mode #aCalRoot .cal-toolbar{padding:2px 2px 4px;gap:4px 6px;margin-bottom:4px;border:0;background:transparent;box-shadow:none;border-radius:0}
+  html.app-mode #aCalRoot .cal-head-left{flex:1 1 100%;flex-wrap:nowrap;gap:1px;align-items:center;min-width:0;overflow:hidden}
+  html.app-mode #aCalRoot .cal-sectionseg{margin-right:3px;padding:2px;border-radius:999px}
+  html.app-mode #aCalRoot .cal-sectionseg button{padding:3px 7px;font-size:10px;border-radius:999px}
+  html.app-mode #aCalRoot .cal-title{font-size:16px;letter-spacing:-.4px;margin:0 2px;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  html.app-mode #aCalRoot .cal-navbtn{flex:0 0 auto;width:24px;height:24px;font-size:15px;border-radius:7px}
+  html.app-mode #aCalRoot .cal-today-btn{flex:0 0 auto;white-space:nowrap;padding:3px 8px;font-size:10px;margin:0 2px}
+  html.app-mode #aCalRoot .cal-head-mid{order:3;min-width:0}
+  html.app-mode #aCalRoot .cal-head-mid .cal-seg{margin-bottom:0;padding:2px;border-radius:999px}
+  html.app-mode #aCalRoot .cal-head-mid .cal-seg button,html.app-mode #aCalRoot .cal-crseg button{padding:4px 8px;font-size:10px}
+  html.app-mode #aCalRoot .cal-head-right{order:4;flex:1 1 auto;flex-wrap:wrap;justify-content:flex-end;gap:3px;min-width:0}
+  html.app-mode #aCalRoot .cal-icobtn{width:26px;height:26px;border-radius:7px}
+  html.app-mode #aCalRoot .cal-quickbtn{padding:4px 7px;font-size:10px;border-radius:8px}
+  html.app-mode #aCalRoot .cal-searchinput{width:96px!important;padding:4px 6px!important;font-size:10px!important}
+  html.app-mode #aCalRoot .cal-quietbar{margin:0 2px 6px;gap:1px 8px}
+  html.app-mode #aCalRoot .cal-catbar{gap:0 7px}
+  html.app-mode #aCalRoot .cal-pill,html.app-mode #aCalRoot .cal-src-toggle,html.app-mode #aCalRoot .cal-srcpill{font-size:9.5px}
+  html.app-mode #aCalRoot .cal-src-meta{flex:1 1 100%;margin-left:0;font-size:8.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  html.app-mode #aCalRoot .cal-clg{gap:2px 8px;font-size:9px;margin:0 2px 6px}
+
+  /* 선택일 상세 패널은 기존 1단 전폭 유지 */
+  html.app-mode #aCalRoot .cal-layout{gap:8px}
 }
 </style>
 
@@ -3679,40 +3770,7 @@ function dgBanner(){
   wrap.append(inp);
   return wrap;
 }
-function dgGoalCard(ym,eyebrow){
-  const card=el('section','dg-goal');
-  if(!Array.isArray(AS.monthGoals[ym])) AS.monthGoals[ym]=[];
-  const list=AS.monthGoals[ym];
-  const head=el('div','dg-goal-head');
-  const left=el('div');
-  left.append(el('span','dg-goal-eyebrow',eyebrow));
-  left.append(el('strong','dg-goal-title',Number(ym.slice(5,7))+'월 목표'));
-  head.append(left,el('span','dg-goal-count',list.filter(x=>x.done).length+'/'+list.length));
-  card.append(head);
-  const ul=el('div','dg-glist');
-  list.forEach(g=>{
-    const row=el('div','dg-gitem'+(g.done?' done':''));
-    const chk=el('button','dg-check small'+(g.done?' on':''),g.done?'✓':''); chk.type='button';
-    chk.setAttribute('aria-label',g.done?'목표 완료 취소':'목표 완료');
-    chk.onclick=()=>{ g.done=!g.done; saveNow(); renderDiary() };
-    const txt=el('input','dg-ginput'); txt.type='text'; txt.maxLength=80; txt.value=g.text||'';
-    txt.setAttribute('aria-label',ym+' 목표');
-    txt.addEventListener('input',()=>{ g.text=txt.value; saveAS() });
-    const del=el('button','dg-gdel','✕'); del.type='button'; del.setAttribute('aria-label','목표 삭제');
-    del.onclick=()=>{ AS.monthGoals[ym]=list.filter(x=>x.id!==g.id); saveNow(); renderDiary() };
-    row.append(chk,txt,del); ul.append(row);
-  });
-  if(!list.length) ul.append(el('div','dg-gempty','이 달에 세운 목표를 적어 보세요'));
-  card.append(ul);
-  const form=el('form','dg-gadd');
-  const inp=el('input'); inp.type='text'; inp.maxLength=80; inp.placeholder='+ 목표 추가'; inp.setAttribute('aria-label',eyebrow+' 목표 추가');
-  form.append(inp);
-  form.onsubmit=e=>{ e.preventDefault(); const v=inp.value.trim(); if(!v) return;
-    AS.monthGoals[ym].push({id:uid(),text:v.slice(0,80),done:false}); saveNow(); renderDiary() };
-  card.append(form);
-  return card;
-}
-/* 월별 목표 컬러 카드 4장 (26.12 / 27.01 / 27.02 / 27.03 · 2026-12-25 IMG_8028 참고)
+/* 월별 목표 컬러 카드 · 이번 달/다음 달 2장 (2026-12-25 IMG_8028 참고)
  * 기존 AS.monthGoals[ym] ({id,text,done})를 그대로 쓴다 — 새 저장소·스키마 없음. */
 function qgCard(ym,idx){
   const list=Array.isArray(AS.monthGoals[ym])?AS.monthGoals[ym]:[];
@@ -3721,7 +3779,7 @@ function qgCard(ym,idx){
   head.append(el('span','qg-ym',ym.slice(2,4)+'.'+ym.slice(5,7)), el('span','qg-count',list.filter(x=>x.done).length+'/'+list.length));
   card.append(head);
   const ul=el('div','qg-list');
-  list.slice(0,4).forEach(g=>{
+  list.forEach(g=>{
     const row=el('div','qg-row'+(g.done?' done':''));
     const b=el('button','qg-dot',g.done?'✓':'·'); b.type='button'; b.title=g.done?'목표 완료 취소':'목표 완료'; b.setAttribute('aria-label',(g.text||'목표')+' 완료 토글');
     b.onclick=()=>{ g.done=!g.done; saveNow(); renderDiary() };
@@ -3731,27 +3789,21 @@ function qgCard(ym,idx){
     inp.addEventListener('change',()=>{ saveNow() });
     row.append(b,inp); ul.append(row);
   });
-  if(list.length<4){
-    const add=el('div','qg-row qg-row-add'); add.append(el('span','qg-dot','·'));
-    const inp=el('input','qg-input qg-addinp'); inp.type='text'; inp.maxLength=80; inp.placeholder='+ 목표 추가';
-    inp.setAttribute('aria-label',ym+' 목표 추가');
-    inp.addEventListener('keydown',e=>{ if(e.key!=='Enter') return; e.preventDefault(); const v=inp.value.trim(); if(!v) return; if(!Array.isArray(AS.monthGoals[ym])) AS.monthGoals[ym]=[]; AS.monthGoals[ym].push({id:uid(),text:v.slice(0,80),done:false}); saveNow(); renderDiary(); });
-    add.append(inp); ul.append(add);
-  }
+  const add=el('div','qg-row qg-row-add'); add.append(el('span','qg-dot','·'));
+  const inp=el('input','qg-input qg-addinp'); inp.type='text'; inp.maxLength=80; inp.placeholder='+ 목표 추가';
+  inp.setAttribute('aria-label',ym+' 목표 추가');
+  inp.addEventListener('keydown',e=>{ if(e.key!=='Enter') return; e.preventDefault(); const v=inp.value.trim(); if(!v) return; if(!Array.isArray(AS.monthGoals[ym])) AS.monthGoals[ym]=[]; AS.monthGoals[ym].push({id:uid(),text:v.slice(0,80),done:false}); saveNow(); renderDiary(); });
+  add.append(inp); ul.append(add);
   if(!list.length) ul.append(el('div','qg-empty','이 달의 목표를 적어 보세요'));
   card.append(ul);
   return card;
 }
+/* 이번 달 + 다음 달 2장만 표시(2026-12-25 소영님: "4장 너무 많아 이번달 다음달 것만").
+ * 2·3개월 뒤 monthGoals 데이터는 그대로 두고 화면에만 안 그린다. */
 function dgQuarterGoals(){
-  const g=el('div','qg-grid'); g.setAttribute('aria-label','월별 목표 카드');
+  const g=el('div','qg-grid'); g.setAttribute('aria-label','이번 달·다음 달 목표 카드');
   let ym=AS.diaryWeek.slice(0,7);
-  for(let i=0;i<4;i++){ if(!Array.isArray(AS.monthGoals[ym])) AS.monthGoals[ym]=[]; g.append(qgCard(ym,i)); ym=shiftMonth(ym,1) }
-  return g;
-}
-function dgGoals(){
-  const ym=AS.diaryWeek.slice(0,7), nym=shiftMonth(ym,1);
-  const g=el('div','dg-goals');
-  g.append(dgGoalCard(ym,'이번 달 목표'),dgGoalCard(nym,'다음 달 목표'));
+  for(let i=0;i<2;i++){ if(!Array.isArray(AS.monthGoals[ym])) AS.monthGoals[ym]=[]; g.append(qgCard(ym,i)); ym=shiftMonth(ym,1) }
   return g;
 }
 function dgWeekView(){
@@ -3865,7 +3917,7 @@ function renderDiary(){
   const host=$('aDiaryRoot'); if(!host) return;
   host.replaceChildren();
   host.append(dgBar());
-  if(AS.diaryView==='week'){ host.append(dgQuarterGoals(),dgBanner(),dgGoals(),dgWeekView()); }
+  if(AS.diaryView==='week'){ host.append(dgQuarterGoals(),dgBanner(),dgWeekView()); }
   else if(AS.diaryView==='day'){ host.append(dgDayView()); }
   else { host.append(dgYearView()); }
   if(dgAddKey){ const inp=host.querySelector('.dg-addform[data-day="'+dgAddKey+'"] input'); if(inp) inp.focus() }
@@ -4675,7 +4727,9 @@ function calStandaloneRow(t){
 function calEvNode(e,d){
   const cd=calCatDef(calCatOf(e));
   const wrap=el('div','cal-node');
-  const box=el('div','cal-ev'+(e.googleLinked?' google':'')); box.style.setProperty('--c',cd.color); box.style.setProperty('--evbg',cd.color+'14');
+  const rng0=rangeOf(e.date), tm0=calTimeOf(e);
+  const allDay=!tm0||(rng0&&rng0[0]!==rng0[1]);
+  const box=el('div','cal-ev'+(e.googleLinked?' google':'')+(allDay?' allday':'')); box.style.setProperty('--c',cd.color); box.style.setProperty('--evbg',cd.color+'14'); box.style.setProperty('--evbg2',cd.color+'2e');
   box.dataset.id=e.id; box.tabIndex=0; box.setAttribute('role','button');
   box.setAttribute('aria-label',(e.title||'일정')+' · '+cd.name+(e.googleLinked?' · Google 캘린더 '+(e.googleCalendar||'기타'):''));
   box.title=e.googleLinked?'Google 캘린더 · '+(e.googleCalendar||'기타')+' · 클릭: 구글 원본 열기 · 더블클릭: 연계 할 일 추가':'클릭: 이 날 보기 · 더블클릭: 연계 할 일 추가';
@@ -4720,8 +4774,7 @@ function calDayCell(d,opts){
   const nodes=[];
   calEventsOn(d).filter(calEventVisible).forEach(e=>nodes.push(calEvNode(e,d)));
   calStandaloneOn(d).forEach(t=>nodes.push(calStandaloneRow(t)));
-  const narrow=window.innerWidth<=760;
-  const cap=narrow?(opts.tall?6:4):0;
+  const cap=0; /* 2026-12-25 모바일 고밀도 개편: 인위적 절단 없이 있는 만큼 자동 높이로 전부 표시 */
   if(cap&&nodes.length>cap){
     nodes.slice(0,cap-1).forEach(n=>cell.append(n));
     const more=el('button','cal-more','+'+(nodes.length-(cap-1))+'개 더'); more.type='button';
@@ -5143,8 +5196,7 @@ function calContentDayCell(d,opts){
   const nodes=[];
   items.forEach(c=>nodes.push(calContentPill(c,d)));
   evs.forEach(e=>nodes.push(calContentEventPill(e,d)));
-  const narrow=window.innerWidth<=760;
-  const cap=narrow?3:0;
+  const cap=0; /* 2026-12-25 모바일 고밀도 개편: 인위적 절단 없이 전부 표시 */
   if(cap&&nodes.length>cap){
     nodes.slice(0,cap-1).forEach(n=>cell.append(n));
     const more=el('button','cal-more','+'+(nodes.length-(cap-1))+'개 더'); more.type='button';
