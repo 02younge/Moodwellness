@@ -1931,7 +1931,7 @@ html.app-mode .cn-row .cn-steps{margin-left:0}
   html.app-mode #aCalRoot .cal-dow{background:transparent;border:0;padding:7px 0 5px;font-size:10px;font-weight:650;letter-spacing:.1px;color:#7C8179}
   html.app-mode #aCalRoot .cal-dow.sun{color:#DE4B3B}
   html.app-mode #aCalRoot .cal-dow.sat{color:#3E74D9}
-  html.app-mode #aCalRoot .cal-cell{min-height:0;border:0;border-bottom:1px solid #F0F0EB;border-radius:0;padding:3px 1px 7px;gap:1px;background:#fff;overflow:visible}
+  html.app-mode #aCalRoot .cal-cell{min-height:0;border:0;border-bottom:1px solid #F0F0EB;border-radius:0;padding:2px 1px 6px;gap:0;background:#fff;overflow:visible}
   html.app-mode #aCalRoot .cal-cell.off{background:#FAFAF7}
   html.app-mode #aCalRoot .cal-cell.off .cal-daynum{color:#C4C8C1}
   html.app-mode #aCalRoot .cal-cell.today:not(.sel){background:#fff}
@@ -1944,28 +1944,30 @@ html.app-mode .cn-row .cn-steps{margin-left:0}
   html.app-mode #aCalRoot .cal-cell.sat:not(.today) .cal-daynum{color:#3E74D9}
   html.app-mode #aCalRoot .cal-cell.off .cal-ev,html.app-mode #aCalRoot .cal-cell.off .cal-task,html.app-mode #aCalRoot .cal-cell.off .cal-kid{opacity:.55}
   html.app-mode #aCalRoot .cal-celladd,html.app-mode #aCalRoot .cal-evadd{display:none!important}
+  /* 구글 G 배지: 월간 달력 셀 안에서는 숨김 (선택일 상세 패널 · 주/일 보기 · 캘린더별 필터에는 유지) */
+  html.app-mode #aCalRoot .cal-grid:not(.week) .cal-cell .cal-gb{display:none!important}
 
-  /* 시간 일정: 왼쪽 2.5px 색 바 + 한 줄 텍스트 */
-  html.app-mode #aCalRoot .cal-node{gap:1px}
-  html.app-mode #aCalRoot .cal-ev{flex-direction:row;align-items:center;gap:0;border:0;border-left:2.5px solid var(--c,#8FA7C0);border-radius:0;background:transparent;padding:1px 1px 1px 2px;min-width:0;min-height:0;line-height:1.25;text-align:left}
+  /* 시간 일정: 왼쪽 2px 색 바 + 한 줄 텍스트 */
+  html.app-mode #aCalRoot .cal-node{gap:0}
+  html.app-mode #aCalRoot .cal-ev{flex-direction:row;align-items:center;gap:0;border:0;border-left:2px solid var(--c,#8FA7C0);border-radius:0;background:transparent;padding:1px 0 1px 1px;min-width:0;min-height:0;line-height:1.2;text-align:left}
   html.app-mode #aCalRoot .cal-ev:hover{background:#F4F4EF}
   html.app-mode #aCalRoot .cal-ev .cal-evdot{display:none}
   html.app-mode #aCalRoot .cal-evtime{display:none}
-  html.app-mode #aCalRoot .cal-ev .cal-gb{flex:0 0 auto;min-width:0;height:10px;padding:0 2px;margin-right:2px;font-size:6.5px;line-height:10px;border-radius:3px;background:#EEF1F5;border-color:transparent;color:#7C90A5}
-  html.app-mode #aCalRoot .cal-evtitle{flex:1;min-width:0;display:block;font-size:10.5px;font-weight:600;line-height:1.25;color:#2B302B;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;word-break:normal;-webkit-line-clamp:unset}
+  html.app-mode #aCalRoot .cal-ev .cal-gb{flex:0 0 auto;min-width:0;height:9px;padding:0 2px;margin-right:1px;font-size:6px;line-height:9px;border-radius:3px;background:#EEF1F5;border-color:transparent;color:#7C90A5}
+  html.app-mode #aCalRoot .cal-evtitle{flex:1;min-width:0;display:block;font-size:8.5px;font-weight:600;line-height:1.2;color:#2B302B;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:clip;word-break:normal;-webkit-line-clamp:unset}
   /* 종일 · 기간 일정: 연한 파스텔 바 배경 */
-  html.app-mode #aCalRoot .cal-ev.allday{border-left:0;border-radius:3px;background:var(--evbg2,#EDF0F3);padding:1px 2px}
+  html.app-mode #aCalRoot .cal-ev.allday{border-left:0;border-radius:3px;background:var(--evbg2,#EDF0F3);padding:1px 1px}
   html.app-mode #aCalRoot .cal-ev.allday .cal-evtitle{color:#3B403A}
 
   /* 할 일: ○ / ✓ + 한 줄 텍스트 */
-  html.app-mode #aCalRoot .cal-task{flex-direction:row;align-items:center;gap:2px;padding:1px;border-radius:4px}
+  html.app-mode #aCalRoot .cal-task{flex-direction:row;align-items:center;gap:1px;padding:1px 0;border-radius:4px}
   html.app-mode #aCalRoot .cal-task:hover{background:#F4F4EF}
   html.app-mode #aCalRoot .cal-kids{margin:0;gap:0}
-  html.app-mode #aCalRoot .cal-kid{align-items:center;gap:2px;padding:1px 1px 1px 3px;border-radius:4px}
+  html.app-mode #aCalRoot .cal-kid{align-items:center;gap:1px;padding:1px 0 1px 2px;border-radius:4px}
   html.app-mode #aCalRoot .cal-kid:hover{background:#F4F4EF}
-  html.app-mode #aCalRoot .cal-check.sm,html.app-mode #aCalRoot .cal-task .cal-check{flex:0 0 9px;width:9px;height:9px;margin:0!important;border-width:1.1px;border-color:#B5BDB5;font-size:6px;line-height:1;color:transparent}
+  html.app-mode #aCalRoot .cal-check.sm,html.app-mode #aCalRoot .cal-task .cal-check{flex:0 0 8px;width:8px;height:8px;margin:0!important;border-width:1px;border-color:#B5BDB5;font-size:5.5px;line-height:1;color:transparent}
   html.app-mode #aCalRoot .cal-check.sm.on,html.app-mode #aCalRoot .cal-task .cal-check.on{background:#6FA789;border-color:#6FA789;color:#fff}
-  html.app-mode #aCalRoot .cal-task .cal-ktitle,html.app-mode #aCalRoot .cal-kidtitle{flex:1;min-width:0;display:block;font-size:10.5px;font-weight:500;line-height:1.25;color:#353A35;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;word-break:normal;-webkit-line-clamp:unset}
+  html.app-mode #aCalRoot .cal-task .cal-ktitle,html.app-mode #aCalRoot .cal-kidtitle{flex:1;min-width:0;display:block;font-size:8.5px;font-weight:500;line-height:1.2;color:#353A35;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:clip;word-break:normal;-webkit-line-clamp:unset}
   html.app-mode #aCalRoot .cal-task.done .cal-ktitle,html.app-mode #aCalRoot .cal-kid.done .cal-kidtitle{color:#A8ADA6;text-decoration:line-through}
 
   /* 주간 헤더 (주 보기) */
@@ -1976,15 +1978,15 @@ html.app-mode .cn-row .cn-steps{margin-left:0}
   html.app-mode #aCalRoot .cal-whead.sel .cal-wdate{box-shadow:inset 0 0 0 1.5px #C3CCBF}
 
   /* 콘텐츠 캘린더 셀: 같은 톤의 한 줄 */
-  html.app-mode #aCalRoot .cal-cell.content{min-height:0;padding:3px 2px 7px;gap:0}
+  html.app-mode #aCalRoot .cal-cell.content{min-height:0;padding:2px 1px 6px;gap:0}
   html.app-mode #aCalRoot .cal-cell.content .cal-cellhead{min-height:20px}
   html.app-mode #aCalRoot .cal-cell.content .cal-cellleft{flex-wrap:wrap;align-items:center;row-gap:0}
-  html.app-mode #aCalRoot .cal-cell.content .cal-rts{width:100%;margin-left:0;height:auto;white-space:normal;flex-wrap:wrap;font-size:7.5px;line-height:1.25}
-  html.app-mode #aCalRoot .cal-cpill,html.app-mode #aCalRoot .cal-cevpill{align-items:center;padding:1px 2px;gap:2px}
-  html.app-mode #aCalRoot .cal-cpdot,html.app-mode #aCalRoot .cal-cevpill .cal-evdot{margin:0;flex:0 0 5px;width:5px;height:5px}
-  html.app-mode #aCalRoot .cal-cptitle,html.app-mode #aCalRoot .cal-cevtitle{display:block;font-size:10.5px;font-weight:550;line-height:1.25;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-line-clamp:unset}
-  html.app-mode #aCalRoot .cal-cevpill .cal-evtime{font-size:8px;font-weight:650}
-  html.app-mode #aCalRoot .cal-cpchk{font-size:8px}
+  html.app-mode #aCalRoot .cal-cell.content .cal-rts{width:100%;margin-left:0;height:auto;white-space:normal;flex-wrap:wrap;font-size:7px;line-height:1.2}
+  html.app-mode #aCalRoot .cal-cpill,html.app-mode #aCalRoot .cal-cevpill{align-items:center;padding:1px 1px;gap:1.5px}
+  html.app-mode #aCalRoot .cal-cpdot,html.app-mode #aCalRoot .cal-cevpill .cal-evdot{margin:0;flex:0 0 4px;width:4px;height:4px}
+  html.app-mode #aCalRoot .cal-cptitle,html.app-mode #aCalRoot .cal-cevtitle{display:block;font-size:8.5px;font-weight:550;line-height:1.2;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:clip;-webkit-line-clamp:unset}
+  html.app-mode #aCalRoot .cal-cevpill .cal-evtime{font-size:7.5px;font-weight:650}
+  html.app-mode #aCalRoot .cal-cpchk{font-size:7px}
 
   /* 상단 컨트롤 바: 2줄로 컴팩트 */
   html.app-mode #aCalRoot .cal-toolbar{padding:2px 2px 4px;gap:4px 6px;margin-bottom:4px;border:0;background:transparent;box-shadow:none;border-radius:0}
