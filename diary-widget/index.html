@@ -1038,60 +1038,79 @@ select.cal-linksel.dlg{width:100%;max-width:none;flex:1 1 auto;font-size:12.5px;
 .remember-row input{width:17px;height:17px;min-width:17px;padding:0;margin:0;border-radius:4px;accent-color:#2878da;cursor:pointer}
 .remember-row small{font-weight:500;color:#737c8c}
 .remember-note{margin:4px 0 0 25px;font-size:11px}
-/* ===== 콘텐츠 제작 캘린더 (2026-12-24) ===== */
+/* ===== 콘텐츠 제작 캘린더 (2026-12-24 · 12-24 심플 개편) ===== */
 #aCalRoot [hidden]{display:none!important}
-.cal-sectionbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px 12px;box-shadow:var(--shadow);margin-bottom:12px}
-.cal-sectionseg button{padding:6px 16px}
-.cal-croutine{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto;min-width:0}
-.cal-cr-cap{font-size:10.5px;font-weight:750;color:#5D7289;white-space:nowrap}
-.cal-crseg button{padding:4px 10px;font-size:11px}
-.cal-cr-note{font-size:10.5px;color:#8496A9;white-space:nowrap}
-.cal-clg{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:-2px 2px 10px;font-size:10.5px;color:#5D7289}
-.cal-clg-cap{font-weight:750;color:#6B7F95;margin-right:1px}
-.cal-clg-sep{width:1px;height:12px;background:#DCE5EF;margin:0 4px;display:inline-block}
-.cal-clg-st{display:inline-flex;align-items:center;gap:4px;font-weight:650;color:#5D7289;white-space:nowrap}
-.cal-clg-dot{width:6px;height:6px;border-radius:50%;display:inline-block}
-.cal-clg-hint{margin-left:auto;color:#93A5B7;font-size:10px}
-.cal-rt{display:inline-flex;align-items:center;gap:2px;border-radius:6px;padding:1px 5px;font-size:9px;font-weight:800;line-height:1.35;white-space:nowrap;border:1px solid transparent;letter-spacing:-.2px}
-.cal-rt.blog{background:#E6F3EB;color:#2C7A50;border-color:#CDE7D8}
-.cal-rt.reels{background:#FDE9F1;color:#B8437C;border-color:#F6D3E3}
-.cal-rt.card{background:#ECEAFB;color:#5748B8;border-color:#DAD4F5}
-.cal-rt.thread{background:#E9EFF6;color:#48627F;border-color:#D6E1EE}
-.cal-rt.shoot{background:#FFF4DE;color:#A8731F;border-color:#F2DFB2}
-.cal-rtrow{display:flex;flex-wrap:wrap;gap:2px;margin:0 0 1px}
-.cal-cpill{display:flex;align-items:center;gap:3px;width:100%;border:1px solid #E3ECF6;border-left:3px solid var(--cbar,#9C8FE6);background:var(--cbg,#F3F6FB);border-radius:8px;padding:2px 5px;text-align:left;min-width:0;box-shadow:none;line-height:1.25}
-.cal-cpill:hover{filter:brightness(.97);border-color:#C6DAF1;border-left-color:var(--cbar,#9C8FE6)}
-.cal-cpdot{flex:0 0 6px;width:6px;height:6px;border-radius:50%;background:var(--dot,#9AA9BA);display:inline-block}
-.cal-cpsch{font-size:8.5px;font-weight:800;color:var(--cfg,#48627F);white-space:nowrap;letter-spacing:-.2px;flex:0 0 auto}
-.cal-cptitle{flex:1;min-width:0;font-size:10.5px;font-weight:700;color:#2B3A4B;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cal-cevpill{display:flex;align-items:center;gap:4px;width:100%;border:1px solid #E0DAF6;background:#F2EFFC;border-radius:8px;padding:2px 5px;text-align:left;min-width:0;box-shadow:none;line-height:1.25}
-.cal-cevpill:hover{border-color:#C9BEF2;filter:brightness(.98)}
-.cal-cevpill .cal-evdot{--c:#8E7CE0;background:#8E7CE0}
-.cal-cevpill .cal-evtime{font-size:9px;font-weight:700;color:#6A5BBF;white-space:nowrap}
-.cal-cevtitle{flex:1;min-width:0;font-size:10.5px;font-weight:700;color:#3A3070;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#aCalRoot .cal-toolbar{background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px 12px;box-shadow:var(--shadow);margin-bottom:10px}
+.cal-sectionseg{margin-right:4px}
+.cal-sectionseg button{padding:6px 14px}
+.cal-crseg button{padding:5px 12px;font-size:11.5px}
+.cal-clg{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:-2px 4px 10px;font-size:10.5px;color:#7E93A8}
+.cal-clg-ch{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.cal-clg-ch::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--c,#9AA9BA)}
+.cal-clg-ch.reels{--c:#E58FB7}
+.cal-clg-ch.card{--c:#9C8FE6}
+.cal-clg-ch.blog{--c:#7FBF9B}
+.cal-clg-ch.thread{--c:#6F9EDC}
+.cal-clg-done{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;color:#93A5B7}
+.cal-clg-done::before{content:'✓';font-weight:800;color:#8FB7A0}
+.cal-cellleft{display:flex;align-items:center;min-width:0;flex:1;overflow:hidden}
+.cal-rts{display:inline-flex;align-items:center;margin-left:5px;min-width:0;overflow:hidden;white-space:nowrap;font-size:9.5px;font-weight:650;height:20px;color:#A3B2C1;letter-spacing:-.2px}
+.cal-rts .rt{display:inline-flex;align-items:center;white-space:nowrap}
+.cal-rts .rt+.rt::before{content:'·';color:#C3CFDB;margin:0 2px}
+.cal-rts .rt.blog{color:#6E9E82}
+.cal-rts .rt.card{color:#8B7FC9}
+.cal-rts .rt.reels{color:#C27AA0}
+.cal-rts .rt.shoot{color:#B38F4C}
+.cal-cell.content{min-height:96px;gap:1px}
+.cal-cell.content .cal-cellhead{min-height:20px}
+.cal-cpill{display:flex;align-items:center;gap:5px;width:100%;border:0;background:transparent;border-radius:7px;padding:2px 4px;text-align:left;min-width:0;box-shadow:none;line-height:1.3;cursor:pointer}
+.cal-cpill:hover{background:#F1F6FC;filter:none}
+.cal-cpdot{flex:0 0 7px;width:7px;height:7px;border-radius:50%;background:var(--dot,#9AA9BA);display:inline-block}
+.cal-cptitle{flex:1;min-width:0;font-size:11.5px;font-weight:650;color:#2B3A4B;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.2px}
+.cal-cpill.done .cal-cptitle{color:#9AABBC;font-weight:600}
+.cal-cpill.done .cal-cpdot{opacity:.4}
+.cal-cpchk{flex:0 0 auto;font-size:9px;font-weight:800;color:#7FB096}
+.cal-cevpill{display:flex;align-items:center;gap:4px;width:100%;border:0;background:transparent;border-radius:7px;padding:2px 4px;text-align:left;min-width:0;box-shadow:none;line-height:1.3;cursor:pointer}
+.cal-cevpill:hover{background:#F4F1FD;filter:none}
+.cal-cevpill .cal-evdot{--c:#8E7CE0;background:#8E7CE0;flex:0 0 7px;width:7px;height:7px}
+.cal-cevpill .cal-evtime{font-size:9px;font-weight:700;color:#8879CF;white-space:nowrap}
+.cal-cevtitle{flex:1;min-width:0;font-size:11.5px;font-weight:650;color:#3A3070;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cal-cbacklog{margin-top:12px;background:#F8FBFD;border:1px solid #E7EEF6;border-radius:14px;padding:12px}
-.cal-cbacklog-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 9px}
-.cal-cbacklog-head h3{margin:0;font-size:13.5px;font-weight:800;color:#22303F;letter-spacing:-.2px}
-.cal-cbacklog-hint{font-size:10.5px;color:#8496A9;margin-left:auto}
-.cal-cbacklog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
-.cal-crrow{display:flex;align-items:center;gap:6px;border:1px solid #E4ECF5;background:#fff;border-radius:11px;padding:7px 9px;min-width:0}
-.cal-crlabel{flex:1;min-width:0;font-size:12px;font-weight:650;color:#2B3A4B;overflow-wrap:anywhere}
-.cal-cradd{border:1px solid #D3E3F7;background:#EEF5FD;color:#2F6FD0;border-radius:8px;padding:3px 8px;font-size:10px;font-weight:750;box-shadow:none;white-space:nowrap;line-height:1.3}
-.cal-cradd:hover{background:#E1EEFC;filter:none}
-.cal-caddbtn{width:100%;margin:0 0 2px}
+.cal-cbacklog-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 8px}
+.cal-cbacklog-head h3{margin:0;font-size:13px;font-weight:800;color:#22303F;letter-spacing:-.2px}
+.cal-cbacklog-hint{font-size:10px;color:#93A5B7;margin-left:auto}
+.cal-cbacklog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px}
+.cal-cpcard{display:flex;flex-direction:column;gap:4px;border:1px solid #E6EDF6;background:#fff;border-radius:10px;padding:7px 9px;min-width:0;cursor:pointer;text-align:left;box-shadow:none}
+.cal-cpcard:hover{border-color:#C2D8F2;filter:none}
+.cal-cpcard:focus-visible{outline:2px solid #7FB0EC;outline-offset:1px}
+.cal-cpcard-top{display:flex;align-items:center;gap:5px;min-width:0}
+.cal-cpcard-top .cal-cpdot{flex:0 0 7px}
+.cal-cpcard-title{flex:1;min-width:0;font-size:12px;font-weight:650;color:#2B3A4B;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.1px}
+.cal-cpcard-meta{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding-left:12px}
+.cal-cpcard-meta .cn-badge{font-size:9.5px;padding:1px 5px}
+.cal-cpcard-meta .cn-chip{font-size:9.5px;padding:1px 5px;background:#F1F5F9}
+.cal-cpcard.done .cal-cpcard-title{color:#93A5B7}
+.cal-crlist{display:flex;flex-direction:column;gap:1px}
+.cal-crrow{display:flex;align-items:center;gap:6px;border:0;background:transparent;border-radius:9px;padding:5px 6px;min-width:0}
+.cal-crrow:hover{background:#F5F9FD}
+.cal-crrow .cal-cpdot{flex:0 0 7px}
+.cal-crlabel{flex:1;min-width:0;font-size:12.5px;font-weight:650;color:#33465A;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cal-cradd{border:0;background:transparent;color:#9DB0C4;border-radius:7px;width:22px;height:22px;padding:0;font-size:14px;font-weight:700;line-height:1;display:inline-grid;place-items:center;box-shadow:none;flex:0 0 auto}
+.cal-cradd:hover{background:#E8F1FD;color:#2F6FD0;filter:none}
+.cal-caddbtn{width:100%;margin:10px 0 0}
+.cal-pempty{font-size:11px;color:#9DAAB9;padding:3px 4px;line-height:1.5}
+.cal-cplist{display:flex;flex-direction:column;gap:5px}
 @media(max-width:760px){
-  .cal-sectionbar{padding:6px 8px;gap:5px;border-radius:14px;margin-bottom:9px}
-  .cal-sectionseg button{padding:5px 11px;font-size:11px}
-  .cal-croutine{margin-left:0;width:100%;gap:4px}
-  .cal-crseg button{padding:3px 8px;font-size:10px}
-  .cal-cr-note{font-size:9.5px;white-space:normal}
-  .cal-clg{gap:4px;font-size:9.5px;margin:-1px 0 8px}
-  .cal-clg-hint{display:none}
-  .cal-rt{font-size:8px;padding:1px 3px;border-radius:5px}
-  .cal-cpsch{display:none}
-  .cal-cptitle,.cal-cevtitle{font-size:9.5px}
+  #aCalRoot .cal-toolbar{padding:6px 8px;gap:5px;border-radius:14px;margin-bottom:8px}
+  .cal-sectionseg button{padding:5px 10px;font-size:11px}
+  .cal-crseg button{padding:4px 9px;font-size:10.5px}
+  .cal-clg{gap:8px;font-size:9.5px;margin:-1px 2px 8px}
+  .cal-rts{font-size:8px;margin-left:3px;height:18px}
+  .cal-cell.content{min-height:72px}
+  .cal-cptitle,.cal-cevtitle{font-size:10px}
+  .cal-cpcard-title{font-size:11px}
   .cal-cbacklog{padding:9px;border-radius:12px}
-  .cal-cbacklog-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .cal-cbacklog-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
 }
 </style>
 </head><body>
@@ -1321,20 +1340,6 @@ select.cal-linksel.dlg{width:100%;max-width:none;flex:1 1 auto;font-size:12.5px;
 
             <section class="view" data-view="calendar">
         <div id="aCalRoot" class="cal-root">
-          <div class="cal-sectionbar" id="calSectionBar">
-            <div class="cal-seg cal-sectionseg" id="calSectionSeg" role="tablist" aria-label="캘린더 보기 전환">
-              <button type="button" data-cs="all" class="on" role="tab" aria-selected="true">전체 캘린더</button>
-              <button type="button" data-cs="content" role="tab" aria-selected="false">콘텐츠 캘린더</button>
-            </div>
-            <div class="cal-croutine" id="calContentRoutine" hidden>
-              <span class="cal-cr-cap">주간 루틴</span>
-              <div class="cal-seg cal-crseg" id="calRoutineSeg" role="group" aria-label="콘텐츠 주간 루틴 모드">
-                <button type="button" data-cr="base" class="on" aria-pressed="true">기본 · 주 2회</button>
-                <button type="button" data-cr="expand" aria-pressed="false">확장 · 주 4회</button>
-              </div>
-              <span class="cal-cr-note">2026-12-28(월)부터 · 블로그 월·화·목·토</span>
-            </div>
-          </div>
           <div class="cal-catbar" id="calCatBar" role="group" aria-label="카테고리 필터"></div>
           <div class="cal-srcbar" id="calSrcBar" aria-label="캘린더별 보기·동기화 상태">
             <button type="button" id="calSrcToggle" class="cal-src-toggle" aria-expanded="true" aria-controls="calSrcPills"><span class="cal-gb" aria-hidden="true">G</span><span>캘린더별 보기</span><span class="cal-src-caret" aria-hidden="true">▾</span></button>
@@ -1343,6 +1348,10 @@ select.cal-linksel.dlg{width:100%;max-width:none;flex:1 1 auto;font-size:12.5px;
           </div>
           <div class="cal-toolbar">
             <div class="cal-head-left">
+              <div class="cal-seg cal-sectionseg" id="calSectionSeg" role="tablist" aria-label="캘린더 보기 전환">
+                <button type="button" data-cs="all" class="on" role="tab" aria-selected="true">전체 캘린더</button>
+                <button type="button" data-cs="content" role="tab" aria-selected="false">콘텐츠 캘린더</button>
+              </div>
               <h2 class="cal-title" id="calTitle"></h2>
               <button type="button" id="calPrev" class="cal-navbtn" aria-label="이전">‹</button>
               <button type="button" id="calTodayBtn" class="cal-today-btn">오늘</button>
@@ -1356,6 +1365,10 @@ select.cal-linksel.dlg{width:100%;max-width:none;flex:1 1 auto;font-size:12.5px;
               </div>
             </div>
             <div class="cal-head-right">
+              <div class="cal-seg cal-crseg" id="calRoutineSeg" role="group" aria-label="콘텐츠 주간 루틴" hidden>
+                <button type="button" data-cr="base" class="on" aria-pressed="true">주 2회</button>
+                <button type="button" data-cr="expand" aria-pressed="false">주 4회</button>
+              </div>
               <div class="cal-searchwrap">
                 <button type="button" id="calSearchBtn" class="cal-icobtn" aria-label="검색" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
                 <input id="calSearchInput" class="cal-searchinput" type="search" placeholder="일정·할 일 검색" aria-label="일정과 할 일 검색" hidden>
@@ -3945,33 +3958,34 @@ function renderCalPanel(){
     if(ti){ ti.focus(); try{ ti.setSelectionRange(ti.value.length,ti.value.length) }catch(_){} }
   }
 }
-/* ---------- 콘텐츠 제작 캘린더 (2026-12-24) ----------
+/* ---------- 콘텐츠 제작 캘린더 (2026-12-24 · 12-24 심플 개편) ----------
  * 고정 주간 루틴(2026-12-28 월요일부터 적용):
  *  · 블로그 — 월·화·목·토 주 4일
  *  · 개인 인스타 브랜딩 기본(주 2회) — 화 카드뉴스 1, 목 릴스 1 (수 촬영 데이)
  *  · 개인 인스타 브랜딩 확장(주 4회) — 화·금 카드뉴스 2, 목·일 릴스 2 */
 const CAL_ROUTINE_START='2026-12-28';
 const CAL_CH_STYLES={
-  '릴스':{cls:'reels',bg:'#FDE9F1',fg:'#B8437C',bar:'#E58FB7'},
-  '카드뉴스':{cls:'card',bg:'#ECEAFB',fg:'#5748B8',bar:'#9C8FE6'},
-  '블로그':{cls:'blog',bg:'#E6F3EB',fg:'#2C7A50',bar:'#7FBF9B'},
-  '스레드':{cls:'thread',bg:'#E9EFF6',fg:'#48627F',bar:'#9DB4CC'}
+  '릴스':{cls:'reels',dot:'#E58FB7',bg:'#FDE9F1',fg:'#B8437C'},
+  '카드뉴스':{cls:'card',dot:'#9C8FE6',bg:'#ECEAFB',fg:'#5748B8'},
+  '블로그':{cls:'blog',dot:'#7FBF9B',bg:'#E6F3EB',fg:'#2C7A50'},
+  '스레드':{cls:'thread',dot:'#6F9EDC',bg:'#E9EFF6',fg:'#48627F'}
 };
-const CAL_STATUS_COLOR={'제작 전':'#9AA9BA','제작 중':'#D99A2B','제작 완료':'#3E9E6C'};
+const CAL_SHOOT_DOT='#E0B25C';
 const calIsContent=()=>AS.calSection==='content';
+const calChDot=ch=>(CAL_CH_STYLES[ch]||{}).dot||'#9DB4CC';
 function calRoutineOf(d){
   if(!d||d<CAL_ROUTINE_START) return [];
   const wd=calDow(d), ex=AS.calRoutine==='expand', out=[];
-  if([1,2,4,6].includes(wd)) out.push({cls:'blog',badge:'블로그',label:'블로그 발행',channel:'블로그'});
-  if(wd===3) out.push({cls:'shoot',badge:'촬영 데이',label:'촬영 데이',channel:null});
+  if([1,2,4,6].includes(wd)) out.push({cls:'blog',short:'블로그',badge:'블로그',label:'블로그 발행',channel:'블로그'});
+  if(wd===3) out.push({cls:'shoot',short:'촬영',badge:'촬영 데이',label:'촬영 데이',channel:null});
   if(ex){
-    if(wd===2) out.push({cls:'card',badge:'카드뉴스 1',label:'카드뉴스 ① 발행',channel:'카드뉴스'});
-    if(wd===5) out.push({cls:'card',badge:'카드뉴스 2',label:'카드뉴스 ② 발행',channel:'카드뉴스'});
-    if(wd===4) out.push({cls:'reels',badge:'릴스 1',label:'릴스 ① 발행',channel:'릴스'});
-    if(wd===0) out.push({cls:'reels',badge:'릴스 2',label:'릴스 ② 발행',channel:'릴스'});
+    if(wd===2) out.push({cls:'card',short:'카드뉴스',badge:'카드뉴스 1',label:'카드뉴스 ① 발행',channel:'카드뉴스'});
+    if(wd===5) out.push({cls:'card',short:'카드뉴스',badge:'카드뉴스 2',label:'카드뉴스 ② 발행',channel:'카드뉴스'});
+    if(wd===4) out.push({cls:'reels',short:'릴스',badge:'릴스 1',label:'릴스 ① 발행',channel:'릴스'});
+    if(wd===0) out.push({cls:'reels',short:'릴스',badge:'릴스 2',label:'릴스 ② 발행',channel:'릴스'});
   } else {
-    if(wd===2) out.push({cls:'card',badge:'카드뉴스 1편',label:'카드뉴스 1편 발행',channel:'카드뉴스'});
-    if(wd===4) out.push({cls:'reels',badge:'릴스 1편',label:'릴스 1편 발행',channel:'릴스'});
+    if(wd===2) out.push({cls:'card',short:'카드뉴스',badge:'카드뉴스 1편',label:'카드뉴스 1편 발행',channel:'카드뉴스'});
+    if(wd===4) out.push({cls:'reels',short:'릴스',badge:'릴스 1편',label:'릴스 1편 발행',channel:'릴스'});
   }
   return out;
 }
@@ -3983,15 +3997,16 @@ function calNewContentFor(d,opts){
   opts=opts||{};
   openContentDialog(null,{stage:'발행 준비',status:'제작 전',channel:opts.channel||null,publishDate:d,pageType:'발행 일정'});
 }
+const calContentDone=c=>{ const st=c.status||(cnBucketOf(c)==='done'?'제작 완료':''); return st==='제작 완료'||cnBucketOf(c)==='done' };
+/* 날짜 칸: 작은 색 점(채널) + 제목 한 줄. 완료는 ✓ + 흐리게 */
 function calContentPill(c,d){
   const ch=String(c.channel||'');
   const st=c.status||(cnBucketOf(c)==='done'?'제작 완료':'');
-  const sty=CAL_CH_STYLES[ch]||{cls:'thread',bg:'#F1F5FA',fg:'#48627F',bar:'#ABBDD2'};
-  const b=el('button','cal-cpill'); b.type='button';
-  b.style.setProperty('--cbg',sty.bg); b.style.setProperty('--cfg',sty.fg); b.style.setProperty('--cbar',sty.bar); b.style.setProperty('--dot',CAL_STATUS_COLOR[st]||'#9AA9BA');
-  b.append(el('span','cal-cpdot'));
-  if(ch) b.append(el('span','cal-cpsch',ch));
-  b.append(el('span','cal-cptitle',c.title||'(제목 없음)'));
+  const done=calContentDone(c);
+  const b=el('button','cal-cpill'+(done?' done':'')); b.type='button';
+  b.style.setProperty('--dot',calChDot(ch));
+  if(done) b.append(el('span','cal-cpchk','✓'));
+  b.append(el('span','cal-cpdot'), el('span','cal-cptitle',c.title||'(제목 없음)'));
   b.title=(ch||'채널 미정')+' · '+(st||'상태 미정')+' · '+cnStageOf(c)+(cnDateOf(c)?' · '+cnDateOf(c):'');
   b.setAttribute('aria-label',(c.title||'콘텐츠')+' · '+(ch||'채널 미정')+' · '+(st||'상태 미정'));
   b.onclick=ev=>{ ev.stopPropagation(); calSelectDay(d); openContentDialog(c) };
@@ -4014,18 +4029,20 @@ function calContentDayCell(d,opts){
   const cell=el('div','cal-cell content'+(opts.month&&d.slice(0,7)!==opts.month?' off':'')+(d===today?' today':'')+(d===AS.calSel?' sel':'')+(wi===0?' sun':wi===6?' sat':''));
   cell.dataset.day=d;
   const head=el('div','cal-cellhead');
-  head.append(el('span','cal-daynum',String(Number(d.slice(8)))));
+  const left=el('div','cal-cellleft');
+  left.append(el('span','cal-daynum',String(Number(d.slice(8)))));
+  const rts=calRoutineOf(d);
+  if(rts.length){
+    const tags=el('span','cal-rts');
+    rts.forEach(r=>{ const t=el('span','rt '+r.cls,r.short||r.badge); t.title=r.label+' · 고정 주간 루틴'; tags.append(t) });
+    left.append(tags);
+  }
+  head.append(left);
   const add=el('button','cal-celladd','＋'); add.type='button';
   add.title='이 날 콘텐츠 추가'; add.setAttribute('aria-label',fmtLong(d)+' 콘텐츠 추가');
   add.onclick=ev=>{ ev.stopPropagation(); calNewContentFor(d) };
   head.append(add);
   cell.append(head);
-  const rts=calRoutineOf(d);
-  if(rts.length){
-    const row=el('div','cal-rtrow');
-    rts.forEach(r=>{ const b=el('span','cal-rt '+r.cls,r.badge); b.title=r.label+' · 고정 주간 루틴'; row.append(b) });
-    cell.append(row);
-  }
   const items=calContentOnDay(d).filter(c=>calTitleHit(c.title));
   const evs=calContentEventsOn(d);
   const nodes=[];
@@ -4044,18 +4061,39 @@ function calContentDayCell(d,opts){
   cell.ondblclick=ev=>{ if(ev.target.closest('button,input')) return; calNewContentFor(d) };
   return cell;
 }
+/* 가벼운 콘텐츠 카드 (패널 · 백로그 공용): 제목 + 작은 상태/채널 태그 한 줄 */
+function calContentCard(c){
+  const ch=String(c.channel||'');
+  const st=c.status||(cnBucketOf(c)==='done'?'제작 완료':'');
+  const done=calContentDone(c);
+  const card=el('div','cal-cpcard'+(done?' done':''));
+  card.tabIndex=0; card.setAttribute('role','button');
+  card.setAttribute('aria-label',(c.title||'콘텐츠')+' 상세 열기');
+  card.onclick=e=>{ if(e.target.closest('button')) return; openContentDialog(c) };
+  card.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openContentDialog(c) } };
+  const top=el('div','cal-cpcard-top');
+  const dot=el('span','cal-cpdot'); dot.style.background=calChDot(ch);
+  top.append(dot, el('span','cal-cpcard-title',c.title||'(제목 없음)'));
+  card.append(top);
+  const meta=el('div','cal-cpcard-meta');
+  if(ch) meta.append(el('span','cn-chip',ch));
+  if(st) meta.append(el('span','cn-badge '+cnStatusClass(st),st));
+  else if(cnStageOf(c)) meta.append(el('span','cn-chip',cnStageOf(c)));
+  if(meta.childNodes.length) card.append(meta);
+  return card;
+}
 function calContentBacklogBox(){
   const box=el('section','cal-cbacklog'); box.setAttribute('aria-label','날짜 미정 백로그');
   const items=cnItems().filter(c=>!cnDateOf(c)).filter(c=>calTitleHit(c.title));
   const head=el('div','cal-cbacklog-head');
   head.append(el('h3','','날짜 미정 백로그'), el('span','cal-seccount',String(items.length)));
-  head.append(el('span','cal-cbacklog-hint','발행일을 정하면 캘린더 날짜 칸으로 옮겨져요'));
+  head.append(el('span','cal-cbacklog-hint','발행일을 정하면 날짜 칸으로 옮겨져요'));
   box.append(head);
-  if(!items.length){ box.append(el('div','cal-empty','날짜 미정 콘텐츠가 없어요.')); return box }
+  if(!items.length){ box.append(el('div','cal-pempty','날짜 미정 콘텐츠가 없어요.')); return box }
   const ord=c=>({ready:0,idea:1,done:2}[cnBucketOf(c)]);
   const sorted=[...items].sort((a,b)=>ord(a)-ord(b)||String(a.title||'').localeCompare(String(b.title||'')));
   const grid=el('div','cal-cbacklog-grid');
-  sorted.forEach(c=>grid.append(cnCard(c)));
+  sorted.forEach(c=>grid.append(calContentCard(c)));
   box.append(grid);
   return box;
 }
@@ -4088,17 +4126,12 @@ function calContentEventCard(e){
   if(e.googleLinked) card.append(el('div','cal-gname','Google 캘린더 · '+(e.googleCalendar||'기타')));
   return card;
 }
+/* 한 줄 점 범례: ● 릴스  ● 카드뉴스  ● 블로그  ● 스레드  ✓ 완료 */
 function renderCalContentLegend(){
   const lg=$('calContentLegend'); if(!lg) return;
   lg.replaceChildren();
-  lg.append(el('span','cal-clg-cap','채널'));
-  [['릴스','reels'],['카드뉴스','card'],['블로그','blog'],['스레드','thread']].forEach(([name,cls])=>lg.append(el('span','cal-rt '+cls,name)));
-  lg.append(el('span','cal-clg-sep'));
-  lg.append(el('span','cal-clg-cap','상태'));
-  [['제작 전','#9AA9BA'],['제작 중','#D99A2B'],['제작 완료','#3E9E6C']].forEach(([name,col])=>{ const s=el('span','cal-clg-st'); const i=el('i','cal-clg-dot'); i.style.background=col; s.append(i,el('span','',name)); lg.append(s) });
-  lg.append(el('span','cal-clg-sep'));
-  lg.append(el('span','cal-rt shoot','촬영 데이'));
-  lg.append(el('span','cal-clg-hint','콘텐츠 기획안 / 발행 일정 DB의 발행일 기준'));
+  [['릴스','reels'],['카드뉴스','card'],['블로그','blog'],['스레드','thread']].forEach(([name,cls])=>lg.append(el('span','cal-clg-ch '+cls,name)));
+  lg.append(el('span','cal-clg-done','완료'));
 }
 function renderCalContentPanel(){
   const host=$('calPanel'); if(!host) return;
@@ -4110,40 +4143,44 @@ function renderCalContentPanel(){
   const head=el('div','cal-phead');
   const info=el('div','cal-pinfo');
   info.append(el('strong','cal-pdate',fmtLong(d)));
-  info.append(el('span','cal-psub','콘텐츠 '+items.length+' · 콘텐츠 일정 '+evs.length+(d>=CAL_ROUTINE_START?' · 루틴 '+rts.length:'')));
   const nav=el('div','cal-pnav');
   const bp=el('button','cal-navbtn sm','‹'); bp.type='button'; bp.setAttribute('aria-label','이전 날'); bp.onclick=()=>calStepDay(-1);
   const bt=el('button','cal-today-btn sm','오늘'); bt.type='button'; bt.onclick=calGoToday;
   const bn=el('button','cal-navbtn sm','›'); bn.type='button'; bn.setAttribute('aria-label','다음 날'); bn.onclick=()=>calStepDay(1);
   nav.append(bp,bt,bn);
   head.append(info,nav); host.append(head);
+  const body=el('div','cal-pbody'); host.append(body);
+
+  if(rts.length){
+    const h0=el('div','cal-seclbl'); h0.append(el('span','','주간 루틴')); body.append(h0);
+    const list=el('div','cal-crlist');
+    rts.forEach(r=>{
+      const row=el('div','cal-crrow');
+      const dot=el('span','cal-cpdot'); dot.style.background=r.channel?calChDot(r.channel):CAL_SHOOT_DOT;
+      row.append(dot, el('span','cal-crlabel',r.badge));
+      if(r.channel){
+        const add=el('button','cal-cradd','＋'); add.type='button';
+        add.title='이 루틴에 맞는 콘텐츠를 추가해요'; add.setAttribute('aria-label',r.badge+' 콘텐츠 추가');
+        add.onclick=()=>calNewContentFor(d,{channel:r.channel});
+        row.append(add);
+      }
+      list.append(row);
+    });
+    body.append(list);
+  }
+
+  const h1=el('div','cal-seclbl'); h1.append(el('span','','이 날의 콘텐츠'),el('span','cal-seccount',String(items.length))); body.append(h1);
+  if(!items.length) body.append(el('div','cal-pempty','이 날 발행 예정인 콘텐츠가 없어요.'));
+  else { const list=el('div','cal-cplist'); items.forEach(c=>list.append(calContentCard(c))); body.append(list); }
+
+  if(evs.length){
+    const h2=el('div','cal-seclbl'); h2.append(el('span','','콘텐츠 일정'),el('span','cal-seccount',String(evs.length))); body.append(h2);
+    const list=el('div','cal-cplist'); evs.forEach(e=>list.append(calContentEventCard(e))); body.append(list);
+  }
+
   const addBtn=el('button','cal-quickbtn cal-caddbtn','＋ 이 날 콘텐츠 추가'); addBtn.type='button';
   addBtn.onclick=()=>calNewContentFor(d);
   host.append(addBtn);
-  const body=el('div','cal-pbody'); host.append(body);
-
-  const h0=el('div','cal-seclbl'); h0.append(el('span','','주간 루틴'),el('span','cal-seccount',String(rts.length))); body.append(h0);
-  if(d<CAL_ROUTINE_START) body.append(el('div','cal-empty sm','주간 루틴은 2026-12-28(월)부터 시작해요.'));
-  else if(!rts.length) body.append(el('div','cal-empty sm','이 요일은 고정 루틴이 없어요.'));
-  else rts.forEach(r=>{
-    const row=el('div','cal-crrow');
-    row.append(el('span','cal-rt '+r.cls,r.badge), el('span','cal-crlabel',r.label));
-    if(r.channel){
-      const add=el('button','cal-cradd','＋ 콘텐츠'); add.type='button';
-      add.title='이 루틴에 맞는 콘텐츠를 추가해요'; add.setAttribute('aria-label',r.label+' 콘텐츠 추가');
-      add.onclick=()=>calNewContentFor(d,{channel:r.channel});
-      row.append(add);
-    }
-    body.append(row);
-  });
-
-  const h1=el('div','cal-seclbl'); h1.append(el('span','','이 날의 콘텐츠'),el('span','cal-seccount',String(items.length))); body.append(h1);
-  if(!items.length) body.append(el('div','cal-empty sm','이 날 발행 예정인 콘텐츠가 없어요.'));
-  items.forEach(c=>body.append(cnCard(c)));
-
-  const h2=el('div','cal-seclbl'); h2.append(el('span','','콘텐츠 일정'),el('span','cal-seccount',String(evs.length))); body.append(h2);
-  if(!evs.length) body.append(el('div','cal-empty sm','콘텐츠 카테고리 일정이 없어요.'));
-  evs.forEach(e=>body.append(calContentEventCard(e)));
 }
 function renderCalSources(){
   const bar=$('calSrcBar'); if(!bar) return;
@@ -4217,7 +4254,7 @@ function renderCalChrome(){
     const add=el('button','cal-pill add','＋ 카테고리'); add.type='button'; add.onclick=openCalCatDialog; bar.append(add);
   }
   renderCalSources();
-  const rt=$('calContentRoutine'); if(rt) rt.hidden=!isC;
+  const rt=$('calRoutineSeg'); if(rt) rt.hidden=!isC;
   const lg=$('calContentLegend'); if(lg){ lg.hidden=!isC; if(isC) renderCalContentLegend() }
   document.querySelectorAll('#calSectionSeg button').forEach(b=>{ const on=b.dataset.cs===AS.calSection; b.classList.toggle('on',on); b.setAttribute('aria-selected',String(on)) });
   document.querySelectorAll('#calRoutineSeg button').forEach(b=>{ const on=b.dataset.cr===AS.calRoutine; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)) });
