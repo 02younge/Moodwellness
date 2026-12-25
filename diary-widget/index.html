@@ -3279,6 +3279,96 @@ html.app-mode .quick-add input:focus{outline-color:var(--plum-border)}
 html.app-mode .cal-catbar .cal-swatch.on,html.app-mode #calCatDialog .cal-swatch.on{box-shadow:0 0 0 2px var(--plum);filter:none}
 </style>
 
+<style id="wk2-style">
+/* =========================================================================
+ * 주간 2주 보기 · 주간 목표(연회색) · 목표·습관 섹션 · 탭 순서 편집 (2026-12-26)
+ * app-mode 전용 — ?widget= 노션 임베드에는 영향 없음.
+ * ========================================================================= */
+/* 상단 바 도구 (순서 · 더보기) */
+html.app-mode .app-side-tools{margin-left:auto;flex:0 0 auto;display:flex;align-items:center;gap:4px;min-width:0}
+html.app-mode .app-side-tools .app-more{margin:0}
+html.app-mode .a-navedit{display:inline-flex;align-items:center;gap:4px}
+html.app-mode .a-navedit .a-navedit-ico{display:inline;font-size:11px;line-height:1}
+html.app-mode .a-navedit:hover{background:#E1E1E6;color:#18181B}
+/* 탭 순서 편집 다이얼로그 */
+html.app-mode #navOrderDialog{width:min(92vw,420px);padding:0;border-radius:14px;overflow:hidden;background:#fff;border:1px solid #E4E4E7}
+html.app-mode #navOrderDialog .more-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 20px 6px}
+html.app-mode #navOrderDialog .more-sheet-head h2{margin:0;font-size:18px;font-weight:700;letter-spacing:-.02em;color:#18181B}
+html.app-mode #navOrderDialog .nav-order-hint{margin:0;padding:0 20px 10px;font-size:11px;font-weight:500;color:#71717A;line-height:1.55}
+html.app-mode #navOrderDialog .nav-order-list{padding:0 20px;display:flex;flex-direction:column;max-height:min(56dvh,460px);overflow:auto;overscroll-behavior:contain}
+html.app-mode #navOrderDialog .nav-order-row{display:flex;align-items:center;gap:8px;padding:9px 2px;border-top:1px solid #ECECEF;background:#fff}
+html.app-mode #navOrderDialog .nav-order-row:first-child{border-top:0}
+html.app-mode #navOrderDialog .nav-order-row.dragging{opacity:.45}
+html.app-mode #navOrderDialog .nav-order-row.over{background:#F4F4F5}
+html.app-mode #navOrderDialog .nav-order-handle{flex:0 0 auto;color:#A1A1AA;font-size:13px;letter-spacing:-2px;cursor:grab;user-select:none}
+html.app-mode #navOrderDialog .nav-order-name{flex:1;min-width:0;font-size:13.5px;font-weight:600;color:#18181B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.app-mode #navOrderDialog .nav-order-btn{flex:0 0 32px;width:32px;height:32px;padding:0;border:1px solid #E4E4E7;border-radius:999px;background:#fff;color:#52525B;font-size:13px;font-weight:700;line-height:1;display:inline-grid;place-items:center;box-shadow:none;cursor:pointer}
+html.app-mode #navOrderDialog .nav-order-btn:hover:not(:disabled){background:#F4F4F5;border-color:#D4D4D8;color:#18181B}
+html.app-mode #navOrderDialog .nav-order-btn:disabled{opacity:.3;cursor:default}
+html.app-mode #navOrderDialog .nav-order-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 20px calc(16px + env(safe-area-inset-bottom,0px));border-top:1px solid #ECECEF}
+@media(max-width:767px){
+  html.app-mode #navOrderDialog{position:fixed;inset:auto 0 0 0;margin:0;width:100%;max-width:100%;border-radius:16px 16px 0 0;border-left:0;border-right:0;border-bottom:0}
+}
+/* 주간 목표 입력란 — 연한 쿨그레이 (#F4F4F5 / #E4E4E7 / #52525B / placeholder #A1A1AA) */
+html.app-mode #aCalRoot .weekgoal-input{width:100%;box-sizing:border-box;background:#F4F4F5;border:1px solid #E4E4E7;border-radius:8px;color:#52525B;font-family:var(--sans);font-size:12px;font-weight:550;letter-spacing:-.01em;line-height:1.4;padding:8px 11px;box-shadow:none;outline:none;text-align:left}
+html.app-mode #aCalRoot .weekgoal-input::placeholder{color:#A1A1AA;font-weight:500}
+html.app-mode #aCalRoot .weekgoal-input:hover{border-color:#D4D4D8}
+html.app-mode #aCalRoot .weekgoal-input:focus,html.app-mode #aCalRoot .weekgoal-input:focus-visible{outline:none;border-color:#D4D4D8;background:#F4F4F5;box-shadow:0 0 0 2px rgba(212,212,216,.45)}
+/* 주간 보드: 가로 2줄 (이번 주 + 다음 주) */
+html.app-mode #aCalRoot .wkb-weekblock + .wkb-weekblock{margin-top:20px;padding-top:18px;border-top:1px solid #E4E4E7}
+html.app-mode #aCalRoot .wkb-kicker{flex:0 0 auto;display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;background:#F4F4F5;border:1px solid #E4E4E7;color:#71717A;font-size:10px;font-weight:700;letter-spacing:.01em;line-height:1.4;white-space:nowrap}
+html.app-mode #aCalRoot .wkb-weekblock.is-this .wkb-kicker{background:var(--plum-soft,#F7EFF5);border-color:var(--plum-border,#D8B4CB);color:var(--plum,#7E2E63)}
+html.app-mode #aCalRoot .wkb-weekblock .wkb-head{padding:0 2px 8px}
+html.app-mode #aCalRoot .wkb-weekblock .wkb-headleft{align-items:center}
+html.app-mode #aCalRoot .wkb-weekblock .wkb-goal-inp{margin:0 0 12px}
+/* 마인드맵: 좌(이번 주) · 우(다음 주) 2컬럼 */
+html.app-mode #aCalRoot .mm-ctrls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+html.app-mode #aCalRoot .mm-groupseg{display:inline-flex;align-items:center;gap:2px;background:#F1F1F4;border-radius:999px;padding:2px}
+html.app-mode #aCalRoot .mm-gbtn{border:0;border-radius:999px;background:transparent;box-shadow:none;padding:4px 10px;font-size:10.5px;font-weight:650;color:#71717A;line-height:1.3;white-space:nowrap;cursor:pointer}
+html.app-mode #aCalRoot .mm-gbtn:hover{color:#18181B}
+html.app-mode #aCalRoot .mm-gbtn.on{background:#fff;color:#18181B;box-shadow:0 1px 2px rgba(24,24,27,.08);font-weight:750}
+html.app-mode #aCalRoot .mm-weeks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:0 16px 16px;align-items:start}
+html.app-mode #aCalRoot .mm-week{min-width:0;border:1px solid #E4E4E7;border-radius:12px;overflow:hidden;background:#FAFAFA}
+html.app-mode #aCalRoot .mm-week .mm-scroll{max-height:min(78vh,720px);border-top:0}
+html.app-mode #aCalRoot .mm-week .mm-canvas{padding:16px 12px 18px}
+html.app-mode #aCalRoot .mm-week .mm-branch{align-items:flex-start}
+html.app-mode #aCalRoot .mm-week .mm-chip-root{width:132px;max-width:100%;box-sizing:border-box;padding:7px 10px}
+html.app-mode #aCalRoot .mm-week .mm-rootkicker{font-size:8.5px}
+html.app-mode #aCalRoot .mm-week .mm-roottitle{font-size:14px}
+html.app-mode #aCalRoot .mm-week .mm-rootsub{font-size:10px}
+html.app-mode #aCalRoot .mm-week .mm-chip{padding:4px 7px;font-size:10.5px;gap:3px;border-radius:8px}
+html.app-mode #aCalRoot .mm-week .mm-chip-day{border-radius:999px}
+html.app-mode #aCalRoot .mm-week .mm-kids{margin-left:12px;gap:5px}
+html.app-mode #aCalRoot .mm-week .mm-leaves{margin-left:12px;gap:4px}
+html.app-mode #aCalRoot .mm-week .mm-leaf{max-width:130px;font-size:10.5px;padding:4px 6px;border-radius:8px}
+html.app-mode #aCalRoot .mm-week .mm-leaftime{font-size:9px}
+html.app-mode #aCalRoot .mm-week .mm-toggle{flex:0 0 18px;width:18px;height:18px;margin-left:3px;font-size:11px}
+html.app-mode #aCalRoot .mm-week .mm-count{min-width:14px;height:14px;padding:0 3px;font-size:8.5px}
+html.app-mode #aCalRoot .mm-week .mm-chip-root .weekgoal-input{padding:4px 6px;font-size:10.5px}
+html.app-mode #aCalRoot .mm-chip-root .weekgoal-input{margin-top:6px;background:#F4F4F5;border:1px solid #E4E4E7;border-radius:7px;padding:5px 8px;font-size:11px;font-weight:550;color:#52525B;line-height:1.35;box-shadow:none;outline:none}
+html.app-mode #aCalRoot .mm-chip-root .weekgoal-input::placeholder{color:#A1A1AA}
+html.app-mode #aCalRoot .mm-chip-root .weekgoal-input:focus{outline:none;border-color:#D4D4D8;box-shadow:0 0 0 2px rgba(212,212,216,.4)}
+@media(max-width:899px){
+  html.app-mode #aCalRoot .mm-weeks{grid-template-columns:minmax(0,1fr);gap:12px;padding:0 12px 12px}
+  html.app-mode #aCalRoot .mm-week .mm-canvas{padding:16px 14px 18px}
+  html.app-mode #aCalRoot .mm-week .mm-scroll{max-height:min(56vh,480px)}
+  html.app-mode #aCalRoot .mm-week .mm-chip-root{width:132px}
+}
+/* 목표 · 습관 접이식 섹션 (캘린더 맨 아래 · 기본 접힘) */
+html.app-mode .cal-gh{margin-top:14px}
+html.app-mode .cal-gh-head{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:11px 12px 11px 14px;background:#fff;border:1px solid #E4E4E7;border-radius:10px;box-shadow:none;text-align:left;cursor:pointer;color:#18181B}
+html.app-mode .cal-gh-head:hover{background:#FAFAFA}
+html.app-mode .cal-gh-title{display:inline-flex;align-items:baseline;gap:8px;min-width:0;flex-wrap:wrap}
+html.app-mode .cal-gh-title strong{font-size:12px;font-weight:700;letter-spacing:-.01em;color:#3A3A3A}
+html.app-mode .cal-gh-sub{font-size:10.5px;font-weight:500;color:#A1A1AA;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.app-mode .cal-gh-arrow{flex:0 0 auto;font-size:8px;color:#71717A}
+html.app-mode .cal-gh-body{margin-top:10px;display:flex;flex-direction:column;gap:18px}
+html.app-mode .cal-gh-goals .qg-grid{margin:0}
+html.app-mode .cal-gh .dg-card{margin:0}
+html.app-mode .cal-gh .dg-card-head{background:#fff;border:1px solid #E4E4E7;border-radius:10px}
+html.app-mode .cal-gh .dg-year{padding-top:2px}
+</style>
+
 </head><body>
 <main class="shell"><header class="top"><div class="brand"><span class="brand-mark" aria-hidden="true">S.</span><div>소영의 데스크<span>Life & Work</span></div></div><div class="actions"><button id="auth" class="primary">노션 연결</button><button id="refresh">새로고침</button><button id="demo">체험하기</button></div></header>
 <div class="workbench"><aside class="rail"><div class="rail-title">내 작업 공간</div><nav class="jump" aria-label="페이지 바로가기"><a class="current" href="#home"><i aria-hidden="true">⌂</i>오늘</a><a href="#dump"><i aria-hidden="true">✎</i>브레인덤프</a><a href="#folders"><i aria-hidden="true">▰</i>업무 폴더</a><a href="#priority"><i aria-hidden="true">☷</i>할 일</a><a href="#monthly"><i aria-hidden="true">▦</i>월간 달력</a><a href="#closing"><i aria-hidden="true">✓</i>하루 마감</a></nav><div class="rail-add"><span class="rail-title">빠르게 추가</span><button data-new="task" type="button">＋ 할 일</button><button data-new="event" type="button">＋ 일정</button><button data-new="project" type="button">＋ 폴더</button></div></aside><div class="workspace"><div class="hero" id="home"><div class="date-tile"><span id="dayMonth"></span><strong id="dayNumber"></strong><span id="dayWeek"></span></div><div><h1 id="today"></h1><div class="subtle" id="summary">오늘의 계획을 정리해 보세요.</div></div><div class="progress"><div class="subtle">할 일 완료율 <strong id="rate">—</strong></div><div class="track"><i id="bar" style="width:0%"></i></div></div></div>
@@ -3429,15 +3519,17 @@ html.app-mode .cal-catbar .cal-swatch.on,html.app-mode #calCatDialog .cal-swatch
     <div class="app-brand"><span class="app-brand-mark" aria-hidden="true">⌂</span><span>홈 · 플래너</span></div>
     <nav class="app-nav" aria-label="주 메뉴">
       <button type="button" data-tab="home" class="on primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg><span>홈</span></button>
-      <button type="button" data-tab="dayflow" class="sec-tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12M4 12h16M4 18h9"/><path d="M18 15l3 3-3 3"/></svg><span>DAYFLOW</span></button>
+      <button type="button" data-tab="dayflow" class="sec-tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12M4 12h16M4 18h9"/><path d="M18 15l3 3-3 3"/></svg><span>아이젠하워매트릭스</span></button>
       <button type="button" data-tab="calendar" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>캘린더</span></button>
-      <button type="button" data-tab="diary" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v18M12 8h4"/></svg><span>다이어리</span></button>
       <button type="button" data-tab="memo" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v11l-4 5H5z"/><path d="M15 20v-5h4"/><path d="M8 9h8M8 13h5"/></svg><span>메모</span></button>
       <button type="button" data-tab="rebody" class="sec-tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4"/><path d="M4 20h16"/><path d="M8.5 16v-4M12.5 16V8M16.5 16v-5.5"/></svg><span>리바디 매출</span></button>
       <button type="button" data-tab="briefing" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg><span>브리핑</span></button>
       <button type="button" data-tab="worklog" class="sec-tab"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4V2h6v2"/><path d="M9 10h6M9 14h6M9 18h4"/></svg><span>업무일지</span></button>
     </nav>
-    <button type="button" id="aMoreBtn" class="app-more" aria-label="더보기" title="더보기"><span class="app-more-ico" aria-hidden="true">···</span><span class="app-more-lbl">더보기</span></button>
+    <div class="app-side-tools">
+      <button type="button" id="aNavEdit" class="app-more a-navedit" aria-label="탭 순서 편집" title="탭 순서 편집"><span class="a-navedit-ico" aria-hidden="true">⇅</span><span>순서</span></button>
+      <button type="button" id="aMoreBtn" class="app-more" aria-label="더보기" title="더보기"><span class="app-more-ico" aria-hidden="true">···</span><span class="app-more-lbl">더보기</span></button>
+    </div>
   </aside>
   <div class="app-main">
     <header class="app-top">
@@ -3626,10 +3718,7 @@ html.app-mode .cal-catbar .cal-swatch.on,html.app-mode #calCatDialog .cal-swatch
             <aside class="cal-panel" id="calPanel" aria-label="선택한 날짜 상세"></aside>
           </div>
         </div>
-      </section>
-
-      <section class="view" data-view="diary">
-        <div id="aDiaryRoot" class="dg-root"></div>
+        <div id="calGoalsHost" class="cal-gh"></div>
       </section>
 
       <section class="view" data-view="memo"><div class="embed-wrap" id="aSlotDump"></div></section>
@@ -3741,7 +3830,7 @@ html.app-mode .cal-catbar .cal-swatch.on,html.app-mode #calCatDialog .cal-swatch
     <div class="more-group-lbl">다른 탭</div>
     <div class="more-list">
       <button type="button" data-moretab="rebody">리바디 매출</button>
-      <button type="button" data-moretab="dayflow">DAYFLOW</button>
+      <button type="button" data-moretab="dayflow">아이젠하워매트릭스</button>
       <button type="button" data-moretab="worklog">업무일지</button>
       <button type="button" id="aMoreFolders">업무 폴더</button>
     </div>
@@ -3787,6 +3876,16 @@ html.app-mode .cal-catbar .cal-swatch.on,html.app-mode #calCatDialog .cal-swatch
     </div>
   </div>
   <p class="subtle">브리핑·업무일지와 순서·리뷰 메모는 이 브라우저에 저장돼요. 리바디 매출은 노션·엑셀에서 읽기 전용으로 불러와요.</p>
+</dialog>
+
+<dialog id="navOrderDialog" class="a-dialog nav-order-dialog" aria-label="탭 순서 편집">
+  <div class="more-sheet-head"><h2>탭 순서 편집</h2><button type="button" id="navOrderClose" class="icon-btn" aria-label="닫기">✕</button></div>
+  <p class="nav-order-hint">↑ ↓ 버튼으로 순서를 바꾸거나, 줄을 끌어서 옮겨 보세요. 바꾼 순서는 바로 상단 탭에 적용되고 이 기기에 저장돼요.</p>
+  <div id="navOrderList" class="nav-order-list"></div>
+  <div class="nav-order-foot">
+    <button type="button" id="navOrderReset" class="btn-soft sm">기본 순서로</button>
+    <button type="button" id="navOrderSave" class="btn-blue sm">저장</button>
+  </div>
 </dialog>
 
 <script>
@@ -5110,7 +5209,7 @@ const DG_HABIT_DEFS=['쇼핑 안 하기','자기 개발','기록 & 업로드','�
 const DGDOW=['월','화','수','목','금','토','일'];
 const dgMonday=d=>{ const w=new Date(d+'T12:00:00Z').getUTCDay(); return plus(d,-((w+6)%7)) };
 const dgDefaultHabits=()=>DG_HABIT_DEFS.map((name,i)=>({id:'h'+(i+1),name}));
-const ADEF={motto:'오늘도 차분하게 하나씩 ✨',scope:'all',tab:'home',day:today,view:'classify',diaryView:'week',diaryWeek:'',diaryDay:today,diaryYear:0,weekNotes:{},dLines:{},monthGoals:{},monthReflect:{},habits:{},habitDefs:null,slots:{},unclassified:[],reviews:{},diary:{},progress:{},subtasks:{},deadlines:[],money:[],goods:[],briefings:[],worklogs:[],calView:'month',calAnchor:today,calSel:today,calPanel:'list',calFilter:'all',calCats:[],calCat:{},calLinks:{},calPri:{},calSrcOff:[],calSrcOpen:true,calSection:'all',calRoutine:'base',calWeekSub:'board'};
+const ADEF={motto:'오늘도 차분하게 하나씩 ✨',scope:'all',tab:'home',day:today,view:'classify',diaryView:'week',diaryWeek:'',diaryDay:today,diaryYear:0,weekNotes:{},dLines:{},monthGoals:{},monthReflect:{},habits:{},habitDefs:null,slots:{},unclassified:[],reviews:{},diary:{},progress:{},subtasks:{},deadlines:[],money:[],goods:[],briefings:[],worklogs:[],calView:'month',calAnchor:today,calSel:today,calPanel:'list',calFilter:'all',calCats:[],calCat:{},calLinks:{},calPri:{},calSrcOff:[],calSrcOpen:true,calSection:'all',calRoutine:'base',calWeekSub:'board',mmGroupBy:'priority',navOrder:null};
 function loadAS(){
   let raw={}; try{ raw=JSON.parse(localStorage.getItem(AKEY)||'{}')||{} }catch{}
   const s={...ADEF,...raw};
@@ -5122,7 +5221,8 @@ function loadAS(){
   if(typeof s.calSrcOpen!=='boolean') s.calSrcOpen=true;
   if(!/^\d{4}-\d{2}-\d{2}$/.test(s.day)) s.day=today;
   if(s.tab==='money'||s.tab==='goods') s.tab='rebody';
-  if(!['home','dayflow','calendar','diary','memo','rebody','briefing','worklog','folders'].includes(s.tab)) s.tab='home';
+  if(s.tab==='diary') s.tab='calendar';
+  if(!['home','dayflow','calendar','memo','rebody','briefing','worklog','folders'].includes(s.tab)) s.tab='home';
   if(!['classify','order','review'].includes(s.view)) s.view='classify';
   if(!['all','personal','work'].includes(s.scope)) s.scope='all';
   if(!['week','day','year'].includes(s.diaryView)) s.diaryView='week';
@@ -5131,6 +5231,8 @@ function loadAS(){
   if(!['all','content'].includes(s.calSection)) s.calSection='all';
   if(!['base','expand'].includes(s.calRoutine)) s.calRoutine='base';
   if(!['board','mindmap','timetable'].includes(s.calWeekSub)) s.calWeekSub='board';
+  if(!['priority','category'].includes(s.mmGroupBy)) s.mmGroupBy='priority';
+  if(!Array.isArray(s.navOrder)) s.navOrder=null;
   if(typeof s.calFilter!=='string'||!s.calFilter) s.calFilter='all';
   if(!/^\d{4}-\d{2}-\d{2}$/.test(s.calAnchor)) s.calAnchor=today;
   if(!/^\d{4}-\d{2}-\d{2}$/.test(s.calSel)) s.calSel=today;
@@ -5167,8 +5269,8 @@ const QUADS=[
   {key:2,label:'얼른 처리하기',sub:'급하지만 덜 중요해요'},
   {key:3,label:'패스',sub:'오늘은 넘겨도 돼요'}
 ];
-const TAB_TITLE={home:'홈',dayflow:'DAYFLOW',calendar:'캘린더',diary:'다이어리',memo:'메모',rebody:'리바디 매출',briefing:'브리핑',worklog:'업무일지',folders:'업무 폴더'};
-const TAB_KICKER={home:'for Today',dayflow:'DAYFLOW',calendar:'Calendar',diary:'Work · Diary',memo:'Make Contents',rebody:'Rebody Sales',briefing:'Briefing',worklog:'Work Log',folders:'Work'};
+const TAB_TITLE={home:'홈',dayflow:'아이젠하워매트릭스',calendar:'캘린더',memo:'메모',rebody:'리바디 매출',briefing:'브리핑',worklog:'업무일지',folders:'업무 폴더'};
+const TAB_KICKER={home:'for Today',dayflow:'Eisenhower Matrix',calendar:'Calendar',memo:'Make Contents',rebody:'Rebody Sales',briefing:'Briefing',worklog:'Work Log',folders:'Work'};
 let period=curPeriod();
 let projFilter='active', chooserId=null, dragT=null, openMenu=null, expanded=new Set(), demoDeadlines=null;
 const normPriority=t=>{ const n=Number(t.priority); return (n>=0&&n<=3)?n:0 };
@@ -5198,7 +5300,7 @@ if(slots.dayflow&&$('priority')) slots.dayflow.append($('priority'));
 if(slots.memo&&$('dump')) slots.memo.append($('dump'));
 if(slots.folders&&$('folders')) slots.folders.append($('folders'));
 const dh=$('priority')&&$('priority').querySelector('.section-head h2');
-if(dh&&dh.lastChild&&dh.lastChild.nodeType===3) dh.lastChild.textContent='DAYFLOW · 오늘의 실행 순서';
+if(dh&&dh.lastChild&&dh.lastChild.nodeType===3) dh.lastChild.textContent='아이젠하워매트릭스 · 오늘의 실행 순서';
 
 /* ---------- toast shortcut for locked state ---------- */
 function needConn(){
@@ -5608,7 +5710,7 @@ function dgHabitToggle(hid,d){
   const w=AS.habits[wk]=AS.habits[wk]||{};
   const g=w[hid]=w[hid]||{};
   if(g[d]) delete g[d]; else g[d]=true;
-  saveNow(); renderDiary();
+  saveNow(); dgSectionRefresh();
 }
 function dgTaskRow(t,compact){
   const row=el('div','dg-task'+(t.done?' done':''));
@@ -5685,7 +5787,7 @@ function dgHabitCard(wk){
   head.append(el('h3','','Habit Tracker'));
   const eb=el('button','dg-mini-btn'+(dgHabitEdit?' on':''),dgHabitEdit?'완료':'편집'); eb.type='button';
   eb.setAttribute('aria-pressed',String(dgHabitEdit));
-  eb.onclick=()=>{ dgHabitEdit=!dgHabitEdit; renderDiary() };
+  eb.onclick=()=>{ dgHabitEdit=!dgHabitEdit; dgSectionRefresh() };
   head.append(eb); card.append(head);
   const grid=el('div','dg-hwrap');
   const hrow=el('div','dg-hrow dg-hhead');
@@ -5699,7 +5801,7 @@ function dgHabitCard(wk){
       const inp=el('input','dg-hinp'); inp.type='text'; inp.maxLength=40; inp.value=h.name||''; inp.setAttribute('aria-label','습관 이름');
       inp.oninput=()=>{ h.name=inp.value; saveAS() };
       const del=el('button','dg-hdel','✕'); del.type='button'; del.setAttribute('aria-label',(h.name||'습관')+' 삭제');
-      del.onclick=()=>{ AS.habitDefs=AS.habitDefs.filter(x=>x.id!==h.id); Object.values(AS.habits).forEach(w=>{ if(w&&w[h.id]) delete w[h.id] }); saveNow(); renderDiary() };
+      del.onclick=()=>{ AS.habitDefs=AS.habitDefs.filter(x=>x.id!==h.id); Object.values(AS.habits).forEach(w=>{ if(w&&w[h.id]) delete w[h.id] }); saveNow(); dgSectionRefresh() };
       r.append(inp,del); grid.append(r);
     });
     const addRow=el('form','dg-hadd');
@@ -5707,7 +5809,7 @@ function dgHabitCard(wk){
     const ab=el('button','dg-mini-btn on','추가'); ab.type='submit';
     addRow.append(ain,ab);
     addRow.onsubmit=e=>{ e.preventDefault(); const n=ain.value.trim(); if(!n) return;
-      AS.habitDefs.push({id:uid(),name:n.slice(0,40)}); saveNow(); renderDiary() };
+      AS.habitDefs.push({id:uid(),name:n.slice(0,40)}); saveNow(); dgSectionRefresh() };
     grid.append(addRow);
   } else {
     if(!AS.habitDefs.length) grid.append(el('div','dg-gempty','습관이 없어요. 편집을 눌러 추가해 보세요.'));
@@ -5792,7 +5894,7 @@ function qgCard(ym,idx){
   list.forEach(g=>{
     const row=el('div','qg-row'+(g.done?' done':''));
     const b=el('button','qg-dot',g.done?'✓':'·'); b.type='button'; b.title=g.done?'목표 완료 취소':'목표 완료'; b.setAttribute('aria-label',(g.text||'목표')+' 완료 토글');
-    b.onclick=()=>{ g.done=!g.done; saveNow(); renderDiary() };
+    b.onclick=()=>{ g.done=!g.done; saveNow(); dgSectionRefresh() };
     const inp=el('textarea','qg-input'); inp.rows=1; inp.maxLength=80; inp.value=g.text||''; inp.placeholder='목표를 적어 보세요';
     inp.setAttribute('aria-label',ym+' 목표');
     inp.addEventListener('input',()=>{ g.text=inp.value; saveAS(); qgFit(inp) });
@@ -5804,7 +5906,7 @@ function qgCard(ym,idx){
   const add=el('div','qg-row qg-row-add'); add.append(el('span','qg-dot','·'));
   const inp=el('input','qg-input qg-addinp'); inp.type='text'; inp.maxLength=80; inp.placeholder='+ 목표 추가';
   inp.setAttribute('aria-label',ym+' 목표 추가');
-  inp.addEventListener('keydown',e=>{ if(e.key!=='Enter') return; e.preventDefault(); const v=inp.value.trim(); if(!v) return; if(!Array.isArray(AS.monthGoals[ym])) AS.monthGoals[ym]=[]; AS.monthGoals[ym].push({id:uid(),text:v.slice(0,80),done:false}); saveNow(); renderDiary(); });
+  inp.addEventListener('keydown',e=>{ if(e.key!=='Enter') return; e.preventDefault(); const v=inp.value.trim(); if(!v) return; if(!Array.isArray(AS.monthGoals[ym])) AS.monthGoals[ym]=[]; AS.monthGoals[ym].push({id:uid(),text:v.slice(0,80),done:false}); saveNow(); dgSectionRefresh(); });
   add.append(inp); ul.append(add);
   if(!list.length) ul.append(el('div','qg-empty','이 달의 목표를 적어 보세요'));
   card.append(ul);
@@ -5812,13 +5914,13 @@ function qgCard(ym,idx){
 }
 /* 월간 목표 2장 — 이번 달·다음 달 파스텔 블록 (2026-12-25 초미니멀 리디자인)
  * 기존 AS.monthGoals[ym] 데이터를 그대로 쓴다 — 새 저장소·스키마 없음. */
-function dgQuarterGoals(){
+function dgQuarterGoals(weekStart){
   const sec=el('section','dg-card qg-sec');
   const head=el('div','dg-card-head');
   const t=el('div'); t.append(el('h3','','Goals'),el('span','dg-sub','월간 목표 · 이번 달·다음 달'));
   head.append(t); sec.append(head);
   const g=el('div','qg-grid'); g.setAttribute('aria-label','이번 달·다음 달 목표 카드');
-  let ym=AS.diaryWeek.slice(0,7);
+  let ym=(weekStart||AS.diaryWeek).slice(0,7);
   for(let i=0;i<2;i++){ if(!Array.isArray(AS.monthGoals[ym])) AS.monthGoals[ym]=[]; g.append(qgCard(ym,i)); ym=shiftMonth(ym,1) }
   sec.append(g);
   return sec;
@@ -5895,8 +5997,8 @@ function dgDayView(){
   main.append(left,right);
   return main;
 }
-function dgYearView(){
-  const y=AS.diaryYear;
+function dgYearView(year){
+  const y=Number.isFinite(year)?year:AS.diaryYear;
   const wrap=el('div','dg-year');
   const grid=el('div','dg-year-grid');
   for(let m=1;m<=12;m++){
@@ -5906,7 +6008,7 @@ function dgYearView(){
     const h=el('div','dg-ym-head');
     const hb=el('button','dg-ym-title',m+'월'); hb.type='button';
     hb.title='이 달 주간 다이어리 보기';
-    hb.onclick=()=>{ AS.diaryWeek=dgMonday(ym+'-01'); AS.diaryView='week'; saveNow(); renderDiary() };
+    hb.onclick=()=>{ AS.calAnchor=dgMonday(ym+'-01'); AS.calSel=AS.calAnchor; AS.calView='week'; AS.calWeekSub='board'; saveNow(); renderApp() };
     h.append(hb,el('span','dg-ym-count',goals.length?goals.filter(g=>g.done).length+'/'+goals.length:''));
     card.append(h);
     const list=el('div','dg-ym-list');
@@ -5915,7 +6017,7 @@ function dgYearView(){
       const it=el('button','dg-ym-goal'+(g.done?' done':'')); it.type='button';
       it.append(el('span','dg-ym-check',g.done?'✓':''),el('span','dg-ym-txt',g.text||''));
       it.title=g.done?'완료 취소':'완료 표시';
-      it.onclick=()=>{ g.done=!g.done; saveNow(); renderDiary() };
+      it.onclick=()=>{ g.done=!g.done; saveNow(); dgSectionRefresh() };
       list.append(it);
     });
     if(goals.length>6) list.append(el('span','dg-ym-more','+'+(goals.length-6)+'개'));
@@ -5927,9 +6029,10 @@ function dgYearView(){
     grid.append(card);
   }
   wrap.append(grid);
-  wrap.append(el('p','dg-year-hint','달 이름을 누르면 그 달의 주간 다이어리로 이동해요. 목표는 주간 화면의 이번 달/다음 달 목표 카드와 이어져 있어요.'));
+  wrap.append(el('p','dg-year-hint','달 이름을 누르면 그 달의 주간 보드로 이동해요. 목표는 캘린더 아래 목표 · 습관의 월간 목표 카드와 이어져 있어요.'));
   return wrap;
 }
+function dgSectionRefresh(){ if(AS.tab==='calendar'){ try{ renderCal() }catch(_){ renderApp() } } else { try{ renderApp() }catch(_){} } }
 function renderDiary(){
   const host=$('aDiaryRoot'); if(!host) return;
   host.replaceChildren();
@@ -6588,8 +6691,9 @@ function calHeading(){
   if(calIsContent()) return AS.calAnchor.slice(0,4)+'년 '+Number(AS.calAnchor.slice(5,7))+'월';
   if(AS.calView==='month') return AS.calAnchor.slice(0,4)+'년 '+Number(AS.calAnchor.slice(5,7))+'월';
   if(AS.calView==='day') return fmtLong(AS.calSel);
-  const sun=(AS.calWeekSub==='timetable')?plus(AS.calAnchor,-calDow(AS.calAnchor)):calWeekMon(), sat=plus(sun,6);
-  const a=sun.split('-').map(Number), b=sat.split('-').map(Number);
+  const tt=AS.calWeekSub==='timetable';
+  const sun=tt?plus(AS.calAnchor,-calDow(AS.calAnchor)):calWeekMon(), end=plus(sun,tt?6:13);
+  const a=sun.split('-').map(Number), b=end.split('-').map(Number);
   if(a[0]===b[0]&&a[1]===b[1]) return a[0]+'년 '+a[1]+'월 '+a[2]+'일 – '+b[2]+'일';
   if(a[0]===b[0]) return a[0]+'년 '+a[1]+'월 '+a[2]+'일 – '+b[1]+'월 '+b[2]+'일';
   return a[0]+'년 '+a[1]+'월 '+a[2]+'일 – '+b[0]+'년 '+b[1]+'월 '+b[2]+'일';
@@ -6868,8 +6972,8 @@ function calBoardDay(){
 }
 /* ---------- 주간 보기 서브: 보드 · 마인드맵 (2026-12-26) ---------- */
 const WKB_DOW=['일','월','화','수','목','금','토'];
-const wkbView={key:'',scroll:0};
-const mmState={week:'',root:true,days:new Set(),cats:new Set(),needScroll:false,scrollTop:0,scrollLeft:0};
+const wkbView={key:'',scroll:0,scrolls:{}};
+const mmState={week:'',root:true,days:new Set(),cats:new Set(),needScroll:false,scrollTop:0,scrollLeft:0,scrolls:{}};
 /* 주간 보기(보드·마인드맵)는 월요일 시작 주(월~일) — 기존 시간표는 일요일 시작 유지 */
 function calWeekMon(){ return plus(AS.calAnchor,-((calDow(AS.calAnchor)+6)%7)) }
 function calWeekLabel(mon){
@@ -6878,9 +6982,34 @@ function calWeekLabel(mon){
   const idx=Math.round((Date.parse(mon+'T00:00:00Z')-Date.parse(monFirst+'T00:00:00Z'))/864e5/7)+1;
   return y[1]+'월 '+idx+'주차';
 }
-function calWeekRange(sun){
-  const s=sun.split('-').map(Number), e=plus(sun,6).split('-').map(Number);
-  return s[1]===e[1] ? s[1]+'.'+s[2]+' – '+e[2] : s[1]+'.'+s[2]+' – '+e[1]+'.'+e[2];
+function calWeekKicker(mon){
+  const tm=dgMonday(today);
+  if(mon===tm) return '이번 주';
+  if(mon===plus(tm,7)) return '다음 주';
+  if(mon===plus(tm,-7)) return '지난 주';
+  return calWeekLabel(mon);
+}
+function calWeekRange(mon){
+  const s=mon.split('-').map(Number), e=plus(mon,6).split('-').map(Number);
+  return s[1]===e[1] ? s[1]+'.'+s[2]+' – '+e[2] : pad2(s[1])+'.'+pad2(s[2])+' – '+pad2(e[1])+'.'+pad2(e[2]);
+}
+/* 주간 목표 — AS.weekNotes[주 시작일(월요일 YYYY-MM-DD)] (기존 app_state weekNotes 키 그대로 사용)
+ * 보드·마인드맵이 같은 키를 보고 있어 어디서 적어도 즉시 서로 반영된다. */
+function weekGoalOf(mon){ return typeof AS.weekNotes[mon]==='string'?AS.weekNotes[mon]:'' }
+function setWeekGoal(mon,val,src){
+  AS.weekNotes[mon]=val; saveAS();
+  document.querySelectorAll('[data-weekgoal]').forEach(x=>{ if(x!==src&&x.dataset.weekgoal===mon&&x.value!==val) x.value=val });
+}
+function weekGoalInput(mon,cls){
+  const inp=el('input','weekgoal-input'+(cls?' '+cls:''));
+  inp.type='text'; inp.maxLength=200; inp.value=weekGoalOf(mon); inp.dataset.weekgoal=mon;
+  const kick=calWeekKicker(mon);
+  inp.placeholder=(kick==='이번 주'?'이번 주':kick==='다음 주'?'다음 주':kick)+' 목표를 적어 주세요...';
+  inp.setAttribute('aria-label',kick+' 목표');
+  inp.addEventListener('input',()=>{ setWeekGoal(mon,inp.value,inp) });
+  inp.addEventListener('change',()=>{ saveNow() });
+  inp.addEventListener('click',e=>e.stopPropagation());
+  return inp;
 }
 function calWeekAllDay(e){
   const r=rangeOf(e&&e.date), tm=calTimeOf(e);
@@ -6973,19 +7102,27 @@ function calWkbCol(d){
   col.append(add);
   return col;
 }
-function calBoardWeekBoard(){
-  const sun=calWeekMon(), days=Array.from({length:7},(_,i)=>plus(sun,i)), ymd=sun.split('-').map(Number);
-  const wrap=el('div','wkb');
+function calWkbWeekBlock(mon,idx){
+  const days=Array.from({length:7},(_,i)=>plus(mon,i)), ymd=mon.split('-').map(Number);
+  const block=el('section','wkb-weekblock'+(idx?' next':'')+(mon===dgMonday(today)?' is-this':''));
+  block.dataset.week=mon;
   const head=el('div','wkb-head'), left=el('div','wkb-headleft');
-  left.append(el('h3','wkb-month',ymd[1]+'월 '+ymd[0]), el('span','wkb-weeksub',calWeekRange(sun)+' · '+calWeekLabel(sun)));
+  left.append(el('span','wkb-kicker',calWeekKicker(mon)), el('h3','wkb-month',ymd[1]+'월 '+ymd[0]), el('span','wkb-weeksub',calWeekRange(mon)+' · '+calWeekLabel(mon)));
   const evIds=new Set(); let tn=0;
   days.forEach(d=>{ const x=calWeekDayData(d); x.evs.forEach(e=>evIds.add(e.id)); tn+=x.tasks.length });
   head.append(left, el('span','wkb-meta','할 일 '+tn+' · 일정 '+evIds.size));
-  wrap.append(head);
+  block.append(head);
+  block.append(weekGoalInput(mon,'wkb-goal-inp'));
   const grid=el('div','wkb-grid');
   for(let i=0;i<5;i++) grid.append(calWkbCol(days[i]));
   const we=el('div','wkb-weekend'); we.append(calWkbCol(days[5]), calWkbCol(days[6])); grid.append(we);
-  wrap.append(grid);
+  block.append(grid);
+  return {block, grid};
+}
+function calBoardWeekBoard(){
+  const mon=calWeekMon(), weeks=[mon, plus(mon,7)];
+  const wrap=el('div','wkb');
+  const grids=weeks.map((m,i)=>{ const w=calWkbWeekBlock(m,i); wrap.append(w.block); return w.grid });
   const list=calWeekSomeday();
   const sec=el('section','wkb-someday');
   const sh=el('div','wkb-somedayhead');
@@ -6994,33 +7131,60 @@ function calBoardWeekBoard(){
   if(list.length){ const sg=el('div','wkb-somedaygrid'); list.forEach(t=>sg.append(calWkbTaskRow(t))); sec.append(sg) }
   else sec.append(el('div','wkb-empty','날짜 없는 할 일이 없어요'));
   wrap.append(sec);
-  const key=sun+'|'+today, fresh=wkbView.key!==key; wkbView.key=key;
+  const key=mon+'|'+today, fresh=wkbView.key!==key; wkbView.key=key;
+  if(fresh) wkbView.scrolls={};
   requestAnimationFrame(()=>{
-    const sc=document.querySelector('#calBoard .wkb-grid'); if(!sc) return;
-    if(window.innerWidth>=768){ wkbView.scroll=0; return }
-    if(fresh){
-      const td=sc.querySelector('.wkb-col.today');
-      if(td&&td.dataset.day===today){ const a=td.getBoundingClientRect().left, b=sc.getBoundingClientRect().left; sc.scrollLeft=Math.max(0, a-b+sc.scrollLeft-12); wkbView.scroll=sc.scrollLeft }
-      else sc.scrollLeft=0;
-    } else { try{ sc.scrollLeft=wkbView.scroll||0 }catch(_){} }
+    if(window.innerWidth>=768) return;
+    const gs=[...document.querySelectorAll('#calBoard .wkb-grid')];
+    gs.forEach((sc,i)=>{
+      if(fresh){
+        const td=sc.querySelector('.wkb-col.today');
+        if(td&&td.dataset.day===today){ const a=td.getBoundingClientRect().left, b=sc.getBoundingClientRect().left; sc.scrollLeft=Math.max(0, a-b+sc.scrollLeft-12) }
+        else sc.scrollLeft=0;
+        wkbView.scrolls[weeks[i]]=sc.scrollLeft;
+      } else { try{ sc.scrollLeft=wkbView.scrolls[weeks[i]]||0 }catch(_){} }
+    });
   });
-  grid.addEventListener('scroll',()=>{ wkbView.scroll=grid.scrollLeft },{passive:true});
+  grids.forEach((grid,i)=>{ grid.addEventListener('scroll',()=>{ wkbView.scrolls[weeks[i]]=grid.scrollLeft },{passive:true}) });
   return wrap;
 }
 function mmDayGroups(info){
   const groups=[];
   if(info.evs.length) groups.push({key:'event',label:'일정',items:info.allday.map(x=>({kind:'event',x})).concat(info.timed.map(x=>({kind:'event',x})))});
-  const b={1:[],2:[],3:[]};
-  info.tasks.forEach(t=>{ (b[calPriOf(t)]||b[3]).push(t) });
-  [[1,'높음 · 1순위'],[2,'중요 · 2순위'],[3,'일반 · 3순위']].forEach(([p,label])=>{ if(b[p].length) groups.push({key:'p'+p,label,items:b[p].map(t=>({kind:'task',x:t}))}) });
+  if(AS.mmGroupBy==='category'){
+    /* 카테고리 순 — 항목이 있는 실제 카테고리만 그룹 생성 (업무·콘텐츠·미팅·공부·운동·일상·사용자 카테고리) */
+    const map=new Map();
+    calCats().forEach(c=>map.set(c.id,{id:c.id,label:c.name,items:[]}));
+    info.tasks.forEach(t=>{ const id=calCatOf(t); const g=map.get(id)||map.get('daily')||{id:'daily',label:'일상',items:[]}; g.items.push(t) });
+    map.forEach(g=>{ if(g.items.length) groups.push({key:'c:'+g.id,label:g.label,items:g.items.map(t=>({kind:'task',x:t}))}) });
+  } else {
+    const b={1:[],2:[],3:[]};
+    info.tasks.forEach(t=>{ (b[calPriOf(t)]||b[3]).push(t) });
+    [[1,'높음 · 1순위'],[2,'중요 · 2순위'],[3,'일반 · 3순위']].forEach(([p,label])=>{ if(b[p].length) groups.push({key:'p'+p,label,items:b[p].map(t=>({kind:'task',x:t}))}) });
+  }
   return groups;
 }
-function mmSeedWeek(sun,days){
-  mmState.week=sun+'|'+today; mmState.root=true; mmState.days=new Set(); mmState.cats=new Set(); mmState.needScroll=true; mmState.scrollTop=0; mmState.scrollLeft=0;
-  if(today>=sun && today<=plus(sun,6)){
-    const td=days.find(x=>x.d===today);
-    if(td&&td.groups.length){ mmState.days.add(today); td.groups.forEach(g=>mmState.cats.add(today+':'+g.key)) }
+function mmSeedWeek(mon){
+  mmState.week=mon+'|'+today; mmState.root=true; mmState.days=new Set(); mmState.cats=new Set(); mmState.needScroll=true; mmState.scrolls={};
+  if(today>=mon && today<=plus(mon,13)){
+    const gs=mmDayGroups(calWeekDayData(today));
+    if(gs.length){ mmState.days.add(today); gs.forEach(g=>mmState.cats.add(today+':'+g.key)) }
   }
+}
+function mmExpandAll(mon){
+  const out=[];
+  for(let w=0;w<2;w++){
+    const m=plus(mon,w*7);
+    for(let i=0;i<7;i++){
+      const d=plus(m,i), gs=mmDayGroups(calWeekDayData(d));
+      if(gs.length){ out.push(d); gs.forEach(g=>mmState.cats.add(d+':'+g.key)) }
+    }
+  }
+  return out;
+}
+function mmRebuildCats(days){
+  mmState.cats=new Set();
+  (days||[...mmState.days]).forEach(d=>{ mmDayGroups(calWeekDayData(d)).forEach(g=>mmState.cats.add(d+':'+g.key)) });
 }
 function mmLeafEvent(e,d){
   const allDay=calWeekAllDay(e), gc=e.googleLinked?gcalColorOf(e.googleCalendar):null;
@@ -7069,32 +7233,34 @@ function mmDrawLinks(canvas){
     });
   });
 }
-function calWeekMindmap(){
-  const sun=calWeekMon(), days=Array.from({length:7},(_,i)=>{ const d=plus(sun,i); const info=calWeekDayData(d); return {d,info,groups:mmDayGroups(info)} });
-  const weekKey=sun+'|'+today;
-  if(mmState.week!==weekKey) mmSeedWeek(sun,days);
+function mmGroupSeg(){
+  const seg=el('div','mm-groupseg'); seg.setAttribute('role','group'); seg.setAttribute('aria-label','마인드맵 보기 순');
+  [['priority','중요도 순'],['category','카테고리 순']].forEach(([k,l])=>{
+    const on=AS.mmGroupBy===k;
+    const b=el('button','mm-gbtn'+(on?' on':''),l); b.type='button'; b.dataset.mmg=k; b.setAttribute('aria-pressed',String(on));
+    b.onclick=()=>{ if(AS.mmGroupBy===k) return; AS.mmGroupBy=k; mmRebuildCats(); saveNow(); renderCal(); };
+    seg.append(b);
+  });
+  return seg;
+}
+function mmWeekTree(mon,idx,days){
   const hasAny=days.some(x=>x.groups.length);
-  const wrap=el('div','mm');
-  const bar=el('div','mm-bar');
-  bar.append(el('span','mm-hint','오른쪽 −/+ 로 접고 펼쳐요 · 할 일은 ○ 체크로 완료'));
-  const acts=el('div','mm-acts');
-  const bAll=el('button','mm-btn','모두 펼치기'); bAll.type='button';
-  bAll.onclick=()=>{ mmState.root=true; days.forEach(day=>{ if(day.groups.length){ mmState.days.add(day.d); day.groups.forEach(g=>mmState.cats.add(day.d+':'+g.key)) } }); renderCal() };
-  const bToday=el('button','mm-btn','오늘만 펼치기'); bToday.type='button';
-  bToday.onclick=()=>{ mmState.root=true; mmState.days=new Set(); mmState.cats=new Set(); if(today>=sun&&today<=plus(sun,6)){ const td=days.find(x=>x.d===today); if(td&&td.groups.length){ mmState.days.add(today); td.groups.forEach(g=>mmState.cats.add(today+':'+g.key)) } } renderCal() };
-  acts.append(bAll,bToday); bar.append(acts); wrap.append(bar);
-  const scroller=el('div','mm-scroll'); scroller.id='mmScroll';
-  const canvas=el('div','mm-canvas'); canvas.id='mmCanvas';
+  const col=el('section','mm-week'+(mon===dgMonday(today)?' is-this':''));
+  col.dataset.week=mon;
+  const scroller=el('div','mm-scroll'); scroller.dataset.week=mon;
+  const canvas=el('div','mm-canvas'); canvas.id='mmCanvas'+idx;
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'); svg.setAttribute('class','mm-links'); svg.setAttribute('aria-hidden','true');
   const tree=el('div','mm-tree');
   const rootBranch=el('div','mm-branch mm-rootbranch');
   const rootNode=el('div','mm-node');
   const rootChip=el('div','mm-chip mm-chip-root');
-  rootChip.append(el('span','mm-rootkicker','이번 주'), el('strong','mm-roottitle',calWeekLabel(sun)), el('span','mm-rootsub',calWeekRange(sun)));
+  const kick=calWeekKicker(mon);
+  rootChip.append(el('span','mm-rootkicker',kick), el('strong','mm-roottitle',calWeekLabel(mon)), el('span','mm-rootsub',calWeekRange(mon)));
+  rootChip.append(weekGoalInput(mon,'mm-goal-inp'));
   rootNode.append(rootChip);
   if(hasAny){
     const tg=el('button','mm-toggle'+(mmState.root?'':' closed'),mmState.root?'−':'+'); tg.type='button';
-    tg.setAttribute('aria-label',mmState.root?'이번 주 접기':'이번 주 펼치기'); tg.setAttribute('aria-expanded',String(mmState.root));
+    tg.setAttribute('aria-label',kick+' 마인드맵 '+(mmState.root?'접기':'펼치기')); tg.setAttribute('aria-expanded',String(mmState.root));
     tg.onclick=ev=>{ ev.stopPropagation(); mmState.root=!mmState.root; renderCal() };
     rootNode.append(tg);
   }
@@ -7141,28 +7307,81 @@ function calWeekMindmap(){
     });
     rootBranch.append(dayKids);
   }
-  tree.append(rootBranch); canvas.append(svg,tree); scroller.append(canvas); wrap.append(scroller);
+  tree.append(rootBranch); canvas.append(svg,tree); scroller.append(canvas); col.append(scroller);
+  return {col, canvas};
+}
+function calWeekMindmap(){
+  const mon=calWeekMon(), weeks=[mon, plus(mon,7)];
+  const daysOf=m=>Array.from({length:7},(_,i)=>{ const d=plus(m,i); const info=calWeekDayData(d); return {d,info,groups:mmDayGroups(info)} });
+  const allDays=weeks.map(daysOf);
+  const weekKey=mon+'|'+today;
+  if(mmState.week!==weekKey) mmSeedWeek(mon);
+  const wrap=el('div','mm');
+  const bar=el('div','mm-bar');
+  bar.append(el('span','mm-hint','오른쪽 −/+ 로 접고 펼쳐요 · 할 일은 ○ 체크로 완료'));
+  const ctrls=el('div','mm-ctrls');
+  ctrls.append(mmGroupSeg());
+  const acts=el('div','mm-acts');
+  const bAll=el('button','mm-btn','모두 펼치기'); bAll.type='button';
+  bAll.onclick=()=>{ mmState.root=true; mmState.days=new Set(); mmState.cats=new Set(); mmExpandAll(mon).forEach(d=>mmState.days.add(d)); renderCal() };
+  const bToday=el('button','mm-btn','오늘만 펼치기'); bToday.type='button';
+  bToday.onclick=()=>{ mmState.root=true; mmState.days=new Set(); mmState.cats=new Set(); if(today>=mon&&today<=plus(mon,13)){ const gs=mmDayGroups(calWeekDayData(today)); if(gs.length){ mmState.days.add(today); gs.forEach(g=>mmState.cats.add(today+':'+g.key)) } } renderCal() };
+  acts.append(bAll,bToday); ctrls.append(acts); bar.append(ctrls); wrap.append(bar);
+  const cols=el('div','mm-weeks');
+  const canvases=[];
+  weeks.forEach((m,i)=>{ const t=mmWeekTree(m,i,allDays[i]); cols.append(t.col); canvases.push(t.canvas) });
+  wrap.append(cols);
   requestAnimationFrame(()=>{
-    const cv=document.getElementById('mmCanvas'), sc=document.getElementById('mmScroll');
-    if(cv){ try{ mmDrawLinks(cv) }catch(_){} }
-    if(sc){
-      if(mmState.needScroll){ mmState.needScroll=false;
-        if(window.innerWidth<768){
-          const tb=sc.querySelector('.mm-branch.today')||sc.querySelector('.mm-branch[data-day]');
-          if(tb){ const a=tb.getBoundingClientRect(), b=sc.getBoundingClientRect(); const top=a.top-b.top+sc.scrollTop; sc.scrollTop=Math.max(0, top-10) }
-          const tc=sc.querySelector('.mm-branch.today > .mm-node > .mm-chip');
-          if(tc){ const a=tc.getBoundingClientRect(), b=sc.getBoundingClientRect(); sc.scrollLeft=Math.min(Math.max(0, sc.scrollWidth-sc.clientWidth), Math.max(0, a.left-b.left+sc.scrollLeft-12)) }
-        } else {
-          const tn=sc.querySelector('.mm-branch.today > .mm-node');
-          if(tn){ const a=tn.getBoundingClientRect(), b=sc.getBoundingClientRect(); const top=a.top-b.top+sc.scrollTop; if(top<0||top+a.height>sc.clientHeight-8) sc.scrollTop=Math.max(0, top+a.height/2-sc.clientHeight/2) }
+    canvases.forEach((canvas,idx)=>{
+      const cv=canvas.isConnected?canvas:document.getElementById('mmCanvas'+idx);
+      if(cv){ try{ mmDrawLinks(cv) }catch(_){} }
+      const sc=document.querySelector('#calBoard .mm-scroll[data-week="'+weeks[idx]+'"]'); if(!sc) return;
+      if(mmState.needScroll){
+        if(today>=weeks[idx]&&today<=plus(weeks[idx],6)){
+          if(window.innerWidth<900){
+            const tb=sc.querySelector('.mm-branch.today')||sc.querySelector('.mm-branch[data-day]');
+            if(tb){ const a=tb.getBoundingClientRect(), b=sc.getBoundingClientRect(); const top=a.top-b.top+sc.scrollTop; sc.scrollTop=Math.max(0, top-10) }
+            const tc=sc.querySelector('.mm-branch.today > .mm-node > .mm-chip');
+            if(tc){ const a=tc.getBoundingClientRect(), b=sc.getBoundingClientRect(); sc.scrollLeft=Math.min(Math.max(0, sc.scrollWidth-sc.clientWidth), Math.max(0, a.left-b.left+sc.scrollLeft-12)) }
+          }
         }
+      } else {
+        const sv=mmState.scrolls[weeks[idx]]||{top:0,left:0};
+        try{ sc.scrollTop=sv.top||0; sc.scrollLeft=sv.left||0 }catch(_){}
       }
-      else { try{ sc.scrollTop=mmState.scrollTop||0; sc.scrollLeft=mmState.scrollLeft||0 }catch(_){} }
-      sc.addEventListener('scroll',()=>{ mmState.scrollTop=sc.scrollTop; mmState.scrollLeft=sc.scrollLeft },{passive:true});
-    }
+      sc.addEventListener('scroll',()=>{ mmState.scrolls[weeks[idx]]={top:sc.scrollTop,left:sc.scrollLeft} },{passive:true});
+    });
+    mmState.needScroll=false;
   });
-  if(document.fonts&&document.fonts.ready){ try{ document.fonts.ready.then(()=>{ const cv=document.getElementById('mmCanvas'); if(cv&&cv.isConnected) mmDrawLinks(cv) }).catch(()=>{}) }catch(_){} }
+  if(document.fonts&&document.fonts.ready){ try{ document.fonts.ready.then(()=>{ weeks.forEach((m,i)=>{ const cv=document.getElementById('mmCanvas'+i); if(cv&&cv.isConnected) mmDrawLinks(cv) }) }).catch(()=>{}) }catch(_){} }
   return wrap;
+}
+/* 캘린더 하단 접이식 '목표 · 습관' — 기존 다이어리 탭의 월간 목표 2장·습관 트래커·연간 목표 보존 (기본 접힘) */
+let calGhOpen=false;
+function calGoalsHabits(){
+  const host=$('calGoalsHost'); if(!host) return;
+  host.replaceChildren();
+  const sec=el('section','cal-gh-sec');
+  const head=el('button','cal-gh-head'); head.type='button'; head.setAttribute('aria-expanded',String(calGhOpen));
+  const tl=el('span','cal-gh-title'); tl.append(el('strong','','목표 · 습관'), el('span','cal-gh-sub','월간 목표 2장 · 습관 트래커 · 연간 목표'));
+  head.append(tl, el('span','cal-gh-arrow',calGhOpen?'▲':'▼'));
+  head.onclick=()=>{ calGhOpen=!calGhOpen; renderCal() };
+  sec.append(head);
+  if(calGhOpen){
+    const body=el('div','cal-gh-body');
+    const goals=el('div','cal-gh-goals');
+    const gwrap=el('div','qg-grid'); gwrap.setAttribute('aria-label','이번 달·다음 달 목표 카드');
+    let ym=calWeekMon().slice(0,7);
+    for(let i=0;i<2;i++){ if(!Array.isArray(AS.monthGoals[ym])) AS.monthGoals[ym]=[]; gwrap.append(qgCard(ym,i)); ym=shiftMonth(ym,1) }
+    goals.append(gwrap); body.append(goals);
+    body.append(dgHabitCard(calWeekMon()));
+    const ysec=el('section','dg-card cal-gh-year');
+    const yh=el('div','dg-card-head'); const yt=el('div'); yt.append(el('h3','','연간 목표'),el('span','dg-sub','월별 목표 · 한 줄 회고')); yh.append(yt); ysec.append(yh);
+    try{ ysec.append(dgYearView(Number(calWeekMon().slice(0,4)))) }catch(_){}
+    body.append(ysec);
+    sec.append(body);
+  }
+  host.append(sec);
 }
 function calSearchHint(){
   const d=el('div','cal-searchhint');
@@ -7769,6 +7988,7 @@ function renderCal(){
     else board.append(calBoardDay());
   }
   if(calIsContent()) renderCalContentPanel(); else renderCalPanel();
+  try{ calGoalsHabits() }catch(err){ console.error(err) }
 }
 function renderCalSwatches(){
   const host=$('calSwatches'); if(!host) return;
@@ -8082,13 +8302,13 @@ function renderApp(){
   const db=$('aBannerDemo'); if(db) db.hidden=(mode==='demo');
   if(AS.tab==='home') renderHome();
   else if(AS.tab==='calendar') renderCal();
-  else if(AS.tab==='diary') renderDiary();
   else if(AS.tab==='rebody') renderRebody();
   else if(AS.tab==='briefing') renderBriefings();
   else if(AS.tab==='worklog') renderWorklogs();
   try{ appFabSync() }catch(_){}
 }
 function setTab(tab){
+  if(tab==='diary') tab='calendar';
   if(!TAB_TITLE[tab]) tab='home';
   AS.tab=tab; openMenu=null; chooserId=null; saveNow();
   renderApp();
@@ -8531,6 +8751,47 @@ function appFabSync(){
 window.addEventListener('scroll',appFabSync,{passive:true});
 window.addEventListener('resize',appFabSync);
 document.querySelectorAll('.app-nav button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+
+/* ---------- 상단 탭 순서 편집 (2026-12-26) — AS.navOrder에 저장, 새로고침 후에도 유지 ---------- */
+const navEl=document.querySelector('.app-nav');
+const DEFAULT_NAV_ORDER=navEl?[...navEl.querySelectorAll('button[data-tab]')].map(b=>b.dataset.tab):[];
+let navDragTab=null;
+function navCurrentOrder(){ return navEl?[...navEl.querySelectorAll('button[data-tab]')].map(b=>b.dataset.tab):[] }
+function navApplyOrder(order){
+  if(!navEl) return;
+  const btns=new Map([...navEl.querySelectorAll('button[data-tab]')].map(b=>[b.dataset.tab,b]));
+  const out=(Array.isArray(order)?order:[]).filter(t=>btns.has(t));
+  DEFAULT_NAV_ORDER.forEach(t=>{ if(!out.includes(t)) out.push(t) });
+  out.forEach(t=>navEl.append(btns.get(t)));
+  AS.navOrder=out; saveNow();
+}
+function navRenderOrderList(){
+  const list=$('navOrderList'); if(!list) return;
+  const order=navCurrentOrder();
+  list.replaceChildren();
+  order.forEach((t,i)=>{
+    const row=el('div','nav-order-row'); row.draggable=true; row.dataset.tab=t;
+    const h=el('span','nav-order-handle','⋮⋮'); h.setAttribute('aria-hidden','true');
+    const nm=el('span','nav-order-name',TAB_TITLE[t]||t);
+    const up=el('button','nav-order-btn','↑'); up.type='button'; up.setAttribute('aria-label',(TAB_TITLE[t]||t)+' 위로'); up.disabled=i===0;
+    up.onclick=()=>{ const o=navCurrentOrder(); if(i<=0) return; [o[i-1],o[i]]=[o[i],o[i-1]]; navApplyOrder(o); navRenderOrderList() };
+    const dn=el('button','nav-order-btn','↓'); dn.type='button'; dn.setAttribute('aria-label',(TAB_TITLE[t]||t)+' 아래로'); dn.disabled=i===order.length-1;
+    dn.onclick=()=>{ const o=navCurrentOrder(); if(i>=o.length-1) return; [o[i+1],o[i]]=[o[i],o[i+1]]; navApplyOrder(o); navRenderOrderList() };
+    row.append(h,nm,up,dn);
+    row.addEventListener('dragstart',e=>{ navDragTab=t; try{ e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain',t) }catch(_){}; row.classList.add('dragging') });
+    row.addEventListener('dragend',()=>{ navDragTab=null; row.classList.remove('dragging'); list.querySelectorAll('.nav-order-row').forEach(r=>r.classList.remove('over')) });
+    row.addEventListener('dragover',e=>{ if(!navDragTab||navDragTab===t) return; e.preventDefault(); row.classList.add('over') });
+    row.addEventListener('dragleave',()=>row.classList.remove('over'));
+    row.addEventListener('drop',e=>{ e.preventDefault(); row.classList.remove('over'); const from=navDragTab||e.dataTransfer.getData('text/plain'); if(!from||from===t) return; const o=navCurrentOrder(); const fi=o.indexOf(from), ti=o.indexOf(t); if(fi<0||ti<0) return; o.splice(fi,1); o.splice(ti,0,from); navApplyOrder(o); navRenderOrderList() });
+    list.append(row);
+  });
+}
+function openNavOrder(){ navRenderOrderList(); $('navOrderDialog').showModal(); }
+$('aNavEdit').onclick=openNavOrder;
+$('navOrderClose').onclick=()=>$('navOrderDialog').close();
+$('navOrderSave').onclick=()=>{ $('navOrderDialog').close(); toast('탭 순서를 저장했어요.') };
+$('navOrderReset').onclick=()=>{ navApplyOrder(DEFAULT_NAV_ORDER.slice()); navRenderOrderList(); toast('기본 순서로 되돌렸어요.') };
+if(Array.isArray(AS.navOrder)&&AS.navOrder.length) navApplyOrder(AS.navOrder);
 document.querySelectorAll('#aScope button').forEach(b=>b.onclick=()=>{ AS.scope=b.dataset.scope; chooserId=null; saveNow(); renderApp() });
 document.querySelectorAll('#aFlowTabs button').forEach(b=>b.onclick=()=>{ AS.view=b.dataset.fview; chooserId=null; saveNow(); renderApp() });
 document.querySelectorAll('#aPeriodSeg button').forEach(b=>b.onclick=()=>{ period=b.dataset.period; renderNow() });
@@ -8636,6 +8897,7 @@ try{
   const qp=new URLSearchParams(location.search);
   const qt=qp.get('tab');
   if(qt==='money'||qt==='goods') AS.tab='rebody';
+  else if(qt==='diary') AS.tab='calendar';
   else if(qt&&TAB_TITLE[qt]) AS.tab=qt;
   const qv=qp.get('view');
   if(qv==='week'||qv==='day'||qv==='year') AS.diaryView=qv;
