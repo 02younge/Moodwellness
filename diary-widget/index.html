@@ -7149,7 +7149,7 @@ function calWeekMindmap(){
       if(mmState.needScroll){ mmState.needScroll=false;
         if(window.innerWidth<768){
           const tb=sc.querySelector('.mm-branch.today')||sc.querySelector('.mm-branch[data-day]');
-          if(tb){ const a=tb.getBoundingClientRect(), b=sc.getBoundingClientRect(); const top=a.top-b.top+sc.scrollTop; sc.scrollTop=Math.max(0, top+a.height/2-sc.clientHeight/2) }
+          if(tb){ const a=tb.getBoundingClientRect(), b=sc.getBoundingClientRect(); const top=a.top-b.top+sc.scrollTop; sc.scrollTop=Math.max(0, top-10) }
           const tc=sc.querySelector('.mm-branch.today > .mm-node > .mm-chip');
           if(tc){ const a=tc.getBoundingClientRect(), b=sc.getBoundingClientRect(); sc.scrollLeft=Math.min(Math.max(0, sc.scrollWidth-sc.clientWidth), Math.max(0, a.left-b.left+sc.scrollLeft-12)) }
         } else {
