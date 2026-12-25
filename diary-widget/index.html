@@ -3113,13 +3113,14 @@ function storeSnapshot(){
 function forgetSnapshot(){try{localStorage.removeItem(SNAP_KEY)}catch{}}
 async function api(body){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','x-diary-key':access},body:JSON.stringify(body),cache:'no-store'});let j={};try{j=await r.json()}catch{};if(!r.ok){const err=Error(j.error||'연결 오류');err.status=r.status;throw err}return j}
 function markStatus(s){$('notice').textContent=s;$('banner').hidden=false}
-function lock(keepKey){try{window.__dgSync&&window.__dgSync.beforeLeave&&window.__dgSync.beforeLeave()}catch(_){}mode='locked';access='';if(!keepKey){forgetKey();forgetSnapshot()}data={tasks:[],projects:[],events:[],memos:[],contents:[]};projectFilter='all';markStatus('노션 연결 전입니다. 실제 데이터는 표시하지 않습니다.');try{window.__dgSync&&window.__dgSync.reset&&window.__dgSync.reset()}catch(_){}render()}
-let loadSeq=0, lastLoadAt=0, lastLoadWasForce=false;
+function lock(keepKey){try{window.__dgSync&&window.__dgSync.beforeLeave&&window.__dgSync.beforeLeave()}catch(_){}mode='locked';access='';if(!keepKey){forgetKey();forgetSnapshot()}data={tasks:[],projects:[],events:[],memos:[],contents:[],plans:[]};planLoadError='';projectFilter='all';markStatus('노션 연결 전입니다. 실제 데이터는 표시하지 않습니다.');try{window.__dgSync&&window.__dgSync.reset&&window.__dgSync.reset()}catch(_){}render()}
+let loadSeq=0, lastLoadAt=0, lastLoadWasForce=false, loadInFlight=false;
 /* [속도 최적화 2026-12-23] opts.background=true → 스냅샷을 이미 그린 뒤 조용히 최신으로 맞추는 백그라운드 load.
  * opts.force=true → 서버 캐시도 건너뛰고 노션 실시간 값을 읽는다(수동 새로고침). */
 async function load(opts){
 opts=opts||{};
 if(mode!=='live')return;
+loadInFlight=true;
 const force=!!opts.force, background=!!opts.background;
 const seq=++loadSeq;
 if(!background)busy=true;
@@ -3132,6 +3133,7 @@ if(mode!=='live'||seq!==loadSeq)return;
 data=d;
 if(!Array.isArray(data.contents)){cnServerMissing=data&&data.contents===undefined;data.contents=[]}else cnServerMissing=false;
 if(!Array.isArray(data.plans)){planServerMissing=!!d&&d.plans===undefined;data.plans=[]}else planServerMissing=false;
+{const _pw=(d&&Array.isArray(d.warnings)?d.warnings:[]).find(w=>/^plans:/.test(String(w)));planLoadError=_pw?String(_pw):''}
 lastLoadAt=Date.now();lastLoadWasForce=force;
 try{window.__dgSync&&window.__dgSync.afterLoad&&window.__dgSync.afterLoad(d,{background,force})}catch(err){console.error(err)}
 if(d&&Array.isArray(d.warnings)&&d.warnings.length)console.warn('확장 동기화 경고:',d.warnings.join(' / '));
@@ -3145,7 +3147,7 @@ if(mode!=='live')throw e;
 try{window.__dgSync&&window.__dgSync.loadFailed&&window.__dgSync.loadFailed(e)}catch(_){}
 markStatus('연결 실패 · '+e.message+' (기존 화면이 있다면 최신 상태가 아닐 수 있어요)');
 throw e;
-}finally{if(!background)busy=false;render()}
+}finally{loadInFlight=false;if(!background)busy=false;render()}
 }
 async function autoConnect(){
 if(mode!=='locked')return;
@@ -3155,7 +3157,7 @@ access=saved;mode='live';projectFilter='all';
 const snap=readSnapshot();
 if(snap){
 data={tasks:snap.data.tasks,projects:snap.data.projects,events:snap.data.events,memos:snap.data.memos,contents:snap.data.contents,plans:Array.isArray(snap.data.plans)?snap.data.plans:[]};
-cnServerMissing=false;planServerMissing=false;
+cnServerMissing=false;planServerMissing=false;planLoadError='';
 try{window.__dgBootSnapshotAt=snap.at}catch(_){}
 }else{
 data={tasks:[],projects:[],events:[],memos:[],contents:[]};
@@ -3178,7 +3180,7 @@ function demo(){try{window.__dgSync&&window.__dgSync.beforeLeave&&window.__dgSyn
 {id:'demo-p2',kind:'plan',title:'[감자] 기획안: 27년엔 버릴 것들 (대표 전달 주제)',shortTitle:'27년엔 버릴 것들',status:'검토 필요(Review)',project:'개인·기타',priority:'높음',note:'',refUrl:null,url:null,number:41,group:'🍃 묶음 2 · 머리 비우고 놓아주기',order:2,lastEdited:new Date().toISOString(),blocks:[{id:'dp2-1',kind:'h2',notionType:'heading_2',text:'🎯 핵심 한 줄 & 타깃 / 목적',editable:true},{id:'dp2-2',kind:'li',notionType:'bulleted_list_item',text:'핵심 한 줄: 27년엔 뭘 더 할지가 아니라, 뭘 버릴지부터 정했어요.',editable:true}]},
 {id:'demo-p3',kind:'plan',title:'[감자] 기획안: 당신의 실체없는 친구는 무엇인가요?',shortTitle:'당신의 실체없는 친구는 무엇인가요?',status:'대기(To Do)',project:'개인·기타',priority:'보통',note:'',refUrl:null,url:null,number:null,group:'',order:-1,lastEdited:new Date().toISOString(),blocks:[{id:'dp3-1',kind:'h2',notionType:'heading_2',text:'🎯 핵심 한 줄 & 타깃 / 목적',editable:true}]}
 ];
-cnStageSel='all';cnChanSel='all';cnExpanded={};cnServerMissing=false;planServerMissing=false;memoScope='today';memoCategory='all';markStatus('체험 모드 · 아래는 예시이며 노션과 연결되지 않습니다. 새로고침하면 초기화됩니다.');try{window.__dgSync&&window.__dgSync.reset&&window.__dgSync.reset()}catch(_){}render()}
+cnStageSel='all';cnChanSel='all';cnExpanded={};cnServerMissing=false;planServerMissing=false;planLoadError='';memoScope='today';memoCategory='all';markStatus('체험 모드 · 아래는 예시이며 노션과 연결되지 않습니다. 새로고침하면 초기화됩니다.');try{window.__dgSync&&window.__dgSync.reset&&window.__dgSync.reset()}catch(_){}render()}
 function button(txt,fn,cls){const b=el('button',cls,txt);b.type='button';b.onclick=fn;return b}const sorted=ts=>[...ts].sort((a,b)=>(a.order??999999)-(b.order??999999)||(a.date?.start||'').localeCompare(b.date?.start||''));
 function card(t,updown=false){const c=el('div','task'+(t.done?' done':''));c.draggable=enabled();c.ondragstart=e=>{drag={id:t.id,kind:t.kind,field:'date'};e.dataTransfer.setData('text/plain',t.id)};c.ondragend=()=>drag=null;c.ondragover=e=>{if(drag?.kind==='task'){e.preventDefault()}};c.ondrop=async e=>{e.preventDefault();e.stopPropagation();const a=find(drag?.id);drag=null;if(a&&a.id!==t.id&&a.kind==='task'){await mutate('task',a.id,{priority:t.priority,order:(t.order??100)-.5})}};const check=button(t.done?'✓':'',()=>mutate('task',t.id,{done:!t.done,...(!t.done?{hold:false}:{})}),'check');check.setAttribute('aria-label',t.done?'완료 취소':'완료');const name=button(t.title,()=>edit(t.kind,t),'name');const proj=project(t.project);if(proj)name.append(el('small','mini',proj.title));c.append(check,name,button(t.hold?'재개':'Ⅱ',()=>mutate('task',t.id,{hold:!t.hold,done:false}),'hold'));if(updown){let ob=el('div','order-buttons');ob.append(button('▲',()=>shiftOrder(t,-1)),button('▼',()=>shiftOrder(t,1)));c.append(ob)}return c}
 async function shiftOrder(t,dir){const rows=sorted(data.tasks.filter(x=>match(x)&&dayOf(x.date?.start)===today&&!x.done&&!x.hold)),i=rows.findIndex(x=>x.id===t.id),other=rows[i+dir];if(!other)return;let a=t.order??i+1,b=other.order??i+dir+1;if(a===b){a=i+1;b=i+dir+1}if(await mutate('task',t.id,{order:b}))await mutate('task',other.id,{order:a})}
@@ -3314,7 +3316,7 @@ const CN_BRANDS=['무드웰니스','리바디','영무드'];
 const CN_URL_RE=/https?:\/\/[^\s<>"']+/g;
 const CN_URL_TEST=/https?:\/\/[^\s<>"']+/;
 let cnStageSel='all',cnChanSel='all',cnExpanded={},cnInboxOpen=true,cnServerMissing=false;
-let cnSource='note',planServerMissing=false,planGroupSel='all',planExpanded={};
+let cnSource='note',planServerMissing=false,planLoadError='',planGroupSel='all',planExpanded={};
 let cnDraft={refs:[],brands:new Set(),stage:'아이디어',status:'제작 전',sourceMemoId:null,item:null,defaults:{}};
 
 function cnItems(){return Array.isArray(data.contents)?data.contents:[]}
@@ -3773,7 +3775,7 @@ function cnPlanCard(p){
 }
 function renderPlanNote(){
   const board=$('cnBoard'); if(!board)return;
-  const nt=$('cnNotice'); if(nt){ nt.hidden=!(mode==='live'&&planServerMissing); nt.textContent='기획안 서버 설정을 기다리는 중이에요 · 새로고침 후 기획안이 표시돼요.'; }
+  const nt=$('cnNotice'); if(nt){ nt.hidden=!(mode==='live'&&(planServerMissing||planLoadError)); nt.textContent=planLoadError?('기획안을 노션에서 불러오지 못했어요 · '+planLoadError.replace(/^plans:\s*/,'').slice(0,180)):'기획안 서버 설정을 기다리는 중이에요 · 새로고침 후 기획안이 표시돼요.'; }
   const sf=$('cnStageFilter'),cf=$('cnChannelFilter'); if(cf)cf.hidden=true;
   const all=planItems();
   const groupMap=new Map();
@@ -4173,7 +4175,7 @@ async function savePlanDialog(){
 /* --- 실시간 동기화: 탭 진입 · 포커스 복귀 시 오래된 데이터면 조용히 새로고침 --- */
 let autoRefreshBusy=false;
 async function autoRefreshIfStale(ms){
-  if(mode!=='live'||busy||autoRefreshBusy) return;
+  if(mode!=='live'||busy||autoRefreshBusy||loadInFlight) return;
   const limit=(typeof ms==='number')?ms:15000;
   if(Date.now()-lastLoadAt < limit) return;
   autoRefreshBusy=true;
@@ -4199,7 +4201,7 @@ panelBus=new BroadcastChannel('soyoung-diary-panels-v1');
 panelBus.onmessage=({data:m})=>{if(!m||m.from===panelId||m.dest&&m.dest!==panelId)return;
 if(m.type==='join'){if(mode==='live'&&!busy)shareState(m.from);return}
 if(m.type==='lock'){if(mode==='live')lock();return}
-if(m.type==='state'&&typeof m.key==='string'&&m.key.length>=32&&m.data&&['tasks','projects','events','memos'].every(k=>Array.isArray(m.data[k]))&&!busy){access=m.key;mode='live';data=m.data;if(!Array.isArray(m.data.contents))m.data.contents=[];if(!Array.isArray(m.data.plans))m.data.plans=[];cnServerMissing=false;planServerMissing=false;$('banner').hidden=true;render();return}
+if(m.type==='state'&&typeof m.key==='string'&&m.key.length>=32&&m.data&&['tasks','projects','events','memos'].every(k=>Array.isArray(m.data[k]))&&!busy){access=m.key;mode='live';data=m.data;if(!Array.isArray(m.data.contents))m.data.contents=[];if(!Array.isArray(m.data.plans))m.data.plans=[];cnServerMissing=false;planServerMissing=false;planLoadError='';$('banner').hidden=true;render();return}
 if(m.type==='changes'&&mode==='live'&&Array.isArray(m.changes)){for(const c of m.changes){if(!['tasks','projects','events','memos','contents'].includes(c.key)||!c.item?.id)continue;const rows=data[c.key],idx=rows.findIndex(x=>x.id===c.item.id);if(idx===-1)rows.push(c.item);else rows[idx]=c.item}render()}
 };
 sendPanel({type:'join'});
