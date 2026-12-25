@@ -2378,9 +2378,9 @@ html.app-mode .dg-today-btn:hover{background:var(--mn-block);border-color:#DEDED
 html.app-mode .dg-bar .dg-viewseg{border-bottom:0;margin:0;gap:2px}
 html.app-mode .dg-bar .dg-viewseg button{padding:6px 14px;font-size:11.5px}
 
-/* 월간 목표 — 파스텔 4장 (모바일 2열 · 데스크톱 4열) */
+/* 월간 목표 — 파스텔 2장 (이번 달·다음 달 · 2열) */
 html.app-mode .qg-sec{margin-bottom:24px}
-html.app-mode .qg-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none;overflow:visible}
+html.app-mode .qg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none;overflow:visible}
 html.app-mode .qg-grid::before{display:none;content:none}
 html.app-mode .qg-grid .qg-card,html.app-mode .qg-grid .qg-card.qg-0,html.app-mode .qg-grid .qg-card.qg-1,html.app-mode .qg-grid .qg-card.qg-2,html.app-mode .qg-grid .qg-card.qg-3{
   position:relative;display:flex;flex-direction:column;min-width:0;background-image:none;border:0;border-radius:10px;padding:12px 12px 10px;color:#222222;box-shadow:none;transform:none
@@ -5512,16 +5512,16 @@ function qgCard(ym,idx){
   card.append(ul);
   return card;
 }
-/* 월간 목표 4장 — 이번 달부터 4개월(26.12~27.03) 파스텔 블록 (2026-12-25 초미니멀 리디자인)
+/* 월간 목표 2장 — 이번 달·다음 달 파스텔 블록 (2026-12-25 초미니멀 리디자인)
  * 기존 AS.monthGoals[ym] 데이터를 그대로 쓴다 — 새 저장소·스키마 없음. */
 function dgQuarterGoals(){
   const sec=el('section','dg-card qg-sec');
   const head=el('div','dg-card-head');
-  const t=el('div'); t.append(el('h3','','Goals'),el('span','dg-sub','월간 목표 · 이번 달부터 4개월'));
+  const t=el('div'); t.append(el('h3','','Goals'),el('span','dg-sub','월간 목표 · 이번 달·다음 달'));
   head.append(t); sec.append(head);
-  const g=el('div','qg-grid'); g.setAttribute('aria-label','월간 목표 카드 4개월');
+  const g=el('div','qg-grid'); g.setAttribute('aria-label','이번 달·다음 달 목표 카드');
   let ym=AS.diaryWeek.slice(0,7);
-  for(let i=0;i<4;i++){ if(!Array.isArray(AS.monthGoals[ym])) AS.monthGoals[ym]=[]; g.append(qgCard(ym,i)); ym=shiftMonth(ym,1) }
+  for(let i=0;i<2;i++){ if(!Array.isArray(AS.monthGoals[ym])) AS.monthGoals[ym]=[]; g.append(qgCard(ym,i)); ym=shiftMonth(ym,1) }
   sec.append(g);
   return sec;
 }
