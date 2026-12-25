@@ -3014,37 +3014,44 @@ html.app-mode .pwa-guide[hidden]{display:none}
 
 <style id="gcal-colors">
 /* ===== Google 캘린더 실제 색상 (2026-12-25) — 캘린더 일정에만 적용, 초미니멀 UI는 유지 ===== */
+/* 규칙(v2, 2026-12-25): 종일·여러 날(긴) 일정(.allday)만 파스텔 전체 배경(--gcal-bg),
+   시간이 정해진 단일 일정은 배경 없이 좌측 막대기·도트에만 구글 캘린더 색(--gcal-acc). */
 /* 월간 셀 칩 · 주간/일간 일정 (gcal = 실제 Google 캘린더에 연결된 일정) */
-html.app-mode #aCalRoot .cal-ev.gcal{filter:none;background:var(--gcal-bg,#EEF0F3);border-left:3px solid var(--gcal-acc,#9CA3AF);border-radius:5px;padding:1px 4px 1px 4px;color:#18181B}
-html.app-mode #aCalRoot .cal-ev.gcal:hover{background:var(--gcal-bg,#EEF0F3);box-shadow:inset 0 0 0 1px var(--gcal-acc,#9CA3AF)}
+html.app-mode #aCalRoot .cal-ev.gcal{filter:none;background:transparent;border-left:3px solid var(--gcal-acc,#9CA3AF);border-radius:5px;padding:1px 4px 1px 4px;color:#18181B}
+html.app-mode #aCalRoot .cal-ev.gcal:hover{background:rgba(24,24,27,.045);box-shadow:none}
 html.app-mode #aCalRoot .cal-ev.gcal .cal-evtitle{color:#18181B}
 html.app-mode #aCalRoot .cal-ev.gcal .cal-evtime{color:rgba(24,24,27,.62)}
 html.app-mode #aCalRoot .cal-ev.gcal .cal-evdot{background:var(--gcal-acc,#9CA3AF);filter:none;opacity:1}
-html.app-mode #aCalRoot .cal-ev.gcal .cal-gb{background:rgba(255,255,255,.6);border-color:rgba(24,24,27,.14);color:rgba(24,24,27,.72)}
+html.app-mode #aCalRoot .cal-ev.gcal .cal-gb{background:rgba(24,24,27,.06);border-color:rgba(24,24,27,.12);color:rgba(24,24,27,.66)}
 html.app-mode #aCalRoot .cal-ev.gcal.allday{border-left:3px solid var(--gcal-acc,#9CA3AF);background:var(--gcal-bg,#EEF0F3);border-radius:5px}
+html.app-mode #aCalRoot .cal-ev.gcal.allday:hover{background:var(--gcal-bg,#EEF0F3);box-shadow:inset 0 0 0 1px var(--gcal-acc,#9CA3AF)}
 html.app-mode #aCalRoot .cal-ev.gcal.allday .cal-evtitle{color:#18181B}
 html.app-mode #aCalRoot .cal-dayview .cal-ev.gcal{padding:3px 6px}
 @media(max-width:640px){
   html.app-mode #aCalRoot .cal-ev.gcal{border-left:2px solid var(--gcal-acc,#9CA3AF);border-radius:3px;padding:1px 2px 1px 3px}
   html.app-mode #aCalRoot .cal-ev.gcal.allday{border-left:2px solid var(--gcal-acc,#9CA3AF);background:var(--gcal-bg,#EEF0F3);border-radius:3px;padding:1px 2px 1px 3px}
-  html.app-mode #aCalRoot .cal-ev.gcal:hover{background:var(--gcal-bg,#EEF0F3);box-shadow:none}
+  html.app-mode #aCalRoot .cal-ev.gcal:hover{background:rgba(24,24,27,.045);box-shadow:none}
+  html.app-mode #aCalRoot .cal-ev.gcal.allday:hover{background:var(--gcal-bg,#EEF0F3);box-shadow:none}
 }
-/* 오른쪽 리스트 카드 · 상세 패널 */
-html.app-mode #aCalRoot .cal-pcard.ev.gcal{border-left:3px solid var(--gcal-acc,#9CA3AF);background:var(--gcal-bg,#EEF0F3)}
+/* 오른쪽 리스트 카드 · 상세 패널 — 시간 일정은 순백 + 좌측 바·도트만, 종일·긴 일정만 파스텔 배경 */
+html.app-mode #aCalRoot .cal-pcard.ev.gcal{border-left:3px solid var(--gcal-acc,#9CA3AF);background:#FFFFFF}
+html.app-mode #aCalRoot .cal-pcard.ev.gcal.allday{background:var(--gcal-bg,#EEF0F3)}
 html.app-mode #aCalRoot .cal-pcard.ev.gcal .cal-pcardtitle{color:#18181B}
 html.app-mode #aCalRoot .cal-pcard.ev.gcal .cal-pcardtitle:hover{color:#000}
 html.app-mode #aCalRoot .cal-pcard.ev.gcal .cal-catdot{filter:none}
 html.app-mode #aCalRoot .cal-pcard.ev.gcal .cal-gname{color:rgba(24,24,27,.66)}
 /* 콘텐츠 캘린더의 일정 칩 */
-html.app-mode #aCalRoot .cal-cevpill.gcal{filter:none;background:var(--gcal-bg,#EEF0F3);border-radius:4px}
+html.app-mode #aCalRoot .cal-cevpill.gcal{filter:none;background:transparent;border-radius:4px}
+html.app-mode #aCalRoot .cal-cevpill.gcal.allday{background:var(--gcal-bg,#EEF0F3)}
 html.app-mode #aCalRoot .cal-cevpill.gcal .cal-evdot{background:var(--gcal-acc,#9CA3AF)}
 html.app-mode #aCalRoot .cal-cevpill.gcal .cal-cevtitle{color:#18181B}
 html.app-mode #aCalRoot .cal-cevpill.gcal .cal-evtime{color:rgba(24,24,27,.62)}
 /* 캘린더별 보기 필터 도트 — 실제 Google 색상 */
 html.app-mode #aCalRoot .cal-srcpill .cal-catdot{filter:none;opacity:1;box-shadow:0 0 0 1px rgba(0,0,0,.18)}
 html.app-mode #aCalRoot .cal-srcpill.off .cal-catdot{opacity:.45}
-/* 다이어리·홈의 일정 표시 */
-html.app-mode .dg-ev.gcal{background:var(--gcal-bg,#EEF0F3);border-left:2px solid var(--gcal-acc,#9CA3AF);color:#18181B}
+/* 다이어리·홈의 일정 표시 — 시간 일정은 배경 없이 좌측 바만, 종일·긴 일정만 파스텔 배경 */
+html.app-mode .dg-ev.gcal{background:transparent;border-left:2px solid var(--gcal-acc,#9CA3AF);color:#18181B}
+html.app-mode .dg-ev.gcal.allday{background:var(--gcal-bg,#EEF0F3)}
 html.app-mode .dg-ev.gcal .dg-evt{color:rgba(24,24,27,.62)}
 html.app-mode .dg-ev.gcal:hover{color:#000}
 /* ?widget= 노션 임베드(비 app-mode) 월간 캘린더 칩 */
@@ -5391,7 +5398,8 @@ function dgEventChip(e,compact){
   const r=rangeOf(e.date);
   const tm=(r&&r[0]!==r[1])?'기간':(timeOf(e.date&&e.date.start)||'종일');
   const gc=e.googleLinked?gcalColorOf(e.googleCalendar):null;
-  const b=el('button','dg-ev'+(compact?' sm':'')+(gc?' gcal':''));
+  const allDay=!timeOf(e.date&&e.date.start)||!!(r&&r[0]!==r[1]);
+  const b=el('button','dg-ev'+(compact?' sm':'')+(gc?' gcal'+(allDay?' allday':''):''));
   b.append(el('span','dg-evt',tm),el('span','dg-evtitle',e.title||'일정'));
   b.style.setProperty('--c',e.googleLinked?sourceColor(e):color(e.project||''));
   if(gc){ b.style.setProperty('--gcal-bg',gc.bg); b.style.setProperty('--gcal-acc',gc.accent) }
@@ -6649,7 +6657,8 @@ function calCatSelect(item){
 function calEventCard(e){
   const cd=calCatDef(calCatOf(e));
   const gc=e.googleLinked?gcalColorOf(e.googleCalendar):null;
-  const card=el('div','cal-pcard ev'+(e.googleLinked?' google':'')+(gc?' gcal':'')); card.dataset.id=e.id;
+  const rng=rangeOf(e.date), allDay=!calTimeOf(e)||!!(rng&&rng[0]!==rng[1]);
+  const card=el('div','cal-pcard ev'+(e.googleLinked?' google':'')+(gc?' gcal'+(allDay?' allday':''):'')); card.dataset.id=e.id;
   if(gc){ card.style.setProperty('--gcal-bg',gc.bg); card.style.setProperty('--gcal-acc',gc.accent) }
   const head=el('div','cal-pcardhead');
   const dot=el('span','cal-catdot'); dot.style.setProperty('--c',gc?gc.accent:cd.color);
@@ -6948,7 +6957,8 @@ function calContentPill(c,d){
 }
 function calContentEventPill(e,d){
   const gc=e.googleLinked?gcalColorOf(e.googleCalendar):null;
-  const b=el('button','cal-cevpill'+(gc?' gcal':'')); b.type='button';
+  const rng=rangeOf(e.date), allDay=!calTimeOf(e)||!!(rng&&rng[0]!==rng[1]);
+  const b=el('button','cal-cevpill'+(gc?' gcal'+(allDay?' allday':''):'')); b.type='button';
   if(gc){ b.style.setProperty('--gcal-bg',gc.bg); b.style.setProperty('--gcal-acc',gc.accent); b.style.setProperty('--c',gc.accent) }
   b.append(el('span','cal-evdot'));
   const tm=calTimeOf(e); if(tm) b.append(el('span','cal-evtime',tm));
@@ -7046,7 +7056,8 @@ function calContentBoardMonth(){
 }
 function calContentEventCard(e){
   const gc=e.googleLinked?gcalColorOf(e.googleCalendar):null;
-  const card=el('div','cal-pcard ev'+(gc?' gcal':'')); card.dataset.id=e.id;
+  const rng=rangeOf(e.date), allDay=!calTimeOf(e)||!!(rng&&rng[0]!==rng[1]);
+  const card=el('div','cal-pcard ev'+(gc?' gcal'+(allDay?' allday':''):'')); card.dataset.id=e.id;
   if(gc){ card.style.setProperty('--gcal-bg',gc.bg); card.style.setProperty('--gcal-acc',gc.accent) }
   const head=el('div','cal-pcardhead');
   const dot=el('span','cal-catdot'); dot.style.setProperty('--c',gc?gc.accent:'#8E7CE0'); head.append(dot);
