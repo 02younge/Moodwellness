@@ -2612,6 +2612,35 @@ html.app-mode .plan-dialog .cn-dlg-eyebrow{color:var(--ed-muted);background:var(
 .plan-dialog .cn-dlg-head{background:var(--ed-surface,#fff);border-bottom:1px solid var(--ed-rule,#E6E2DA)}
 .plan-dialog .cn-dlg-eyebrow{color:var(--ed-muted,#6E6A63);background:var(--ed-cream,#F0EFE9)}
 html.app-mode #dump .cn-plan-card:hover{border-color:#C9C2B4}
+/* --- 기획안 ↔ 발행 노트 연결 (2026-12-25) --- */
+.cn-mini.cn-planlink{border-color:#C9D8CD;background:var(--ed-accent-tint,#EDF1EC);color:var(--ed-accent-ink,#2F493D)}
+.cn-mini.cn-planlink:hover{background:#E3ECE6;border-color:#B7C9BC;color:var(--ed-accent-ink,#2F493D)}
+.cn-chip.cn-plan-linkcount{background:var(--ed-accent-tint,#EDF1EC);color:var(--ed-accent-ink,#2F493D)}
+.cn-planlink-box{display:flex;flex-direction:column;gap:6px;min-width:0}
+.cn-planlink-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:var(--ed-surface-2,#F3F1EC);border:1px solid var(--ed-rule,#E6E2DA);border-radius:8px;padding:7px 9px;min-width:0}
+.cn-planlink-name{font-size:12px;font-weight:650;color:var(--ed-ink,#1A1917);min-width:0;overflow-wrap:anywhere;flex:1 1 auto}
+.cn-planpick{display:flex;gap:6px;min-width:0}
+.cn-planpick input[type=text],.cn-planpick select{flex:1 1 50%;min-width:0;border:1px solid #DCE6F1;border-radius:10px;padding:8px 10px;font-size:12.5px;background:#F8FBFE;width:100%;box-shadow:none;color:var(--ed-ink,#1A1917)}
+.cn-planlink-hint{font-size:10.5px;color:var(--ed-hint,#9C978D);line-height:1.5}
+.plan-linked{margin:16px 0 4px;padding-top:12px;border-top:1px solid var(--ed-rule,#E6E2DA);min-width:0}
+.plan-linked-head{display:flex;align-items:center;gap:8px;margin:0 0 8px;min-width:0}
+.plan-linked-head h5{margin:0;font-family:var(--ed-serif,Georgia,'AppleMyungjo','Noto Serif KR',serif);font-size:13.5px;font-weight:600;color:var(--ed-ink,#1A1917)}
+.plan-linked-head .plan-sendbtn{margin-left:auto;flex:0 0 auto;background:var(--ed-ink,#1A1917);color:var(--ed-paper,#FAF9F6);border:0;border-radius:999px;padding:6px 12px;font-size:11px;font-weight:700;box-shadow:none}
+.plan-linked-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;padding:6px 0;border-bottom:1px solid var(--ed-rule-2,#EFECE5)}
+.plan-linked-row:last-of-type{border-bottom:0}
+.plan-linked-dot{flex:0 0 auto;font-size:10px;color:var(--ed-accent,#3E5C4E)}
+.plan-linked-title{flex:1 1 120px;min-width:0;text-align:left;border:0;background:transparent;padding:0;box-shadow:none;font-size:12px;font-weight:650;color:var(--ed-ink,#1A1917);overflow-wrap:anywhere;cursor:pointer;text-decoration:underline;text-decoration-color:#C9D8CD;text-underline-offset:2px}
+.plan-linked-title:hover{color:var(--ed-accent-ink,#2F493D)}
+.plan-linked-empty{font-size:11px;color:var(--ed-hint,#9C978D);line-height:1.55;padding:2px 0 6px}
+.plan-linkpick{display:flex;gap:6px;margin-top:8px;min-width:0}
+.plan-linkpick select{flex:1 1 auto;min-width:0;border:1px solid var(--ed-rule,#E6E2DA);background:var(--ed-surface,#fff);border-radius:8px;padding:7px 8px;font-size:11.5px;color:var(--ed-ink,#1A1917);box-shadow:none}
+.plan-linkpick .btn-soft{flex:0 0 auto;white-space:nowrap}
+@media(max-width:640px){
+  .plan-linkpick{flex-direction:column}
+  .plan-linkpick .btn-soft{width:100%}
+  .cn-planpick{flex-direction:column}
+  .cn-planpick input[type=text],.cn-planpick select{flex:1 1 auto}
+}
 @media(max-width:640px){
   .cn-plan-grid{grid-template-columns:minmax(0,1fr)}
   .plan-fldgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -2701,6 +2730,9 @@ html.app-mode #dump .cn-plan-card:hover{border-color:#C9C2B4}
         <label class="cn-toggle"><input id="cnReuse" type="checkbox"><span>♻ 재활용</span></label>
       </div>
       <label class="cn-field cn-field-wide" for="cnBody"><span>상세 메모</span><textarea id="cnBody" rows="4" placeholder="기획 의도 · 구성 · 촬영 포인트"></textarea></label>
+      <div class="cn-field cn-field-wide"><span>원본 기획안</span>
+        <div id="cnPlanLinkBox" class="cn-planlink-box"></div>
+      </div>
       <div class="cn-field cn-field-wide"><span>참고 링크 · 자료</span>
         <div id="cnRefList" class="cn-reflist"></div>
         <div class="cn-refadd"><input id="cnRefInput" type="text" placeholder="https://… 링크 또는 참고 메모"><button type="button" id="cnRefAdd" class="btn-soft sm">＋ 추가</button></div>
@@ -3175,7 +3207,7 @@ render();
 }
 }
 async function mutate(kind,id,fields){if(!enabled()){toast('먼저 노션에 연결하거나 체험 모드를 시작하세요.');return false}busy=true;try{let item;if(mode==='live'){item=(await api({action:id?'update':'create',kind,id,fields})).item}else{item={...(id?find(id):{id:crypto.randomUUID(),kind,done:false,hold:false,priority:0,created:new Date().toISOString(),...(kind==='content'?{stage:'아이디어',status:'제작 전',brand:[]}:{})}),...fields}}const key=kind==='task'?'tasks':kind==='event'?'events':kind==='memo'?'memos':kind==='content'?'contents':'projects';if(!Array.isArray(data[key]))data[key]=[];if(id)data[key]=data[key].map(x=>x.id===id?item:x);else data[key].push(item);toast(mode==='live'?'노션에 저장했어요':'체험 데이터 변경');if(mode==='live'){storeSnapshot();shareChanges([{key,item}])}return true}catch(e){toast('저장 실패 · '+e.message);return false}finally{busy=false;render()}}
-function demo(){try{window.__dgSync&&window.__dgSync.beforeLeave&&window.__dgSync.beforeLeave()}catch(_){}access='';mode='demo';projectFilter='all';const p=[{id:'demo-1',kind:'project',title:'브랜드 기획',area:'개인·일상',status:'진행 중',note:'새로운 프로젝트',date:{start:plus(today,-2),end:plus(today,4)}},{id:'demo-2',kind:'project',title:'클래스 준비',area:'무드웰니스 스튜디오',status:'진행 중',note:'다음 프로그램 준비',date:{start:plus(today,2),end:plus(today,8)}}];data={projects:p,tasks:[{id:'demo-t1',kind:'task',title:'기획안 초안 작성',priority:0,project:p[0].id,date:{start:today+'T10:00:00+09:00'},order:1},{id:'demo-t2',kind:'task',title:'프로그램 아이디어 정리',priority:1,project:p[1].id,date:{start:today},order:2},{id:'demo-t3',kind:'task',title:'확인 메시지 답장',priority:2,project:p[0].id},{id:'demo-t4',kind:'task',title:'참고 자료 모으기',priority:3,project:p[1].id},{id:'demo-t5',kind:'task',title:'이번 주 목표 정리',priority:1,done:true,project:p[0].id}],events:[{id:'demo-e1',kind:'event',title:'기획 미팅',project:p[0].id,date:{start:today+'T14:00:00+09:00',end:today+'T15:00:00+09:00'}}]};data.events.push({id:'demo-g1',kind:'event',title:'외부 미팅 (예시)',googleCalendar:'업무 캘린더',googleLinked:true,date:{start:today+'T16:00:00+09:00',end:today+'T17:00:00+09:00'}},{id:'demo-g2',kind:'event',title:'개인 일정 (예시)',googleCalendar:'개인 캘린더',googleLinked:true,date:{start:plus(today,2)}});calExcluded.clear();data.memos=[{id:'demo-m1',kind:'memo',title:'새로운 콘텐츠 주제 떠올리기',category:'미분류',created:new Date().toISOString()},{id:'demo-m2',kind:'memo',title:'좋아하는 문장 모아 두기',category:'메모',created:new Date().toISOString()},{id:'demo-m3',kind:'memo',title:'겨울 바레 홈트 루틴 — 릴스로 찍어보기',category:'미분류',created:new Date().toISOString()}];data.contents=[{id:'demo-c1',kind:'content',title:'겨울 실내 바레 루틴 3종',stage:'아이디어',status:'제작 전',channel:'릴스',brand:['무드웰니스'],pageType:'기획안',refLinks:'https://www.instagram.com/youngmood_/\nhttps://blog.naver.com/02_______',priorityPublish:false,reusable:false,body:'집에서도 할 수 있는 바레 동작 3가지를 짧은 릴스로. 콜드 스타트 동작 포함.',publishDate:null,uploaded:false,created:new Date().toISOString()},{id:'demo-c2',kind:'content',title:'원데이 클래스 후기 모음 카드뉴스',stage:'아이디어',status:'제작 전',channel:'카드뉴스',brand:['무드웰니스'],pageType:'기획안',refLinks:'https://blog.naver.com/02_______',priorityPublish:false,reusable:false,body:'수강생 후기 사진 + 한 줄 소감을 모아 카드뉴스 8장으로.',publishDate:null,uploaded:false,created:new Date().toISOString()},{id:'demo-c3',kind:'content',title:'박사과정 병행하며 지킨 아침 루틴',stage:'아이디어',status:null,channel:'블로그',brand:['무드웰니스'],pageType:'기획안',refLinks:'',priorityPublish:false,reusable:false,body:'',publishDate:null,uploaded:false,created:new Date().toISOString()},{id:'demo-c4',kind:'content',title:'겨울 스트레칭 5분 루틴',stage:'발행 준비',status:'제작 중',channel:'릴스',brand:['무드웰니스','리바디'],pageType:'발행 일정',refLinks:'https://www.youtube.com/',priorityPublish:true,reusable:false,body:'촬영: 스튜디오 창가 · 자막: 명조체',publishDate:{start:plus(today,2)},uploaded:false,created:new Date().toISOString()},{id:'demo-c5',kind:'content',title:'12월 원데이 클래스 오픈 공지',stage:'발행 준비',status:'제작 전',channel:'카드뉴스',brand:['무드웰니스'],pageType:'발행 일정',refLinks:'',priorityPublish:true,reusable:false,body:'',publishDate:{start:plus(today,4)},uploaded:false,created:new Date().toISOString()},{id:'demo-c6',kind:'content',title:'바레 기본 동작 용어 정리',stage:'발행 준비',status:'제작 완료',channel:'블로그',brand:['무드웰니스'],pageType:'기획안',refLinks:'',priorityPublish:false,reusable:false,body:'plié, tendu, relevé … 초보자용 설명.',publishDate:{start:plus(today,5)},uploaded:false,created:new Date().toISOString()},{id:'demo-c7',kind:'content',title:'항회전 운동 카드뉴스',stage:'발행 완료',status:'제작 완료',channel:'카드뉴스',brand:['영무드'],pageType:'발행 일정',refLinks:'',priorityPublish:false,reusable:true,body:'',publishDate:{start:plus(today,-5)},uploaded:true,created:new Date().toISOString()},{id:'demo-c8',kind:'content',title:'12월 클래스 후기 릴스',stage:'발행 완료',status:'제작 완료',channel:'릴스',brand:['무드웰니스'],pageType:'발행 일정',refLinks:'',priorityPublish:false,reusable:true,body:'',publishDate:{start:plus(today,-8)},uploaded:true,created:new Date().toISOString()},{id:'demo-c9',kind:'content',title:'하체 라인 정리 루틴',stage:'발행 완료',status:'제작 완료',channel:'릴스',brand:['리바디'],pageType:'발행 일정',refLinks:'',priorityPublish:false,reusable:false,body:'',publishDate:{start:plus(today,-12)},uploaded:true,created:new Date().toISOString()}];data.plans=[
+function demo(){try{window.__dgSync&&window.__dgSync.beforeLeave&&window.__dgSync.beforeLeave()}catch(_){}access='';mode='demo';projectFilter='all';const p=[{id:'demo-1',kind:'project',title:'브랜드 기획',area:'개인·일상',status:'진행 중',note:'새로운 프로젝트',date:{start:plus(today,-2),end:plus(today,4)}},{id:'demo-2',kind:'project',title:'클래스 준비',area:'무드웰니스 스튜디오',status:'진행 중',note:'다음 프로그램 준비',date:{start:plus(today,2),end:plus(today,8)}}];data={projects:p,tasks:[{id:'demo-t1',kind:'task',title:'기획안 초안 작성',priority:0,project:p[0].id,date:{start:today+'T10:00:00+09:00'},order:1},{id:'demo-t2',kind:'task',title:'프로그램 아이디어 정리',priority:1,project:p[1].id,date:{start:today},order:2},{id:'demo-t3',kind:'task',title:'확인 메시지 답장',priority:2,project:p[0].id},{id:'demo-t4',kind:'task',title:'참고 자료 모으기',priority:3,project:p[1].id},{id:'demo-t5',kind:'task',title:'이번 주 목표 정리',priority:1,done:true,project:p[0].id}],events:[{id:'demo-e1',kind:'event',title:'기획 미팅',project:p[0].id,date:{start:today+'T14:00:00+09:00',end:today+'T15:00:00+09:00'}}]};data.events.push({id:'demo-g1',kind:'event',title:'외부 미팅 (예시)',googleCalendar:'업무 캘린더',googleLinked:true,date:{start:today+'T16:00:00+09:00',end:today+'T17:00:00+09:00'}},{id:'demo-g2',kind:'event',title:'개인 일정 (예시)',googleCalendar:'개인 캘린더',googleLinked:true,date:{start:plus(today,2)}});calExcluded.clear();data.memos=[{id:'demo-m1',kind:'memo',title:'새로운 콘텐츠 주제 떠올리기',category:'미분류',created:new Date().toISOString()},{id:'demo-m2',kind:'memo',title:'좋아하는 문장 모아 두기',category:'메모',created:new Date().toISOString()},{id:'demo-m3',kind:'memo',title:'겨울 바레 홈트 루틴 — 릴스로 찍어보기',category:'미분류',created:new Date().toISOString()}];data.contents=[{id:'demo-c1',kind:'content',title:'겨울 실내 바레 루틴 3종',stage:'아이디어',status:'제작 전',channel:'릴스',brand:['무드웰니스'],pageType:'기획안',planId:'demo-p1',planUrl:null,refLinks:'https://www.instagram.com/youngmood_/\nhttps://blog.naver.com/02_______',priorityPublish:false,reusable:false,body:'집에서도 할 수 있는 바레 동작 3가지를 짧은 릴스로. 콜드 스타트 동작 포함.',publishDate:null,uploaded:false,created:new Date().toISOString()},{id:'demo-c2',kind:'content',title:'원데이 클래스 후기 모음 카드뉴스',stage:'아이디어',status:'제작 전',channel:'카드뉴스',brand:['무드웰니스'],pageType:'기획안',refLinks:'https://blog.naver.com/02_______',priorityPublish:false,reusable:false,body:'수강생 후기 사진 + 한 줄 소감을 모아 카드뉴스 8장으로.',publishDate:null,uploaded:false,created:new Date().toISOString()},{id:'demo-c3',kind:'content',title:'박사과정 병행하며 지킨 아침 루틴',stage:'아이디어',status:null,channel:'블로그',brand:['무드웰니스'],pageType:'기획안',refLinks:'',priorityPublish:false,reusable:false,body:'',publishDate:null,uploaded:false,created:new Date().toISOString()},{id:'demo-c4',kind:'content',title:'겨울 스트레칭 5분 루틴',stage:'발행 준비',status:'제작 중',channel:'릴스',brand:['무드웰니스','리바디'],pageType:'발행 일정',refLinks:'https://www.youtube.com/',priorityPublish:true,reusable:false,body:'촬영: 스튜디오 창가 · 자막: 명조체',publishDate:{start:plus(today,2)},uploaded:false,created:new Date().toISOString()},{id:'demo-c5',kind:'content',title:'12월 원데이 클래스 오픈 공지',stage:'발행 준비',status:'제작 전',channel:'카드뉴스',brand:['무드웰니스'],pageType:'발행 일정',refLinks:'',priorityPublish:true,reusable:false,body:'',publishDate:{start:plus(today,4)},uploaded:false,created:new Date().toISOString()},{id:'demo-c6',kind:'content',title:'바레 기본 동작 용어 정리',stage:'발행 준비',status:'제작 완료',channel:'블로그',brand:['무드웰니스'],pageType:'기획안',refLinks:'',priorityPublish:false,reusable:false,body:'plié, tendu, relevé … 초보자용 설명.',publishDate:{start:plus(today,5)},uploaded:false,created:new Date().toISOString()},{id:'demo-c7',kind:'content',title:'항회전 운동 카드뉴스',stage:'발행 완료',status:'제작 완료',channel:'카드뉴스',brand:['영무드'],pageType:'발행 일정',refLinks:'',priorityPublish:false,reusable:true,body:'',publishDate:{start:plus(today,-5)},uploaded:true,created:new Date().toISOString()},{id:'demo-c8',kind:'content',title:'12월 클래스 후기 릴스',stage:'발행 완료',status:'제작 완료',channel:'릴스',brand:['무드웰니스'],pageType:'발행 일정',refLinks:'',priorityPublish:false,reusable:true,body:'',publishDate:{start:plus(today,-8)},uploaded:true,created:new Date().toISOString()},{id:'demo-c9',kind:'content',title:'하체 라인 정리 루틴',stage:'발행 완료',status:'제작 완료',channel:'릴스',brand:['리바디'],pageType:'발행 일정',refLinks:'',priorityPublish:false,reusable:false,body:'',publishDate:{start:plus(today,-12)},uploaded:true,created:new Date().toISOString()}];data.plans=[
 {id:'demo-p1',kind:'plan',title:'[감자] 기획안: 겨울 실내 바레 루틴 3종',shortTitle:'겨울 실내 바레 루틴 3종',status:'검토 필요(Review)',project:'개인·기타',priority:'보통',note:'대표 원문: 겨울에도 집에서 하는 바레 3동작',refUrl:'https://www.instagram.com/youngmood_/',url:null,number:42,group:'🌱 묶음 1 · 오늘의 건강 수집',order:1,lastEdited:new Date().toISOString(),blocks:[{id:'dp1-1',kind:'h2',notionType:'heading_2',text:'🎯 핵심 한 줄 & 타깃 / 목적',editable:true},{id:'dp1-2',kind:'li',notionType:'bulleted_list_item',text:'핵심 한 줄: 겨울에도 집에서 바레로 몸을 깨워요',editable:true},{id:'dp1-3',kind:'h2',notionType:'heading_2',text:'🪝 오프닝 훅 (3안)',editable:true},{id:'dp1-4',kind:'oli',notionType:'numbered_list_item',text:'(초반 3초) 겨울에 몸이 안 움직이는 건 의지 문제가 아니에요',editable:true},{id:'dp1-5',kind:'h2',notionType:'heading_2',text:'🧱 전체 구성 (도입 → 본론 2~4 → 마무리/CTA)',editable:true},{id:'dp1-6',kind:'li',notionType:'bulleted_list_item',text:'도입(0~3초): 집에서 할 수 있는 동작 3가지',editable:true},{id:'dp1-7',kind:'h2',notionType:'heading_2',text:'📝 상세 대본 / 카드뉴스 슬라이드별 문구',editable:true},{id:'dp1-8',kind:'li',notionType:'bulleted_list_item',text:'[소영님 확인 필요]',editable:true},{id:'dp1-9',kind:'h2',notionType:'heading_2',text:'📎 참고 자료·촬영/비주얼 메모·재활용 아이디어',editable:true},{id:'dp1-10',kind:'li',notionType:'bulleted_list_item',text:'촬영·비주얼 메모: 창가 자연광 · 명조체 자막',editable:true}]},
 {id:'demo-p2',kind:'plan',title:'[감자] 기획안: 27년엔 버릴 것들 (대표 전달 주제)',shortTitle:'27년엔 버릴 것들',status:'검토 필요(Review)',project:'개인·기타',priority:'높음',note:'',refUrl:null,url:null,number:41,group:'🍃 묶음 2 · 머리 비우고 놓아주기',order:2,lastEdited:new Date().toISOString(),blocks:[{id:'dp2-1',kind:'h2',notionType:'heading_2',text:'🎯 핵심 한 줄 & 타깃 / 목적',editable:true},{id:'dp2-2',kind:'li',notionType:'bulleted_list_item',text:'핵심 한 줄: 27년엔 뭘 더 할지가 아니라, 뭘 버릴지부터 정했어요.',editable:true}]},
 {id:'demo-p3',kind:'plan',title:'[감자] 기획안: 당신의 실체없는 친구는 무엇인가요?',shortTitle:'당신의 실체없는 친구는 무엇인가요?',status:'대기(To Do)',project:'개인·기타',priority:'보통',note:'',refUrl:null,url:null,number:null,group:'',order:-1,lastEdited:new Date().toISOString(),blocks:[{id:'dp3-1',kind:'h2',notionType:'heading_2',text:'🎯 핵심 한 줄 & 타깃 / 목적',editable:true}]}
@@ -3317,7 +3349,7 @@ const CN_URL_RE=/https?:\/\/[^\s<>"']+/g;
 const CN_URL_TEST=/https?:\/\/[^\s<>"']+/;
 let cnStageSel='all',cnChanSel='all',cnExpanded={},cnInboxOpen=true,cnServerMissing=false;
 let cnSource='note',planServerMissing=false,planLoadError='',planGroupSel='all',planExpanded={};
-let cnDraft={refs:[],brands:new Set(),stage:'아이디어',status:'제작 전',sourceMemoId:null,item:null,defaults:{}};
+let cnDraft={refs:[],brands:new Set(),stage:'아이디어',status:'제작 전',sourceMemoId:null,planId:null,planUrl:null,item:null,defaults:{}};
 
 function cnItems(){return Array.isArray(data.contents)?data.contents:[]}
 function cnStageOf(c){if(CN_STAGES.includes(c.stage))return c.stage;if(c.uploaded||(Array.isArray(c.publishedChannels)&&c.publishedChannels.length))return '발행 완료';return '발행 준비'}
@@ -3334,6 +3366,42 @@ function cnLinkify(node,text){
     if(urls[i]){const a=document.createElement('a');a.href=urls[i];a.target='_blank';a.rel='noopener noreferrer';a.textContent=urls[i];node.append(a)}
   });
   return node;
+}
+
+/* --- 기획안 ↔ 발행 노트 연결 (2026-12-25) ---
+ * SSOT = 발행 노트(contents)의 planId · planUrl. 기획안의 linkedContents 는 data.contents 에서 매번 다시 계산한다. */
+function planLinkKey(v){return String(v||'').replace(/-/g,'').toLowerCase()}
+function planRefLabel(p){return (p&&(p.shortTitle||p.title))||'(제목 없음)'}
+function cnLinkedPlanOf(c){const k=planLinkKey(c&&c.planId);if(!k)return null;return planItems().find(p=>planLinkKey(p.id)===k)||null}
+function attachPlanLinks(){
+  try{
+    const map=new Map();
+    cnItems().forEach(c=>{
+      const k=planLinkKey(c&&c.planId); if(!k) return;
+      if(!map.has(k)) map.set(k,[]);
+      map.get(k).push({id:c.id,title:c.title||'(제목 없음)',stage:c.stage||null,status:c.status||null,channel:c.channel||null,publishDate:c.publishDate||null,url:c.url||null});
+    });
+    planItems().forEach(p=>{
+      const linked=map.get(planLinkKey(p.id))||[];
+      p.linkedContents=linked; p.linkedContentIds=linked.map(x=>x.id);
+    });
+  }catch(_){}
+}
+function openPlanById(planId,planUrl){
+  if(!enabled()){toast('먼저 노션에 연결하거나 체험 모드를 시작하세요.');return}
+  const k=planLinkKey(planId); if(!k) return;
+  const hit=planItems().find(p=>planLinkKey(p.id)===k);
+  const cd=$('cnDialog'); if(cd&&cd.open)cd.close();
+  if(hit){ openPlanDialog(hit); return; }
+  const openUrl=()=>{ if(planUrl&&/^https:\/\//.test(planUrl)) window.open(planUrl,'_blank','noopener,noreferrer'); else toast('연결된 기획안을 찾지 못했어요.'); };
+  if(mode==='live'){
+    api({action:'plan',op:'get',id:planId,fresh:true}).then(r=>{
+      if(r&&r.plan){ r.plan.blocks=Array.isArray(r.blocks)?r.blocks:[]; openPlanDialog(r.plan); }
+      else openUrl();
+    }).catch(()=>openUrl());
+    return;
+  }
+  openUrl();
 }
 
 /* --- 필터 --- */
@@ -3401,6 +3469,7 @@ function cnCard(c){
   const b=cnStatusBadge(c); if(b)meta.append(b);
   if(c.channel)meta.append(el('span','cn-chip',c.channel));
   if(Array.isArray(c.brand)&&c.brand.length)meta.append(el('span','cn-chip cn-brand',c.brand[0]));
+  if(c.planId){const pl=cnLinkedPlanOf(c);const pb=button('📋 기획안',()=>openPlanById(c.planId,c.planUrl),'cn-mini cn-planlink');pb.title='원본 기획안 열기 · '+(pl?planRefLabel(pl):'기획안');meta.append(pb)}
   const refs=cnRefsOf(c);
   if(refs.length){const lb=button('🔗 '+refs.length,()=>openContentDialog(c),'cn-mini');lb.title=refs.join('\n');meta.append(lb)}
   const pin=button(c.priorityPublish?'★':'☆',()=>toggleCn(c,'priorityPublish'),'cn-mini'+(c.priorityPublish?' on':''));pin.title=c.priorityPublish?'먼저 발행 해제':'먼저 발행으로 표시';pin.setAttribute('aria-pressed',String(!!c.priorityPublish));meta.append(pin);
@@ -3417,6 +3486,7 @@ function cnDoneRow(c){
   row.append(cnStepDots(c));
   const b=cnStatusBadge(c); if(b)row.append(b);
   if(c.channel)row.append(el('span','cn-chip',c.channel));
+  if(c.planId){const pb=button('📋',()=>openPlanById(c.planId,c.planUrl),'cn-mini cn-planlink');pb.title='원본 기획안 열기';pb.setAttribute('aria-label','원본 기획안 열기');row.append(pb)}
   const rz=button('♻',()=>reuseContent(c),'cn-mini cn-reuse'+(cnReusableOf(c)?' on':''));rz.title=cnReusableOf(c)?'재활용 표시 해제':'다시 활용할 콘텐츠로 표시 + 발행 준비에 복사';row.append(rz);
   row.append(el('span','cn-date',cnShortDate(cnDateOf(c))||'날짜 미정'));
   return row;
@@ -3450,6 +3520,7 @@ async function reuseContent(c){
 /* --- 보드 --- */
 function renderContentNote(){
   const board=$('cnBoard'); if(!board)return;
+  attachPlanLinks();
   const srcBar=$('cnSource');
   if(srcBar)srcBar.querySelectorAll('[data-cnsrc]').forEach(b=>{const on=b.dataset.cnsrc===cnSource;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on))});
   const nNote=$('cnSrcNoteN'); if(nNote)nNote.textContent=String(cnItems().length);
@@ -3613,12 +3684,49 @@ function cnRenderRefs(){
     box.append(row);
   });
 }
+function cnPlanLinkRender(){
+  const box=$('cnPlanLinkBox'); if(!box) return;
+  box.replaceChildren();
+  const pid=cnDraft.planId;
+  if(pid){
+    const p=planItems().find(x=>planLinkKey(x.id)===planLinkKey(pid));
+    const row=el('div','cn-planlink-row');
+    row.append(el('span','cn-planlink-name','📋 '+(p?planRefLabel(p):'연결된 기획안')));
+    row.append(button('원본 기획안 열기',()=>openPlanById(pid,cnDraft.planUrl),'cn-mini cn-planlink'));
+    row.append(button('연결 해제',()=>{cnDraft.planId=null;cnDraft.planUrl=null;cnPlanLinkRender()},'cn-mini'));
+    box.append(row);
+    box.append(el('div','cn-planlink-hint','저장을 누르면 이 기획안 연결이 저장돼요.'));
+    return;
+  }
+  const wrap=el('div','cn-planpick');
+  const search=el('input'); search.type='text'; search.id='cnPlanSearch'; search.placeholder='기획안 검색 (제목·번호)'; search.setAttribute('aria-label','기획안 검색');
+  const sel=el('select'); sel.id='cnPlanPick'; sel.setAttribute('aria-label','연결할 기획안 선택');
+  const fill=()=>{
+    const q=String(search.value||'').trim().toLowerCase();
+    sel.replaceChildren();
+    const o0=el('option','','기획안을 선택하세요…'); o0.value=''; sel.append(o0);
+    planItems().slice().sort(planListSort).forEach(p=>{
+      const label=(p.number!=null?('No.'+p.number+' · '):'')+planRefLabel(p);
+      if(q&&!label.toLowerCase().includes(q)&&!String(p.project||'').toLowerCase().includes(q)) return;
+      const o=el('option','',label); o.value=p.id; sel.append(o);
+    });
+  };
+  search.oninput=fill;
+  sel.onchange=()=>{
+    const p=planItems().find(x=>x.id===sel.value); if(!p) return;
+    cnDraft.planId=p.id; cnDraft.planUrl=p.url||null; cnPlanLinkRender();
+  };
+  fill();
+  wrap.append(search,sel);
+  box.append(wrap);
+  box.append(el('div','cn-planlink-hint','이 발행 노트와 연결할 기획안을 고르면 저장할 때 함께 저장돼요.'));
+}
 function openContentDialog(item,defaults){
   if(!enabled()){toast('먼저 노션에 연결하거나 체험 모드를 시작하세요.');return}
   const d=defaults||{},x=item||{};
   const initRefs=(item?cnRefsOf(x):(Array.isArray(d.refLinks)?d.refLinks.filter(Boolean):String(d.refLinks||'').split(/\n+/).map(s=>s.trim()).filter(Boolean)));
-  cnDraft={refs:initRefs.slice(),brands:new Set(Array.isArray(x.brand)?x.brand:(d.brand||[])),stage:x.stage||(item?cnStageOf(x):(d.stage||'아이디어')),status:item?(x.status||null):(d.status||'제작 전'),sourceMemoId:item?null:(d.sourceMemoId||null),item:item||null,defaults:d};
-  $('cnDlgTitle').textContent=item?'콘텐츠 수정':(d.fromMemo?'브레인덤프 → 콘텐츠 기획':'새 콘텐츠');
+  cnDraft={refs:initRefs.slice(),brands:new Set(Array.isArray(x.brand)?x.brand:(d.brand||[])),stage:x.stage||(item?cnStageOf(x):(d.stage||'아이디어')),status:item?(x.status||null):(d.status||'제작 전'),sourceMemoId:item?null:(d.sourceMemoId||null),planId:item?(x.planId||null):(d.planId||null),planUrl:item?(x.planUrl||null):(d.planUrl||null),item:item||null,defaults:d};
+  $('cnDlgTitle').textContent=item?'콘텐츠 수정':(d.fromPlan?'기획안 → 발행 노트':(d.fromMemo?'브레인덤프 → 콘텐츠 기획':'새 콘텐츠'));
   $('cnTitle').value=x.title||d.title||'';
   $('cnChannel').value=x.channel||d.channel||'';
   $('cnDate').value=cnDateOf(x)||(d.publishDate?dayOf(d.publishDate):'')||'';
@@ -3628,7 +3736,7 @@ function openContentDialog(item,defaults){
   $('cnDelete').hidden=!item;
   const on=$('cnOpenNotion');
   if(item&&item.url&&/^https:\/\/(www\.notion\.so|app\.notion\.com)\//.test(item.url)){on.hidden=false;on.href=item.url}else on.hidden=true;
-  cnSegRender(); cnRenderRefs();
+  cnSegRender(); cnRenderRefs(); cnPlanLinkRender();
   $('cnDialog').showModal();
   setTimeout(()=>{try{$('cnTitle').focus();$('cnTitle').select()}catch(_){}},30);
 }
@@ -3647,7 +3755,9 @@ async function cnSave(ev){
     reusable:$('cnReuse').checked,
     body:($('cnBody').value||'').trim(),
     refLinks:d.refs.join('\n'),
-    pageType:(item&&item.pageType)||(d.defaults&&d.defaults.pageType)||'기획안'
+    pageType:(item&&item.pageType)||(d.defaults&&d.defaults.pageType)||'기획안',
+    planId:d.planId||null,
+    planUrl:d.planId?(d.planUrl||null):null
   };
   if(d.status)fields.status=d.status;
   if(d.stage==='발행 완료'||d.stage==='재활용'){if(!fields.publishDate)fields.publishDate=today;fields.uploaded=true}
@@ -3664,7 +3774,7 @@ async function cnSave(ev){
         const m=(data.memos||[]).find(x=>x.id===memoSource);
         if(m&&(m.category||'미분류')==='미분류'){await mutate('memo',memoSource,{category:'아이디어'})}
       }
-      toast(memoSource?'브레인덤프를 콘텐츠 기획(아이디어)으로 옮겼어요.':'새 콘텐츠를 추가했어요.');
+      toast(memoSource?'브레인덤프를 콘텐츠 기획(아이디어)으로 옮겼어요.':(d.planId?'기획안에 연결된 발행 노트를 만들었어요.':'새 콘텐츠를 추가했어요.'));
     }
   }
 }
@@ -3768,6 +3878,7 @@ function cnPlanCard(p){
   if(p.project) meta.append(el('span','cn-chip cn-brand',p.project));
   if(p.priority==='높음') meta.append(el('span','cn-chip','우선순위 높음'));
   if(p.refUrl) meta.append(el('span','cn-chip','🔗 참고'));
+  {const lcN=Array.isArray(p.linkedContents)?p.linkedContents.length:cnItems().filter(c=>planLinkKey(c.planId)===planLinkKey(p.id)).length; if(lcN) meta.append(el('span','cn-chip cn-plan-linkcount','발행 노트 '+lcN));}
   const dt=dayOf(p.lastEdited);
   if(dt) meta.append(el('span','cn-plan-date',cnShortDate(dt)));
   card.append(meta);
@@ -3859,9 +3970,49 @@ function renderPlanBlocksView(blocks){
   });
   return wrap;
 }
+function planBlockMemoText(p){
+  const same=planState&&planState.plan&&planLinkKey(planState.plan.id)===planLinkKey(p&&p.id);
+  const bl=(same&&Array.isArray(planState.blocks))?planState.blocks:(Array.isArray(p&&p.blocks)?p.blocks:[]);
+  const lines=bl.map(b=>String(b&&b.text||'').trim()).filter(Boolean);
+  return lines.join('\n').slice(0,4000)||String(p&&p.note||'').trim();
+}
+function sendPlanToContent(p){
+  if(!enabled()){toast('먼저 노션에 연결하거나 체험 모드를 시작하세요.');return}
+  attachPlanLinks();
+  const refLinks=(p&&p.refUrl)?[p.refUrl]:[];
+  const pd=$('planDialog'); if(pd&&pd.open)pd.close();
+  openContentDialog(null,{title:(p.shortTitle||p.title||'').slice(0,200),stage:'아이디어',status:'제작 전',pageType:'기획안',body:planBlockMemoText(p),refLinks:refLinks,planId:p.id,planUrl:p.url||null,fromPlan:true});
+}
+function openLinkedContent(id){
+  const c=cnItems().find(x=>x.id===id); if(!c){toast('발행 노트를 찾지 못했어요.');return}
+  const pd=$('planDialog'); if(pd&&pd.open)pd.close();
+  openContentDialog(c);
+}
+function syncPlanDialogFromData(planId){
+  attachPlanLinks();
+  const np=planItems().find(x=>planLinkKey(x.id)===planLinkKey(planId));
+  if(np&&planState&&planState.plan&&planLinkKey(planState.plan.id)===planLinkKey(planId)) planState.plan=Object.assign({},planState.plan,np);
+  if(planState&&planState.plan) renderPlanDialog();
+}
+async function linkExistingContent(plan,contentId){
+  const c=cnItems().find(x=>x.id===contentId); if(!c){toast('연결할 발행 노트를 먼저 선택해 주세요.');return}
+  if(!enabled()){toast('먼저 노션에 연결하거나 체험 모드를 시작하세요.');return}
+  if(await mutate('content',c.id,{planId:plan.id,planUrl:plan.url||null})){
+    syncPlanDialogFromData(plan.id);
+    toast('발행 노트를 기획안에 연결했어요.');
+  }
+}
+async function unlinkPlanContent(plan,contentId){
+  if(!enabled()){toast('먼저 노션에 연결하거나 체험 모드를 시작하세요.');return}
+  if(await mutate('content',contentId,{planId:null,planUrl:null})){
+    syncPlanDialogFromData(plan.id);
+    toast('기획안 연결을 해제했어요.');
+  }
+}
 function openPlanDialog(plan,opts){
   if(!enabled()){ toast('먼저 노션에 연결하거나 체험 모드를 시작하세요.'); return }
   opts=opts||{};
+  try{ attachPlanLinks() }catch(_){}
   const pd=$('planDialog'); if(!pd){ toast('기획안 화면을 준비하지 못했어요.'); return }
   if(opts.create){
     planState={create:true,edit:true,plan:null,blocks:[],loading:false,error:'',draft:{title:'',status:'대기(To Do)',project:'개인·기타',priority:'보통',refUrl:'',note:'',memo:''}};
@@ -3973,6 +4124,39 @@ function renderPlanDialog(){
     const bl=st.blocks||[];
     if(!bl.length) box.append(el('div','plan-empty','본문이 아직 비어 있어요. 편집을 눌러 아이디어를 적어 보세요.'));
     else box.append(renderPlanBlocksView(bl));
+
+    /* ---- 연결된 발행 노트 (2026-12-25) ---- */
+    attachPlanLinks();
+    const linked=Array.isArray(p.linkedContents)?p.linkedContents.slice():[];
+    const lsec=el('div','plan-linked');
+    const lhead=el('div','plan-linked-head');
+    lhead.append(el('h5','','연결된 발행 노트 '+linked.length));
+    lhead.append(button('＋ 발행 노트로 보내기',()=>sendPlanToContent(p),'plan-sendbtn'));
+    lsec.append(lhead);
+    if(linked.length){
+      linked.forEach(lc=>{
+        const row=el('div','plan-linked-row'); row.dataset.contentId=lc.id;
+        row.append(el('span','plan-linked-dot','▸'));
+        const tb=button(lc.title||'(제목 없음)',()=>openLinkedContent(lc.id),'plan-linked-title');
+        tb.title='발행 노트 열기';
+        row.append(tb);
+        if(lc.channel) row.append(el('span','cn-chip',lc.channel));
+        if(lc.stage) row.append(el('span','cn-chip',lc.stage));
+        if(lc.status) row.append(el('span','cn-badge '+cnStatusClass(lc.status),lc.status));
+        row.append(button('해제',()=>unlinkPlanContent(p,lc.id),'cn-mini'));
+        lsec.append(row);
+      });
+    } else lsec.append(el('div','plan-linked-empty','아직 연결된 발행 노트가 없어요. ＋ 발행 노트로 보내기로 이 기획안을 발행 노트로 옮겨 보세요.'));
+    const lwrap=el('div','plan-linkpick');
+    const lsel=el('select'); lsel.id='planLinkPick'; lsel.setAttribute('aria-label','연결할 발행 노트 선택');
+    const lo0=el('option','','기존 발행 노트를 선택…'); lo0.value=''; lsel.append(lo0);
+    [...cnItems()].sort((a,b)=>(b.lastEdited||b.created||'').localeCompare(a.lastEdited||a.created||'')||(a.title||'').localeCompare(b.title||'')).forEach(c=>{
+      const o=el('option','',(c.title||'(제목 없음)')+' · '+(c.stage||cnStageOf(c))+(c.planId?' ✓연결':'')); o.value=c.id; lsel.append(o);
+    });
+    const lbtn=button('기존 발행 노트 연결',()=>{ if(lsel.value) linkExistingContent(p,lsel.value); else toast('연결할 발행 노트를 먼저 선택해 주세요.') },'btn-soft sm'); lbtn.id='planLinkBtn';
+    lwrap.append(lsel,lbtn);
+    lsec.append(lwrap);
+    box.append(lsec);
     let open=null;
     if(p.url&&/^https:\/\/(www\.notion\.so|app\.notion\.com)\//.test(p.url)){ open=document.createElement('a'); open.className='btn-soft sm'; open.target='_blank'; open.rel='noopener noreferrer'; open.href=p.url; open.textContent='노션에서 열기' }
     foot.append(el('span','grow'));
