@@ -6420,18 +6420,49 @@ window.__dgRebody={ debug:()=>({month:rbMonth,mode:rbMode,ledgerState:rbLedgerSt
 const BF_FILTERS=[['all','전체'],['lead','주요'],['economy','경제'],['society','사회'],['it-ai','IT·AI'],['life-culture','생활·문화'],['world','국제']];
 const BF_WCATS=['바레·운동','필라테스·재활','뷰티·식단','논문·연구','업계 트렌드'];
 const BF_PRI_CLS={'높음':'high','중간':'mid','낮음':'low'};
-const bfState={index:null,indexTried:false,date:null,data:null,loading:false,error:'',sub:'news',cat:'all',wcat:'all',openAll:false,cache:{},reqId:0};
+const bfState={index:null,indexTried:false,indexFetchedAt:0,indexBusy:null,lastLatest:null,date:null,data:null,loading:false,error:'',sub:'news',cat:'all',wcat:'all',openAll:false,cache:{},reqId:0};
+const BF_INDEX_TTL=45000; /* 브리핑 탭에 다시 들어올 때 briefings/index.json을 재확인하는 간격(30~60초) */
 function bfFmtDate(d){ try{ return new Intl.DateTimeFormat('ko-KR',{month:'long',day:'numeric',weekday:'long'}).format(new Date(d+'T12:00:00+09:00')) }catch(_){ return d } }
 function bfFmtStamp(iso){ try{ return new Intl.DateTimeFormat('ko-KR',{hour:'numeric',minute:'2-digit'}).format(new Date(iso))+'에 올라왔어요' }catch(_){ return '' } }
 async function bfFetchJson(url){ const r=await fetch(url,{cache:'no-store'}); if(!r.ok) throw new Error('HTTP '+r.status); return r.json() }
-async function bfEnsure(){
-  if(bfState.indexTried) return;
-  bfState.indexTried=true;
-  try{ const idx=await bfFetchJson('briefings/index.json'); if(idx&&Array.isArray(idx.days)) bfState.index=idx }catch(_){ bfState.index=null }
-  const days=(bfState.index&&bfState.index.days)||[];
-  if(!bfState.date) bfState.date=(bfState.index&&bfState.index.latest)||(days[0]&&days[0].date)||today;
-  await bfLoad(bfState.date);
+async function bfEnsure(opts){
+  const force=!!(opts&&opts.force);
+  /* 최근에 index를 확인했고 이미 데이터가 있으면 다시 그리기만 한다 */
+  if(!force&&bfState.indexTried&&bfState.indexFetchedAt&&(Date.now()-bfState.indexFetchedAt<BF_INDEX_TTL)){
+    if(bfState.data) bfRender();
+    return;
+  }
+  if(bfState.indexBusy){ try{ await bfState.indexBusy }catch(_){} return }
+  bfState.indexBusy=(async()=>{
+    const prevLatest=bfState.lastLatest;
+    let idx=null;
+    try{ const got=await bfFetchJson('briefings/index.json?t='+Date.now()); if(got&&Array.isArray(got.days)) idx=got }catch(_){}
+    bfState.indexTried=true; bfState.indexFetchedAt=Date.now();
+    if(idx) bfState.index=idx; /* 실패하면 기존 index 유지 */
+    const days=(bfState.index&&bfState.index.days)||[];
+    const sorted=days.map(x=>x&&x.date).filter(Boolean).sort();
+    const latest=(idx&&idx.latest)||sorted[sorted.length-1]||null;
+    let target=null;
+    if(!bfState.date){
+      target=latest||today;
+    }else if(idx&&latest&&(
+      (prevLatest&&bfState.date===prevLatest&&latest>prevLatest) ||
+      (!prevLatest&&bfState.date!==latest) /* 첫 index 실패로 today에 머문 경우 */
+    )){
+      /* 이전 latest(어제까지 보던 최신 날짜)를 보고 있었을 때만 새 latest로 자동 전환.
+       * 사용자가 < 버튼 등으로 직접 과거 날짜를 고른 경우(bfState.date!==prevLatest)는 그대로 둔다. */
+      target=latest;
+      delete bfState.cache[target]; /* 새 latest는 캐시를 무시하고 no-store로 새로 읽는다 */
+    }
+    if(latest) bfState.lastLatest=latest;
+    if(target) await bfLoad(target);
+    else if(!bfState.data&&bfState.date) await bfLoad(bfState.date);
+    else bfRender();
+  })();
+  try{ await bfState.indexBusy }catch(_){} finally{ bfState.indexBusy=null }
 }
+/* 브리핑 탭을 보고 있을 때 앱이 백그라운드에서 돌아오면(ex. 아이폰 PWA 다음 날 아침) briefings/index.json을 다시 확인해 새 날짜로 전환 */
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState!=='visible') return; try{ if(AS.tab==='briefing'&&!root.hidden) bfEnsure({force:true}) }catch(_){} });
 async function bfLoad(date){
   if(!date) return;
   bfState.date=date;
@@ -6585,7 +6616,7 @@ function renderBriefings(){
     if(r.body) c.append(el('p','post-body',r.body));
     list.append(c);
   });
-  if(!bfState.indexTried) bfEnsure(); else if(bfState.data) bfRender();
+  bfEnsure(); /* 재진입 시 BF_INDEX_TTL 지났으면 index.json을 다시 읽어 새 날짜로 전환 */
 }
 function renderWorklogs(){
   $('aWorkDate').value=$('aWorkDate').value||today;
