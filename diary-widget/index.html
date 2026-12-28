@@ -1062,6 +1062,12 @@ select.cal-linksel.dlg{width:100%;max-width:none;flex:1 1 auto;font-size:12.5px;
 .cal-rts .rt.k-card{color:#8B7FC9}
 .cal-rts .rt.k-reels{color:#C27AA0}
 .cal-rts .rt.k-shoot{color:#B38F4C}
+/* 2026-12-28 콘텐츠 캘린더 블로그 발행 가로선 체크 — blog-status.json(published·scheduled) */
+.cal-rts .rt.bl-done .rt-t{text-decoration:line-through;text-decoration-thickness:1.5px;opacity:.62}
+#aCalRoot .cal-crrow.bl-done .cal-crlabel{text-decoration:line-through;text-decoration-thickness:1.5px;opacity:.62}
+#aCalRoot .wkb-routine.bl-done .wkb-routinetitle{text-decoration:line-through;text-decoration-thickness:1.5px;opacity:.62}
+#aCalRoot .mm-leaf-routine.bl-done .mm-leaftitle{text-decoration:line-through;text-decoration-thickness:1.5px;opacity:.62}
+.cal-crstate{flex:0 0 auto;font-size:9.5px;font-weight:650;color:#A3B2C1;letter-spacing:-.1px;white-space:nowrap}
 .cal-cell.content{min-height:96px;gap:1px}
 .cal-cell.content .cal-cellhead{min-height:20px}
 .cal-cpill{display:flex;align-items:center;gap:5px;width:100%;border:0;background:transparent;border-radius:7px;padding:2px 4px;text-align:left;min-width:0;box-shadow:none;line-height:1.3;cursor:pointer}
@@ -6948,7 +6954,7 @@ function calDayCell(d,opts){
   cell.dataset.day=d;
   const head=el('div','cal-cellhead');
   head.append(el('span','cal-daynum',String(Number(d.slice(8)))));
-  if(ovl){ const rts=calRoutineOf(d); if(rts.length){ const tags=el('span','cal-rts'); rts.forEach(r=>{ const t=el('span','rt k-'+r.cls,r.short||r.badge); t.title=r.label+' · 고정 주간 루틴'; tags.append(t) }); head.append(tags) } }
+  if(ovl){ const rts=calRoutineOf(d); if(rts.length){ const tags=el('span','cal-rts'); rts.forEach(r=>tags.append(calRoutineTag(r,d))); head.append(tags) } }
   const add=el('button','cal-celladd','＋'); add.type='button'; add.setAttribute('aria-label',fmtLong(d)+' 일정 추가'); add.title='이 날 일정 추가';
   add.onclick=ev=>{ ev.stopPropagation(); if(enabled()) edit('event',null,{date:{start:d}}); else needConn() };
   head.append(add);
@@ -7017,7 +7023,7 @@ function calBoardDay(){
     if(rts.length||cts.length){
       const block=el('div','cal-allblock cal-cdayblock');
       const bh=el('div','cal-seclbl'); bh.append(el('span','','콘텐츠'),el('span','cal-seccount',String(cts.length+rts.length))); block.append(bh);
-      rts.forEach(r=>{ const row=el('div','cal-crrow cal-cdayrt'); const dot=el('span','cal-cpdot'); dot.style.background=r.channel?calChDot(r.channel):CAL_SHOOT_DOT; row.title=r.label+' · 고정 주간 루틴'; row.append(dot, el('span','cal-crlabel',r.badge||r.label)); block.append(row) });
+      rts.forEach(r=>{ const bs=(r.channel==='블로그')?blogStatusOf(d):null; const row=el('div','cal-crrow cal-cdayrt'+(bs?' bl-done':'')); const dot=el('span','cal-cpdot'); dot.style.background=r.channel?calChDot(r.channel):CAL_SHOOT_DOT; row.title=calRoutineTip(r,d); row.append(dot, el('span','cal-crlabel',r.badge||r.label)); if(bs) row.append(el('span','cal-crstate',bs.label)); block.append(row) });
       if(cts.length){ const list=el('div','cal-cplist'); cts.forEach(c=>list.append(calContentCard(c))); block.append(list) }
       wrap.append(block);
     }
@@ -7155,11 +7161,13 @@ function calWkbTaskRow(t){
   return row;
 }
 /* 겹쳐 보기 전용 주간 보드 행 — 주간 루틴 · 콘텐츠 발행물 · 콘텐츠 일정 (2026-12-26) */
-function calWkbRoutineRow(r){
-  const row=el('div','wkb-task wkb-routine');
+function calWkbRoutineRow(r,d){
+  const bs=(r&&r.channel==='블로그')?blogStatusOf(d):null;
+  const row=el('div','wkb-task wkb-routine'+(bs?' bl-done':''));
   const dot=el('span','wkb-cdot'); dot.style.background=r.channel?calChDot(r.channel):CAL_SHOOT_DOT;
   row.append(dot, el('span','wkb-tasktitle wkb-routinetitle',r.badge||r.label));
-  row.title=(r.label||r.badge)+' · 고정 주간 루틴';
+  row.title=calRoutineTip(r,d);
+  if(bs) row.setAttribute('aria-label',(r.badge||r.label||'블로그')+' · '+bs.label);
   return row;
 }
 function calWkbContentRow(c,d){
@@ -7195,7 +7203,7 @@ function calWkbCol(d){
   const rows=el('div','wkb-rows');
   let cN=0;
   if(ovl){
-    calRoutineOf(d).forEach(r=>{ rows.append(calWkbRoutineRow(r)); cN++ });
+    calRoutineOf(d).forEach(r=>{ rows.append(calWkbRoutineRow(r,d)); cN++ });
     calContentOnDay(d).filter(c=>calTitleHit(c.title)).forEach(c=>{ rows.append(calWkbContentRow(c,d)); cN++ });
     calContentEventsOn(d).forEach(e=>{ rows.append(calWkbContentEventRow(e,d)); cN++ });
   }
@@ -7348,11 +7356,13 @@ function mmLeafContentEvent(e,d){
   box.prepend(dot);
   return box;
 }
-function mmLeafRoutine(r){
-  const box=el('div','mm-leaf mm-leaf-routine');
-  box.title=r.label+' · 고정 주간 루틴';
+function mmLeafRoutine(r,d){
+  const bs=(r&&r.channel==='블로그')?blogStatusOf(d):null;
+  const box=el('div','mm-leaf mm-leaf-routine'+(bs?' bl-done':''));
+  box.title=calRoutineTip(r,d);
   const dot=el('span','mm-cdot'); dot.style.background=r.channel?calChDot(r.channel):CAL_SHOOT_DOT;
   box.append(dot, el('span','mm-leaftitle',r.badge||r.label));
+  if(bs) box.setAttribute('aria-label',(r.badge||r.label||'블로그')+' · '+bs.label);
   return box;
 }
 function mmDrawLinks(canvas){
@@ -7445,7 +7455,7 @@ function mmWeekTree(mon,idx,days){
           ct.setAttribute('aria-label',g.label+(cOpen?' 접기':' 펼치기')); ct.setAttribute('aria-expanded',String(cOpen));
           ct.onclick=ev=>{ ev.stopPropagation(); if(mmState.cats.has(ck)) mmState.cats.delete(ck); else mmState.cats.add(ck); renderCal() };
           cn.append(ct); cb.append(cn);
-          if(cOpen){ const lk=el('div','mm-kids mm-leaves'); g.items.forEach(it=>lk.append(it.kind==='event'?mmLeafEvent(it.x,day.d):it.kind==='content'?mmLeafContent(it.x,day.d):it.kind==='cevent'?mmLeafContentEvent(it.x,day.d):it.kind==='routine'?mmLeafRoutine(it.x):mmLeafTask(it.x))); cb.append(lk) }
+          if(cOpen){ const lk=el('div','mm-kids mm-leaves'); g.items.forEach(it=>lk.append(it.kind==='event'?mmLeafEvent(it.x,day.d):it.kind==='content'?mmLeafContent(it.x,day.d):it.kind==='cevent'?mmLeafContentEvent(it.x,day.d):it.kind==='routine'?mmLeafRoutine(it.x,day.d):mmLeafTask(it.x))); cb.append(lk) }
           catKids.append(cb);
         });
         branch.append(catKids);
@@ -7816,6 +7826,44 @@ const calContentOnly=()=>calIsContent()&&!calOverlayOn();
 function calOvlEventsOn(d){ return calEventsOn(d).filter(calEventVisible).filter(e=>calCatOf(e)!=='content') }
 function calOvlTasksOn(d){ return calStandaloneOn(d) }
 const calChDot=ch=>(CAL_CH_STYLES[ch]||{}).dot||'#9DB4CC';
+/* ---------- 블로그 발행 가로선 체크 (2026-12-28) ----------
+ * diary-widget/blog-status.json — 날짜별 블로그 발행 기록.
+ *   { "YYYY-MM-DD": { status: "published" | "scheduled", label: "발행 완료", title: "...", updatedAt: "ISO" } }
+ * status가 published·scheduled이면 그 날의 '블로그' 주간 루틴 항목에 가로선(취소선)을 긋는다.
+ * 파일이 없거나 fetch에 실패해도 기존 화면은 그대로 동작한다. */
+var blogStatus={};
+function blogStatusOf(d){
+  const it=(blogStatus&&Object.prototype.hasOwnProperty.call(blogStatus,d))?blogStatus[d]:null;
+  if(!it||typeof it!=='object'||Array.isArray(it)) return null;
+  const st=String(it.status||'').toLowerCase();
+  if(st!=='published'&&st!=='scheduled') return null;
+  return {status:st,label:String(it.label||(st==='published'?'발행 완료':'예약 발행')),title:String(it.title||''),updatedAt:String(it.updatedAt||'')};
+}
+async function loadBlogStatus(){
+  try{
+    const r=await fetch('blog-status.json?t='+Date.now(),{cache:'no-store'});
+    if(!r.ok) return;
+    const j=await r.json();
+    if(!j||typeof j!=='object'||Array.isArray(j)) return;
+    const out={};
+    Object.keys(j).forEach(k=>{ if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&j[k]&&typeof j[k]==='object'&&!Array.isArray(j[k])) out[k]=j[k] });
+    blogStatus=out;
+    try{ renderCal() }catch(_){}
+  }catch(_){ /* blog-status.json 없음 · 오프라인 — 기존 화면 그대로 */ }
+}
+function calRoutineTip(r,d){
+  const bs=(r&&r.channel==='블로그')?blogStatusOf(d):null;
+  return (r.label||r.badge||'주간 루틴')+' · 고정 주간 루틴'+(bs?' · '+bs.label+(bs.title?' · '+bs.title:''):'');
+}
+/* 월간 칸의 주간 루틴 태그 — 블로그 발행 완료/예약이면 가로선 */
+function calRoutineTag(r,d){
+  const bs=(r&&r.channel==='블로그')?blogStatusOf(d):null;
+  const t=el('span','rt k-'+r.cls+(bs?' bl-done':''));
+  t.append(el('span','rt-t',r.short||r.badge));
+  t.title=calRoutineTip(r,d);
+  if(bs) t.setAttribute('aria-label',(r.short||r.badge||'블로그')+' · '+bs.label);
+  return t;
+}
 function calRoutineOf(d){
   if(!d||d<CAL_ROUTINE_START) return [];
   const wd=calDow(d), ex=AS.calRoutine==='expand', out=[];
@@ -7880,7 +7928,7 @@ function calContentDayCell(d,opts){
   const rts=calRoutineOf(d);
   if(rts.length){
     const tags=el('span','cal-rts');
-    rts.forEach(r=>{ const t=el('span','rt k-'+r.cls,r.short||r.badge); t.title=r.label+' · 고정 주간 루틴'; tags.append(t) });
+    rts.forEach(r=>tags.append(calRoutineTag(r,d)));
     left.append(tags);
   }
   head.append(left);
@@ -8009,9 +8057,12 @@ function renderCalContentPanel(){
     const h0=el('div','cal-seclbl'); h0.append(el('span','','주간 루틴')); body.append(h0);
     const list=el('div','cal-crlist');
     rts.forEach(r=>{
-      const row=el('div','cal-crrow');
+      const bs=(r.channel==='블로그')?blogStatusOf(d):null;
+      const row=el('div','cal-crrow'+(bs?' bl-done':''));
       const dot=el('span','cal-cpdot'); dot.style.background=r.channel?calChDot(r.channel):CAL_SHOOT_DOT;
+      row.title=calRoutineTip(r,d);
       row.append(dot, el('span','cal-crlabel',r.badge));
+      if(bs) row.append(el('span','cal-crstate',bs.label));
       if(r.channel){
         const add=el('button','cal-cradd','＋'); add.type='button';
         add.title='이 루틴에 맞는 콘텐츠를 추가해요'; add.setAttribute('aria-label',r.badge+' 콘텐츠 추가');
@@ -8488,6 +8539,7 @@ function setTab(tab){
   window.scrollTo(0,0);
   try{ appFabSync() }catch(_){}
   if(tab==='memo'&&mode==='live'){ try{ autoRefreshIfStale(15000) }catch(_){} }
+  if(tab==='calendar'){ try{ loadBlogStatus() }catch(_){} }
 }
 
 /* ---------- actions ---------- */
@@ -9235,5 +9287,6 @@ document.addEventListener('click',e=>{
 })();
 
 renderApp();
+loadBlogStatus();
 })();
 </script></body></html>
