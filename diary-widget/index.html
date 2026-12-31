@@ -3537,6 +3537,27 @@ html.app-mode .on-summary:hover .on-sgo{color:var(--plum)}
   html.app-mode .on-sgo{font-size:11px}
 }
 </style>
+<style id="routine-toggle-style">
+/* 2026-12-31 주간 루틴 글씨 클릭 → 가로선(취소선) 토글 — 상태는 AS.calRoutineDone(localStorage soyoung-diary-app-v1) */
+.cal-rts .rt.rt-tgl{cursor:pointer;border:0;background:none;font:inherit;font-weight:inherit;letter-spacing:inherit;line-height:inherit;padding:3px 0;margin:-3px 0;min-height:20px;border-radius:4px;filter:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.cal-rts .rt.rt-tgl:hover{filter:none}
+.cal-rts .rt.rt-tgl:active{opacity:.55}
+#aCalRoot .cal-crrow[data-rtkey]{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#aCalRoot .cal-crrow[data-rtkey]:active{opacity:.6}
+#aCalRoot .wkb-routine[data-rtkey]{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#aCalRoot .wkb-routine[data-rtkey]:active{opacity:.6}
+#aCalRoot .mm-leaf-routine[data-rtkey],html.app-mode #aCalRoot .mm-leaf-routine[data-rtkey]{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+html.app-mode #aCalRoot .mm-leaf-routine[data-rtkey]:hover{border-color:#D4D4D8;color:#52525B}
+.cal-clg-tip{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;color:#93A5B7}
+.cal-clg-tip::before{content:'ↆ';font-weight:800;color:#8FB7A0}
+[data-rtkey]:focus-visible{outline:2px solid #7E2E63;outline-offset:1px}
+@media(max-width:760px){
+  .cal-rts .rt.rt-tgl{min-height:26px;padding:5px 0;margin:-5px 0}
+  #aCalRoot .cal-crrow[data-rtkey]{padding-top:9px;padding-bottom:9px}
+  html.app-mode #aCalRoot .wkb-routine[data-rtkey]{padding-top:7px;padding-bottom:7px}
+  html.app-mode #aCalRoot .mm-leaf-routine[data-rtkey]{padding-top:7px;padding-bottom:7px}
+}
+</style>
 
 </head><body>
 <main class="shell"><header class="top"><div class="brand"><span class="brand-mark" aria-hidden="true">S.</span><div>소영의 데스크<span>Life & Work</span></div></div><div class="actions"><button id="auth" class="primary">노션 연결</button><button id="refresh">새로고침</button><button id="demo">체험하기</button></div></header>
@@ -5381,7 +5402,7 @@ const DG_HABIT_DEFS=['쇼핑 안 하기','자기 개발','기록 & 업로드','�
 const DGDOW=['월','화','수','목','금','토','일'];
 const dgMonday=d=>{ const w=new Date(d+'T12:00:00Z').getUTCDay(); return plus(d,-((w+6)%7)) };
 const dgDefaultHabits=()=>DG_HABIT_DEFS.map((name,i)=>({id:'h'+(i+1),name}));
-const ADEF={motto:'오늘도 차분하게 하나씩 ✨',scope:'all',tab:'home',day:today,view:'classify',diaryView:'week',diaryWeek:'',diaryDay:today,diaryYear:0,weekNotes:{},dLines:{},monthGoals:{},monthReflect:{},habits:{},habitDefs:null,slots:{},unclassified:[],reviews:{},diary:{},progress:{},subtasks:{},deadlines:[],money:[],goods:[],briefings:[],worklogs:[],calView:'month',calAnchor:today,calSel:today,calPanel:'list',calFilter:'all',calCats:[],calCat:{},calLinks:{},calPri:{},calSrcOff:[],calSrcOpen:true,calSection:'all',calRoutine:'base',calWeekSub:'board',mmGroupBy:'priority',calOverlay:false,navOrder:null};
+const ADEF={motto:'오늘도 차분하게 하나씩 ✨',scope:'all',tab:'home',day:today,view:'classify',diaryView:'week',diaryWeek:'',diaryDay:today,diaryYear:0,weekNotes:{},dLines:{},monthGoals:{},monthReflect:{},habits:{},habitDefs:null,slots:{},unclassified:[],reviews:{},diary:{},progress:{},subtasks:{},deadlines:[],money:[],goods:[],briefings:[],worklogs:[],calView:'month',calAnchor:today,calSel:today,calPanel:'list',calFilter:'all',calCats:[],calCat:{},calLinks:{},calPri:{},calSrcOff:[],calSrcOpen:true,calSection:'all',calRoutine:'base',calWeekSub:'board',mmGroupBy:'priority',calOverlay:false,navOrder:null,calRoutineDone:{}};
 function loadAS(){
   let raw={}; try{ raw=JSON.parse(localStorage.getItem(AKEY)||'{}')||{} }catch{}
   const s={...ADEF,...raw};
@@ -5403,6 +5424,8 @@ function loadAS(){
   if(!['all','content'].includes(s.calSection)) s.calSection='all';
   if(!['base','expand'].includes(s.calRoutine)) s.calRoutine='base';
   if(typeof s.calOverlay!=='boolean') s.calOverlay=false;
+  if(!raw.calRoutineDone||typeof raw.calRoutineDone!=='object'||Array.isArray(raw.calRoutineDone)) s.calRoutineDone={};
+  else { const rd={}; Object.keys(raw.calRoutineDone).forEach(k=>{ if(typeof raw.calRoutineDone[k]==='boolean') rd[k]=raw.calRoutineDone[k] }); s.calRoutineDone=rd }
   if(!['board','mindmap','timetable'].includes(s.calWeekSub)) s.calWeekSub='board';
   if(!['priority','category'].includes(s.mmGroupBy)) s.mmGroupBy='priority';
   if(!Array.isArray(s.navOrder)) s.navOrder=null;
@@ -7164,7 +7187,7 @@ function calBoardDay(){
     if(rts.length||cts.length){
       const block=el('div','cal-allblock cal-cdayblock');
       const bh=el('div','cal-seclbl'); bh.append(el('span','','콘텐츠'),el('span','cal-seccount',String(cts.length+rts.length))); block.append(bh);
-      rts.forEach(r=>{ const bs=(r.channel==='블로그')?blogStatusOf(d):null; const row=el('div','cal-crrow cal-cdayrt'+(bs?' bl-done':'')); const dot=el('span','cal-cpdot'); dot.style.background=r.dot||(r.channel?calChDot(r.channel):CAL_SHOOT_DOT); row.title=calRoutineTip(r,d); row.append(dot, el('span','cal-crlabel',r.badge||r.label)); if(bs) row.append(el('span','cal-crstate',bs.label)); block.append(row) });
+      rts.forEach(r=>block.append(calRoutineRow(r,d,'cal-cdayrt',false)));
       if(cts.length){ const list=el('div','cal-cplist'); cts.forEach(c=>list.append(calContentCard(c))); block.append(list) }
       wrap.append(block);
     }
@@ -7304,11 +7327,13 @@ function calWkbTaskRow(t){
 /* 겹쳐 보기 전용 주간 보드 행 — 주간 루틴 · 콘텐츠 발행물 · 콘텐츠 일정 (2026-12-26) */
 function calWkbRoutineRow(r,d){
   const bs=(r&&r.channel==='블로그')?blogStatusOf(d):null;
-  const row=el('div','wkb-task wkb-routine'+(bs?' bl-done':''));
+  const row=el('div','wkb-task wkb-routine');
+  row.tabIndex=0; row.setAttribute('role','button');
   const dot=el('span','wkb-cdot'); dot.style.background=r.dot||(r.channel?calChDot(r.channel):CAL_SHOOT_DOT);
   row.append(dot, el('span','wkb-tasktitle wkb-routinetitle',r.badge||r.label));
+  calRoutineBind(row,d,r);
   row.title=calRoutineTip(r,d);
-  if(bs) row.setAttribute('aria-label',(r.badge||r.label||'블로그')+' · '+bs.label);
+  row.setAttribute('aria-label',calRoutineAria(r,d,calRoutineDone(d,r),bs));
   return row;
 }
 function calWkbContentRow(c,d){
@@ -7499,11 +7524,13 @@ function mmLeafContentEvent(e,d){
 }
 function mmLeafRoutine(r,d){
   const bs=(r&&r.channel==='블로그')?blogStatusOf(d):null;
-  const box=el('div','mm-leaf mm-leaf-routine'+(bs?' bl-done':''));
-  box.title=calRoutineTip(r,d);
+  const box=el('div','mm-leaf mm-leaf-routine');
+  box.tabIndex=0; box.setAttribute('role','button');
   const dot=el('span','mm-cdot'); dot.style.background=r.dot||(r.channel?calChDot(r.channel):CAL_SHOOT_DOT);
   box.append(dot, el('span','mm-leaftitle',r.badge||r.label));
-  if(bs) box.setAttribute('aria-label',(r.badge||r.label||'블로그')+' · '+bs.label);
+  calRoutineBind(box,d,r);
+  box.title=calRoutineTip(r,d);
+  box.setAttribute('aria-label',calRoutineAria(r,d,calRoutineDone(d,r),bs));
   return box;
 }
 function mmDrawLinks(canvas){
@@ -8144,18 +8171,76 @@ async function loadOvernightPlans(){
     try{ renderOvernightHome() }catch(_){}
   }catch(_){ /* overnight-plans.json 없음 · 오프라인 — 기존 화면 그대로 */ }
 }
+/* 2026-12-31 주간 루틴 글씨 클릭 → 가로선(취소선) 토글
+ * 키는 `${날짜}|${루틴 종류}`(edit·shoot·pub·blog). AS.calRoutineDone에 true/false로 기억하고
+ * 기기 localStorage(soyoung-diary-app-v1)에만 저장한다 — 노션·Supabase app_state 동기화 대상(AZ_KEYS) 아님.
+ * 값이 없으면 기존 blog-status.json 자동 체크(블로그 항목만)를 그대로 따른다. */
+function calRoutineKey(d,r){ return d+'|'+((r&&r.cls)||'') }
+function calRoutineAutoDone(d,r){ return !!(r&&r.cls==='blog'&&blogStatusOf(d)) }
+function calRoutineDone(d,r){
+  const m=(AS.calRoutineDone&&typeof AS.calRoutineDone==='object'&&!Array.isArray(AS.calRoutineDone))?AS.calRoutineDone:null;
+  const k=calRoutineKey(d,r);
+  if(m&&Object.prototype.hasOwnProperty.call(m,k)&&typeof m[k]==='boolean') return m[k];
+  return calRoutineAutoDone(d,r);
+}
+function calRoutineToggle(d,r,ev){
+  if(ev){ ev.preventDefault(); ev.stopPropagation(); }
+  if(!AS.calRoutineDone||typeof AS.calRoutineDone!=='object'||Array.isArray(AS.calRoutineDone)) AS.calRoutineDone={};
+  const k=calRoutineKey(d,r), next=!calRoutineDone(d,r);
+  if(next===calRoutineAutoDone(d,r)) delete AS.calRoutineDone[k]; else AS.calRoutineDone[k]=next;
+  saveNow();
+  const ae=document.activeElement, wantFocus=!!(ev&&ev.type==='keydown')||!!(ae&&ae.dataset&&ae.dataset.rtkey===k);
+  renderCal();
+  if(wantFocus){ const n=[...document.querySelectorAll('#aCalRoot [data-rtkey]')].find(x=>x.dataset.rtkey===k); if(n){ try{ n.focus({preventScroll:true}) }catch(_){} } }
+}
+/* 클릭 한 줄 동작: 가로선 토글 + 커서·aria 바인딩 (월간 태그·선택일 패널·주간 보드·마인드맵·겹쳐보기 일간 공용) */
+function calRoutineBind(node,d,r){
+  const k=calRoutineKey(d,r), on=calRoutineDone(d,r);
+  node.dataset.rtkey=k;
+  node.classList.toggle('bl-done',on);
+  node.setAttribute('aria-pressed',String(on));
+  node.onclick=ev=>calRoutineToggle(d,r,ev);
+  node.ondblclick=ev=>ev.stopPropagation();
+  if(node.tagName!=='BUTTON') node.onkeydown=ev=>{ if(ev.target!==node) return; if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); calRoutineToggle(d,r,ev) } };
+  return node;
+}
 function calRoutineTip(r,d){
   const bs=(r&&r.channel==='블로그')?blogStatusOf(d):null;
-  return (r.label||r.badge||'주간 루틴')+' · 고정 주간 루틴'+(bs?' · '+bs.label+(bs.title?' · '+bs.title:''):'');
+  const on=calRoutineDone(d,r);
+  return (r.label||r.badge||'주간 루틴')+' · 고정 주간 루틴'+(bs?' · '+bs.label+(bs.title?' · '+bs.title:''):'')+(on?' · 가로선 완료 — 누르면 해제':' · 누르면 가로선으로 완료 체크');
 }
-/* 월간 칸의 주간 루틴 태그 — 블로그 발행 완료/예약이면 가로선 */
+function calRoutineAria(r,d,on,bs){
+  return (r.badge||r.label||r.short||'주간 루틴')+(bs?' · '+bs.label:'')+(on?' · 완료, 누르면 해제':' · 누르면 가로선으로 완료 체크');
+}
+/* 월간 칸의 주간 루틴 태그 — 누르면 가로선 토글, 블로그 발행 완료/예약이면 기본 가로선 */
 function calRoutineTag(r,d){
   const bs=(r&&r.channel==='블로그')?blogStatusOf(d):null;
-  const t=el('span','rt k-'+r.cls+(bs?' bl-done':''));
+  const t=el('button','rt k-'+r.cls+' rt-tgl'); t.type='button';
   t.append(el('span','rt-t',r.short||r.badge));
+  calRoutineBind(t,d,r);
   t.title=calRoutineTip(r,d);
-  if(bs) t.setAttribute('aria-label',(r.short||r.badge||'블로그')+' · '+bs.label);
+  t.setAttribute('aria-label',calRoutineAria(r,d,calRoutineDone(d,r),bs));
   return t;
+}
+/* 선택일 패널 · 겹쳐보기 일간 루틴 한 줄 (＋ 버튼은 withAdd일 때만) */
+function calRoutineRow(r,d,extraCls,withAdd){
+  const bs=(r&&r.channel==='블로그')?blogStatusOf(d):null;
+  const row=el('div','cal-crrow'+(extraCls?' '+extraCls:''));
+  row.tabIndex=0; row.setAttribute('role','button');
+  const dot=el('span','cal-cpdot'); dot.style.background=r.dot||(r.channel?calChDot(r.channel):CAL_SHOOT_DOT);
+  row.append(dot, el('span','cal-crlabel',r.badge||r.label));
+  if(bs) row.append(el('span','cal-crstate',bs.label));
+  if(withAdd&&r.channel){
+    const add=el('button','cal-cradd','＋'); add.type='button';
+    add.title='이 루틴에 맞는 콘텐츠를 추가해요'; add.setAttribute('aria-label',r.badge+' 콘텐츠 추가');
+    add.onclick=ev=>{ ev.stopPropagation(); calNewContentFor(d,{channel:r.channel}) };
+    add.onkeydown=ev=>ev.stopPropagation();
+    row.append(add);
+  }
+  calRoutineBind(row,d,r);
+  row.title=calRoutineTip(r,d);
+  row.setAttribute('aria-label',calRoutineAria(r,d,calRoutineDone(d,r),bs));
+  return row;
 }
 /* 2026-12-31 새 주간 콘텐츠 루틴 — 월·화 편집·카드뉴스 / 수 촬영 / 목·금 다음 주치 발행·예약 */
 const CAL_ROUTINE_WD={
@@ -8339,6 +8424,7 @@ function renderCalContentLegend(){
   [['릴스','reels'],['카드뉴스','card'],['블로그','blog'],['스레드','thread']].forEach(([name,cls])=>chans.append(el('span','cal-clg-ch k-'+cls,name)));
   chans.append(el('span','cal-clg-done','완료'));
   lg.append(chans);
+  lg.append(el('span','cal-clg-tip','글씨를 누르면 가로선 완료 · 다시 누르면 해제'));
   if(calOverlayOn()) lg.append(el('span','cal-clg-ov','전체 캘린더 함께 보는 중 · 파스텔=종일·긴 일정 / 막대=시간 일정'));
 }
 function renderCalContentPanel(){
@@ -8362,21 +8448,7 @@ function renderCalContentPanel(){
   if(rts.length){
     const h0=el('div','cal-seclbl'); h0.append(el('span','','주간 루틴')); body.append(h0);
     const list=el('div','cal-crlist');
-    rts.forEach(r=>{
-      const bs=(r.channel==='블로그')?blogStatusOf(d):null;
-      const row=el('div','cal-crrow'+(bs?' bl-done':''));
-      const dot=el('span','cal-cpdot'); dot.style.background=r.dot||(r.channel?calChDot(r.channel):CAL_SHOOT_DOT);
-      row.title=calRoutineTip(r,d);
-      row.append(dot, el('span','cal-crlabel',r.badge));
-      if(bs) row.append(el('span','cal-crstate',bs.label));
-      if(r.channel){
-        const add=el('button','cal-cradd','＋'); add.type='button';
-        add.title='이 루틴에 맞는 콘텐츠를 추가해요'; add.setAttribute('aria-label',r.badge+' 콘텐츠 추가');
-        add.onclick=()=>calNewContentFor(d,{channel:r.channel});
-        row.append(add);
-      }
-      list.append(row);
-    });
+    rts.forEach(r=>list.append(calRoutineRow(r,d,'',true)));
     body.append(list);
   }
 
