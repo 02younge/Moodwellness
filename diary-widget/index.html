@@ -1054,6 +1054,12 @@ select.cal-linksel.dlg{width:100%;max-width:none;flex:1 1 auto;font-size:12.5px;
 .cal-clg-ch.k-thread{--c:#6F9EDC}
 .cal-clg-done{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;color:#93A5B7}
 .cal-clg-done::before{content:'✓';font-weight:800;color:#8FB7A0}
+/* 2026-12-31 주간 루틴 1줄 요약 바 — 무채색 + 플럼(#7E2E63) 포인트 */
+.cal-clg-brief{display:inline-flex;align-items:center;flex-wrap:wrap;gap:1px 0;max-width:100%;padding:3px 10px;border-radius:10px;background:#FBF7FA;border:1px solid #EFE4EB;color:#5B5560;font-size:10.5px;font-weight:600;letter-spacing:-.15px;line-height:1.5}
+.cal-clg-rt{display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap}
+.cal-clg-rt b{font-weight:800;color:#7E2E63}
+.cal-clg-sep{font-style:normal;color:#D8B4CB;margin:0 6px}
+.cal-clg-chans{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 12px}
 .cal-cellleft{display:flex;align-items:center;min-width:0;flex:1;overflow:hidden}
 .cal-rts{display:inline-flex;align-items:center;margin-left:5px;min-width:0;overflow:hidden;white-space:nowrap;font-size:9.5px;font-weight:650;height:20px;color:#A3B2C1;letter-spacing:-.2px}
 .cal-rts .rt{display:inline-flex;align-items:center;white-space:nowrap}
@@ -1062,6 +1068,9 @@ select.cal-linksel.dlg{width:100%;max-width:none;flex:1 1 auto;font-size:12.5px;
 .cal-rts .rt.k-card{color:#8B7FC9}
 .cal-rts .rt.k-reels{color:#C27AA0}
 .cal-rts .rt.k-shoot{color:#B38F4C}
+/* 2026-12-31 새 주간 루틴 배지 색 — 편집·카드뉴스(플럼) · 발행·예약(세이지) */
+.cal-rts .rt.k-edit{color:#7E2E63}
+.cal-rts .rt.k-pub{color:#5E8E72}
 /* 2026-12-28 콘텐츠 캘린더 블로그 발행 가로선 체크 — blog-status.json(published·scheduled) */
 .cal-rts .rt.bl-done .rt-t{text-decoration:line-through;text-decoration-thickness:1.5px;opacity:.62}
 #aCalRoot .cal-crrow.bl-done .cal-crlabel{text-decoration:line-through;text-decoration-thickness:1.5px;opacity:.62}
@@ -1111,7 +1120,10 @@ select.cal-linksel.dlg{width:100%;max-width:none;flex:1 1 auto;font-size:12.5px;
   #aCalRoot .cal-toolbar{padding:6px 8px;gap:5px;border-radius:14px;margin-bottom:8px}
   .cal-sectionseg button{padding:5px 10px;font-size:11px}
   .cal-crseg button{padding:4px 9px;font-size:10.5px}
-  .cal-clg{gap:8px;font-size:9.5px;margin:-1px 2px 8px}
+  .cal-clg{gap:6px 8px;font-size:9.5px;margin:-1px 2px 8px}
+  .cal-clg-brief{padding:2px 8px;font-size:9.5px;line-height:1.55}
+  .cal-clg-sep{margin:0 4px}
+  .cal-clg-chans{gap:3px 9px}
   .cal-rts{font-size:8px;margin-left:3px;height:18px}
   .cal-cell.content{min-height:72px}
   .cal-cptitle,.cal-cevtitle{font-size:10px}
@@ -7152,7 +7164,7 @@ function calBoardDay(){
     if(rts.length||cts.length){
       const block=el('div','cal-allblock cal-cdayblock');
       const bh=el('div','cal-seclbl'); bh.append(el('span','','콘텐츠'),el('span','cal-seccount',String(cts.length+rts.length))); block.append(bh);
-      rts.forEach(r=>{ const bs=(r.channel==='블로그')?blogStatusOf(d):null; const row=el('div','cal-crrow cal-cdayrt'+(bs?' bl-done':'')); const dot=el('span','cal-cpdot'); dot.style.background=r.channel?calChDot(r.channel):CAL_SHOOT_DOT; row.title=calRoutineTip(r,d); row.append(dot, el('span','cal-crlabel',r.badge||r.label)); if(bs) row.append(el('span','cal-crstate',bs.label)); block.append(row) });
+      rts.forEach(r=>{ const bs=(r.channel==='블로그')?blogStatusOf(d):null; const row=el('div','cal-crrow cal-cdayrt'+(bs?' bl-done':'')); const dot=el('span','cal-cpdot'); dot.style.background=r.dot||(r.channel?calChDot(r.channel):CAL_SHOOT_DOT); row.title=calRoutineTip(r,d); row.append(dot, el('span','cal-crlabel',r.badge||r.label)); if(bs) row.append(el('span','cal-crstate',bs.label)); block.append(row) });
       if(cts.length){ const list=el('div','cal-cplist'); cts.forEach(c=>list.append(calContentCard(c))); block.append(list) }
       wrap.append(block);
     }
@@ -7293,7 +7305,7 @@ function calWkbTaskRow(t){
 function calWkbRoutineRow(r,d){
   const bs=(r&&r.channel==='블로그')?blogStatusOf(d):null;
   const row=el('div','wkb-task wkb-routine'+(bs?' bl-done':''));
-  const dot=el('span','wkb-cdot'); dot.style.background=r.channel?calChDot(r.channel):CAL_SHOOT_DOT;
+  const dot=el('span','wkb-cdot'); dot.style.background=r.dot||(r.channel?calChDot(r.channel):CAL_SHOOT_DOT);
   row.append(dot, el('span','wkb-tasktitle wkb-routinetitle',r.badge||r.label));
   row.title=calRoutineTip(r,d);
   if(bs) row.setAttribute('aria-label',(r.badge||r.label||'블로그')+' · '+bs.label);
@@ -7489,7 +7501,7 @@ function mmLeafRoutine(r,d){
   const bs=(r&&r.channel==='블로그')?blogStatusOf(d):null;
   const box=el('div','mm-leaf mm-leaf-routine'+(bs?' bl-done':''));
   box.title=calRoutineTip(r,d);
-  const dot=el('span','mm-cdot'); dot.style.background=r.channel?calChDot(r.channel):CAL_SHOOT_DOT;
+  const dot=el('span','mm-cdot'); dot.style.background=r.dot||(r.channel?calChDot(r.channel):CAL_SHOOT_DOT);
   box.append(dot, el('span','mm-leaftitle',r.badge||r.label));
   if(bs) box.setAttribute('aria-label',(r.badge||r.label||'블로그')+' · '+bs.label);
   return box;
@@ -7933,11 +7945,12 @@ function renderCalPanel(){
     if(ti){ ti.focus(); try{ ti.setSelectionRange(ti.value.length,ti.value.length) }catch(_){} }
   }
 }
-/* ---------- 콘텐츠 제작 캘린더 (2026-12-24 · 12-24 심플 개편) ----------
- * 고정 주간 루틴(2026-12-28 월요일부터 적용):
- *  · 블로그 — 월·화·목·토 주 4일
- *  · 개인 인스타 브랜딩 기본(주 2회) — 화 카드뉴스 1, 목 릴스 1 (수 촬영 데이)
- *  · 개인 인스타 브랜딩 확장(주 4회) — 화·금 카드뉴스 2, 목·일 릴스 2 */
+/* ---------- 콘텐츠 제작 캘린더 (2026-12-24 · 12-31 새 주간 루틴 개편) ----------
+ * 고정 주간 루틴(2026-12-28 월요일부터 적용 · 2026-12-31 소영님 지시로 개편):
+ *  · 월·화 — 편집 · 카드뉴스 제작
+ *  · 수    — 촬영
+ *  · 목·금 — 다음 주치 발행 · 예약 준비
+ *  · 발행 체크 — blog-status.json에 published·scheduled 기록이 있는 날에만 `블로그` 항목을 더해 가로선(취소선) */
 const CAL_ROUTINE_START='2026-12-28';
 const CAL_CH_STYLES={
   '릴스':{cls:'reels',dot:'#E58FB7',bg:'#FDE9F1',fg:'#B8437C'},
@@ -8144,20 +8157,21 @@ function calRoutineTag(r,d){
   if(bs) t.setAttribute('aria-label',(r.short||r.badge||'블로그')+' · '+bs.label);
   return t;
 }
+/* 2026-12-31 새 주간 콘텐츠 루틴 — 월·화 편집·카드뉴스 / 수 촬영 / 목·금 다음 주치 발행·예약 */
+const CAL_ROUTINE_WD={
+  1:{cls:'edit',short:'편집·카드',badge:'편집 · 카드뉴스 제작',label:'편집 · 카드뉴스 제작',channel:'카드뉴스',dot:'#7E2E63'},
+  2:{cls:'edit',short:'편집·카드',badge:'편집 · 카드뉴스 제작',label:'편집 · 카드뉴스 제작',channel:'카드뉴스',dot:'#7E2E63'},
+  3:{cls:'shoot',short:'촬영',badge:'촬영',label:'촬영',channel:null,dot:CAL_SHOOT_DOT},
+  4:{cls:'pub',short:'발행·예약',badge:'다음 주치 발행 · 예약 준비',label:'다음 주치 발행 · 예약 준비',channel:null,dot:'#5E8E72'},
+  5:{cls:'pub',short:'발행·예약',badge:'다음 주치 발행 · 예약 준비',label:'다음 주치 발행 · 예약 준비',channel:null,dot:'#5E8E72'}
+};
 function calRoutineOf(d){
   if(!d||d<CAL_ROUTINE_START) return [];
-  const wd=calDow(d), ex=AS.calRoutine==='expand', out=[];
-  if([1,2,4,6].includes(wd)) out.push({cls:'blog',short:'블로그',badge:'블로그',label:'블로그 발행',channel:'블로그'});
-  if(wd===3) out.push({cls:'shoot',short:'촬영',badge:'촬영 데이',label:'촬영 데이',channel:null});
-  if(ex){
-    if(wd===2) out.push({cls:'card',short:'카드뉴스',badge:'카드뉴스 1',label:'카드뉴스 ① 발행',channel:'카드뉴스'});
-    if(wd===5) out.push({cls:'card',short:'카드뉴스',badge:'카드뉴스 2',label:'카드뉴스 ② 발행',channel:'카드뉴스'});
-    if(wd===4) out.push({cls:'reels',short:'릴스',badge:'릴스 1',label:'릴스 ① 발행',channel:'릴스'});
-    if(wd===0) out.push({cls:'reels',short:'릴스',badge:'릴스 2',label:'릴스 ② 발행',channel:'릴스'});
-  } else {
-    if(wd===2) out.push({cls:'card',short:'카드뉴스',badge:'카드뉴스 1편',label:'카드뉴스 1편 발행',channel:'카드뉴스'});
-    if(wd===4) out.push({cls:'reels',short:'릴스',badge:'릴스 1편',label:'릴스 1편 발행',channel:'릴스'});
-  }
+  const wd=calDow(d), out=[];
+  const def=CAL_ROUTINE_WD[wd];
+  if(def) out.push({cls:def.cls,short:def.short,badge:def.badge,label:def.label,channel:def.channel,dot:def.dot});
+  /* blog-status.json에 발행 완료·예약 기록이 있는 날만 블로그 체크 항목을 더한다(가로선) */
+  if(blogStatusOf(d)) out.push({cls:'blog',short:'블로그',badge:'블로그 발행',label:'블로그 발행',channel:'블로그'});
   return out;
 }
 function calContentOnDay(d){ return cnItems().filter(c=>cnDateOf(c)===d) }
@@ -8307,12 +8321,24 @@ function calContentEventCard(e){
   if(e.googleLinked) card.append(el('div','cal-gname','Google 캘린더 · '+(e.googleCalendar||'기타')));
   return card;
 }
-/* 한 줄 점 범례: ● 릴스  ● 카드뉴스  ● 블로그  ● 스레드  ✓ 완료 */
+/* 주간 루틴 1줄 요약 바 + 한 줄 점 범례: 월·화 편집·카드뉴스 제작 · 수 촬영 · 목·금 다음 주치 발행·예약 준비 / ● 릴스 ● 카드뉴스 ● 블로그 ● 스레드 ✓ 완료 */
 function renderCalContentLegend(){
   const lg=$('calContentLegend'); if(!lg) return;
   lg.replaceChildren();
-  [['릴스','reels'],['카드뉴스','card'],['블로그','blog'],['스레드','thread']].forEach(([name,cls])=>lg.append(el('span','cal-clg-ch k-'+cls,name)));
-  lg.append(el('span','cal-clg-done','완료'));
+  const brief=el('span','cal-clg-brief');
+  brief.setAttribute('role','note');
+  brief.setAttribute('aria-label','주간 루틴 · 월·화 편집·카드뉴스 제작 · 수 촬영 · 목·금 다음 주치 발행·예약 준비');
+  [['월·화','편집·카드뉴스 제작'],['수','촬영'],['목·금','다음 주치 발행·예약 준비']].forEach(([day,txt],i)=>{
+    if(i) brief.append(el('i','cal-clg-sep','·'));
+    const s=el('span','cal-clg-rt');
+    s.append(el('b','',day), el('span','',txt));
+    brief.append(s);
+  });
+  lg.append(brief);
+  const chans=el('span','cal-clg-chans');
+  [['릴스','reels'],['카드뉴스','card'],['블로그','blog'],['스레드','thread']].forEach(([name,cls])=>chans.append(el('span','cal-clg-ch k-'+cls,name)));
+  chans.append(el('span','cal-clg-done','완료'));
+  lg.append(chans);
   if(calOverlayOn()) lg.append(el('span','cal-clg-ov','전체 캘린더 함께 보는 중 · 파스텔=종일·긴 일정 / 막대=시간 일정'));
 }
 function renderCalContentPanel(){
@@ -8339,7 +8365,7 @@ function renderCalContentPanel(){
     rts.forEach(r=>{
       const bs=(r.channel==='블로그')?blogStatusOf(d):null;
       const row=el('div','cal-crrow'+(bs?' bl-done':''));
-      const dot=el('span','cal-cpdot'); dot.style.background=r.channel?calChDot(r.channel):CAL_SHOOT_DOT;
+      const dot=el('span','cal-cpdot'); dot.style.background=r.dot||(r.channel?calChDot(r.channel):CAL_SHOOT_DOT);
       row.title=calRoutineTip(r,d);
       row.append(dot, el('span','cal-crlabel',r.badge));
       if(bs) row.append(el('span','cal-crstate',bs.label));
@@ -8449,7 +8475,7 @@ function renderCalChrome(){
   }
   renderCalSources();
   const qb=$('calQuietBar'); if(qb) qb.hidden=isC&&!ovl;
-  const rt=$('calRoutineSeg'); if(rt) rt.hidden=!isC;
+  const rt=$('calRoutineSeg'); if(rt) rt.hidden=true; /* 2026-12-31 새 주간 루틴은 요일 고정 — 주 2회/주 4회 토글 숨김 */
   const ov=$('calOverlayToggle'); if(ov){ ov.hidden=!isC; ov.classList.toggle('on',ovl); ov.setAttribute('aria-checked',String(ovl)) }
   const lg=$('calContentLegend'); if(lg){ lg.hidden=!isC; if(isC) renderCalContentLegend() }
   document.querySelectorAll('#calSectionSeg button').forEach(b=>{ const on=b.dataset.cs===AS.calSection; b.classList.toggle('on',on); b.setAttribute('aria-selected',String(on)) });
