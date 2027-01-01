@@ -37,7 +37,10 @@ function teacherLabel(name){return dbText(name);}
 
 function activeDates(s){const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()); return (!s.end_date||s.end_date>=today)&&s.status!=='ended';}
 function currentSlots(p){return mwState.sessions.filter(s=>s.program_id===p.id&&activeDates(s)).sort((a,b)=>a.weekday-b.weekday||a.start_time.localeCompare(b.start_time));}
-function scheduleText(p){const slots=currentSlots(p); return slots.length?slots.map(s=>`${MW_DAYS[s.weekday-1]} ${s.start_time.slice(0,5)}–${s.end_time.slice(0,5)}${s.start_date?' (from '+s.start_date+')':''}`).join(' / '):'Ask the instructor for the schedule';}
+function scheduleDayOfDate(d){const t=new Date(d+'T00:00:00Z'); return Number.isNaN(t.getTime())?'':MW_DAYS[(t.getUTCDay()+6)%7];}
+function slotScheduleText(s){const time=s.start_time.slice(0,5)+'–'+s.end_time.slice(0,5); if(s.start_date&&s.end_date&&s.start_date===s.end_date)return `${s.start_date} (${scheduleDayOfDate(s.start_date)}) ${time}`; return `${MW_DAYS[s.weekday-1]} ${time}${s.start_date?' (from '+s.start_date+')':''}`;}
+function bookingLabel(url){return /booking\.naver\.com/i.test(url||'')?'Book on Naver':'Book now';}
+function scheduleText(p){const slots=currentSlots(p); const list=slots.map(slotScheduleText).join(' / '); if(p.always_bookable)return list?'Always bookable · Fixed sessions '+list:'Always bookable · Book for your preferred date'; return list||'Ask the instructor for the schedule';}
 function tagList(p){const wrap=el('div','mw-tags'); (p.tags||[]).forEach(t=>wrap.append(el('span','mw-tag','#'+tagLabel(t)))); return wrap;}
 function teacherNameLink(p){const profile=publicProfiles().find(t=>t.owner_id===p.owner_id); if(!profile)return el('span','coach',teacherLabel(p.teacher_name)); const b=button(teacherLabel(p.teacher_name)+' · About instructor',()=>{closeDialog('mw-detail'); if(location.hash==='#teacher/'+profile.owner_id)teacherRoute(); else location.hash='teacher/'+profile.owner_id;}); b.className='mw-teacher-link'; return b;}
 
@@ -49,12 +52,15 @@ function priceText(program){return priceLabel(program)+' '+priceAmount(program);
 
 function renderCard(p, action){
   const c=el('article','program-card');
-  c.append(photo(p.image_url,'mw-card-photo',programTitle(p)),teacherNameLink(p),el('h3','',programTitle(p)),el('div','mw-status',MW_STATUS[p.status]||p.status),el('p','schedule',scheduleText(p)),el('p','description',dbText(p.description||'').slice(0,160)),el('p','mw-trial-badge',MW_TRIAL[p.trial_status]||MW_TRIAL.inquiry),tagList(p));
-  if(['private','regular'].includes(p.category)&&p.normal_price!=null){
+  c.append(photo(p.image_url,'mw-card-photo',programTitle(p)),teacherNameLink(p),el('h3','',programTitle(p)),el('div','mw-status',MW_STATUS[p.status]||p.status),el('p','schedule',scheduleText(p)),el('p','description',dbText(p.description||'').slice(0,160)),el('p','mw-trial-badge',MW_TRIAL[p.trial_status]||MW_TRIAL.inquiry));
+  if(p.always_bookable)c.append(el('p','mw-trial-badge','Always bookable'));
+  c.append(tagList(p));
+  if(['private','regular','oneday'].includes(p.category)&&p.normal_price!=null){
     const pr=el('div','price'); pr.append(el('span','',priceLabel(p)),el('strong','',priceAmount(p))); c.append(pr);
     if(!isMovementTrial(p))c.append(el('small','mw-price-note',eventPriceNote));
   }
-  c.append(action ?? button('View class details',()=>showDetail(p),true));
+  const bookUrl=safeLink(p.booking_url); if(bookUrl)c.append(link(bookingLabel(bookUrl),bookUrl,true));
+  c.append(action ?? button('View class details',()=>showDetail(p),!bookUrl));
   return c;
 }
 
@@ -118,10 +124,11 @@ function programGallery(p){
 function showDetail(p){
   detailReturnFocus=document.activeElement;
   const body=dialog('mw-detail',programTitle(p));
-  const gallery=programGallery(p); const photoFirst=['private','regular'].includes(p.category);
+  const gallery=programGallery(p); const photoFirst=['private','regular','oneday'].includes(p.category);
   if(photoFirst&&gallery){gallery.classList.add('mw-gallery-first'); body.append(gallery);}
   body.closest('dialog').scrollTop=0;
   body.append(el('span','eyebrow',MW_CATEGORY[p.category]),el('h3','mw-heading',programTitle(p)),el('p','mw-muted',teacherLabel(p.teacher_name)),el('div','mw-status',MW_STATUS[p.status]||p.status),tagList(p),el('p','mw-detail-copy',dbText(p.description)),el('h4','','Class schedule'),el('p','mw-detail-copy',scheduleText(p)));
+  if(p.always_bookable)body.append(el('p','mw-muted','Always bookable · Book for your preferred date'));
   if(p.duration_minutes||p.capacity)body.append(el('p','mw-muted',`${p.duration_minutes?p.duration_minutes+' min':''}${p.capacity?' · Up to '+p.capacity:''}`));
   for(const [name,key] of [['Recommended for','recommended_for'],['Location','location'],['What to bring','preparation']]){if(p[key])body.append(el('h4','',name),el('p','mw-detail-copy',dbText(p[key])));}
   body.append(el('h4','','First class & trial'),el('p','mw-trial-badge',MW_TRIAL[p.trial_status]||MW_TRIAL.inquiry));
@@ -130,14 +137,15 @@ function showDetail(p){
   if(p.normal_price!=null&&!isMovementTrial(p))body.append(el('small','mw-price-note',eventPriceNote));
   const actions=el('div','mw-actions'); const ownerProfile=publicProfiles().find(t=>t.owner_id===p.owner_id);
   const directUrl=p.category==='spa'?MW_CONFIG.spa:programInquiryUrl(p,ownerProfile);
-  if(directUrl)actions.append(link(p.category==='spa'?'YJ SPA information & booking':p.status==='full'?'Ask the instructor about the waitlist':'Contact the instructor directly',directUrl,true));
+  const bookUrl=safeLink(p.booking_url); if(bookUrl)actions.append(link(bookingLabel(bookUrl),bookUrl,true));
+  if(directUrl)actions.append(link(p.category==='spa'?'YJ SPA information & booking':p.status==='full'?'Ask the instructor about the waitlist':'Contact the instructor directly',directUrl,!bookUrl));
   else if(ownerProfile){
-    actions.append(button('View instructor profile',()=>{closeDialog('mw-detail'); location.hash='#teacher/'+ownerProfile.owner_id;},true));
+    actions.append(button('View instructor profile',()=>{closeDialog('mw-detail'); location.hash='#teacher/'+ownerProfile.owner_id;},!bookUrl));
     body.append(el('p','mw-muted',"A direct inquiry link for this instructor isn't registered yet. The studio will confirm whether the class is available."));
     actions.append(link('Ask the studio about classes',MW_CONFIG.center));
   }else{
     body.append(el('p','mw-muted',"The instructor's direct inquiry link isn't registered yet. The studio will confirm whether the class is available."));
-    actions.append(link('Ask the studio about classes',MW_CONFIG.center,true));
+    actions.append(link('Ask the studio about classes',MW_CONFIG.center,!bookUrl));
   }
   body.append(actions);
   if(publicProfiles().some(t=>t.owner_id===p.owner_id))body.append(teacherNameLink(p));
@@ -269,7 +277,7 @@ function matchesTime(p,time){
   return slots.some(s=>{const h=Number(s.start_time.slice(0,2)); return time==='weekend'?s.weekday>=6:s.weekday<=5&&(time==='morning'?h<12:time==='day'?h>=12&&h<18:h>=18);});
 }
 function eligiblePrograms(programs){
-  return programs.filter(p=>p.published&&p.approval_status==='approved'&&['private','regular','oneday'].includes(p.category)&&['recruiting','full','upcoming'].includes(p.status)&&(!mwState.sessions.some(s=>s.program_id===p.id)||currentSlots(p).length>0));
+  return programs.filter(p=>p.published&&p.approval_status==='approved'&&['private','regular','oneday'].includes(p.category)&&['recruiting','full','upcoming'].includes(p.status)&&(p.always_bookable||!mwState.sessions.some(s=>s.program_id===p.id)||currentSlots(p).length>0));
 }
 function assessProgram(p,a){
   const selected=v=>v&&v!=='any';
