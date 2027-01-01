@@ -7340,11 +7340,11 @@ function calWkbContentRow(c,d){
   const ch=String(c.channel||''), done=calContentDone(c);
   const row=el('div','wkb-task wkb-content'+(done?' done':'')); row.dataset.id=c.id;
   const btn=el('button','wkb-taskbtn'); btn.type='button';
-  btn.title='콘텐츠 · '+(ch||'채널 미정')+' · '+(c.status||cnStageOf(c)||'')+' · 눌러서 상세 보기';
-  btn.setAttribute('aria-label',(c.title||'콘텐츠')+' 콘텐츠 상세');
+  btn.title=calContentKindTip(c)+' · 콘텐츠 · '+(ch||'채널 미정')+' · '+(c.status||cnStageOf(c)||'')+' · 눌러서 상세 보기';
+  btn.setAttribute('aria-label',calContentTitle(c)+' · '+calContentEmojiOf(c).label+' · 콘텐츠 상세');
   if(done) btn.append(el('span','wkb-ckchk','✓'));
   const dot=el('span','wkb-cdot'); dot.style.background=calChDot(ch);
-  btn.append(dot, el('span','wkb-tasktitle',c.title||'(제목 없음)'));
+  btn.append(dot, el('span','wkb-tasktitle',calContentTitle(c)));
   btn.onclick=ev=>{ ev.stopPropagation(); if(d) calSelectDay(d); openContentDialog(c) };
   row.append(btn);
   return row;
@@ -7506,11 +7506,11 @@ function mmLeafTask(t){
 function mmLeafContent(c,d){
   const done=calContentDone(c);
   const box=el('div','mm-leaf mm-leaf-content'+(done?' done':'')); box.tabIndex=0; box.setAttribute('role','button');
-  box.title='콘텐츠 · '+(c.channel||'채널 미정')+' · '+(c.status||cnStageOf(c)||'');
-  box.setAttribute('aria-label',(c.title||'콘텐츠')+' 콘텐츠 상세');
+  box.title=calContentKindTip(c)+' · 콘텐츠 · '+(c.channel||'채널 미정')+' · '+(c.status||cnStageOf(c)||'');
+  box.setAttribute('aria-label',calContentTitle(c)+' · '+calContentEmojiOf(c).label+' · 콘텐츠 상세');
   const dot=el('span','mm-cdot'); dot.style.background=calChDot(String(c.channel||''));
   if(done) box.append(el('span','mm-ckchk','✓'));
-  box.append(dot, el('span','mm-leaftitle',c.title||'(제목 없음)'));
+  box.append(dot, el('span','mm-leaftitle',calContentTitle(c)));
   box.onclick=ev=>{ ev.stopPropagation(); if(d) calSelectDay(d); openContentDialog(c) };
   box.onkeydown=ev=>{ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); if(d) calSelectDay(d); openContentDialog(c) } };
   return box;
@@ -8269,6 +8269,38 @@ function calNewContentFor(d,opts){
   openContentDialog(null,{stage:'발행 준비',status:'제작 전',channel:opts.channel||null,publishDate:d,pageType:'발행 일정'});
 }
 const calContentDone=c=>{ const st=c.status||(cnBucketOf(c)==='done'?'제작 완료':''); return st==='제작 완료'||cnBucketOf(c)==='done' };
+/* 2027-01-01 개별 기획안 이모지 — `✏️ 기획` / `📤 발행·마감` (소영님 슬랙 지시)
+ * 노션 `콘텐츠 기획안 / 발행 일정` DB(data.contents) 기준으로 판단한다.
+ *  1) 이미 `✏️`·`📤`로 시작하는 제목은 그대로 둔다(중복 방지)
+ *  2) 업로드 완료·발행 완료 채널·노트 단계 `발행 완료` → 📤
+ *  3) 노트 단계 `발행 준비`·`재활용` → 📤 (발행·마감)
+ *  4) 노트 단계 `아이디어` → ✏️ (기획)
+ *  5) 단계가 없으면 페이지 유형: `발행 일정` → 📤 / `기획안` → ✏️
+ *  6) 그래도 없으면 제목 키워드(발행·업로드·예약·마감·게시 → 📤 / 기획·초안·대본·편집·카드뉴스·아이디어 → ✏️), 기본 ✏️ 기획 */
+const CAL_CONTENT_KINDS={plan:{key:'plan',emoji:'✏️',label:'기획'},pub:{key:'pub',emoji:'📤',label:'발행·마감'}};
+function calContentHasEmoji(t){ return /^\s*(?:✏\uFE0F?|📤)/u.test(String(t||'')) }
+function calContentEmojiOf(c){
+  const t=String((c&&c.title)||'').trim();
+  if(/^\s*✏\uFE0F?/u.test(t)) return CAL_CONTENT_KINDS.plan;
+  if(/^\s*📤/u.test(t)) return CAL_CONTENT_KINDS.pub;
+  const st=String((c&&c.stage)||'');
+  const uploaded=!!(c&&c.uploaded)||(Array.isArray(c&&c.publishedChannels)&&c.publishedChannels.length>0);
+  if(uploaded||st==='발행 완료'||st==='발행 준비'||st==='재활용') return CAL_CONTENT_KINDS.pub;
+  if(st==='아이디어') return CAL_CONTENT_KINDS.plan;
+  const pg=String((c&&c.pageType)||'');
+  if(pg==='발행 일정') return CAL_CONTENT_KINDS.pub;
+  if(pg==='기획안') return CAL_CONTENT_KINDS.plan;
+  if(/(발행|업로드|예약|마감|게시)/.test(t)) return CAL_CONTENT_KINDS.pub;
+  if(/(기획|초안|대본|편집|카드뉴스|아이디어)/.test(t)) return CAL_CONTENT_KINDS.plan;
+  return CAL_CONTENT_KINDS.plan;
+}
+/* 화면에 보여 줄 제목 — 이모지가 없을 때만 `✏️ `·`📤 `를 앞에 붙인다 */
+function calContentTitle(c){
+  const raw=String((c&&c.title)||'(제목 없음)');
+  if(calContentHasEmoji(raw)) return raw;
+  return calContentEmojiOf(c).emoji+' '+raw;
+}
+function calContentKindTip(c){ const k=calContentEmojiOf(c); return k.emoji+' '+k.label }
 /* 날짜 칸: 작은 색 점(채널) + 제목 한 줄. 완료는 ✓ + 흐리게 */
 function calContentPill(c,d){
   const ch=String(c.channel||'');
@@ -8277,9 +8309,9 @@ function calContentPill(c,d){
   const b=el('button','cal-cpill'+(done?' done':'')); b.type='button';
   b.style.setProperty('--dot',calChDot(ch));
   if(done) b.append(el('span','cal-cpchk','✓'));
-  b.append(el('span','cal-cpdot'), el('span','cal-cptitle',c.title||'(제목 없음)'));
-  b.title=(ch||'채널 미정')+' · '+(st||'상태 미정')+' · '+cnStageOf(c)+(cnDateOf(c)?' · '+cnDateOf(c):'');
-  b.setAttribute('aria-label',(c.title||'콘텐츠')+' · '+(ch||'채널 미정')+' · '+(st||'상태 미정'));
+  b.append(el('span','cal-cpdot'), el('span','cal-cptitle',calContentTitle(c)));
+  b.title=calContentKindTip(c)+' · '+(ch||'채널 미정')+' · '+(st||'상태 미정')+' · '+cnStageOf(c)+(cnDateOf(c)?' · '+cnDateOf(c):'');
+  b.setAttribute('aria-label',calContentTitle(c)+' · '+calContentEmojiOf(c).label+' · '+(ch||'채널 미정')+' · '+(st||'상태 미정'));
   b.onclick=ev=>{ ev.stopPropagation(); calSelectDay(d); openContentDialog(c) };
   return b;
 }
@@ -8345,12 +8377,13 @@ function calContentCard(c){
   const done=calContentDone(c);
   const card=el('div','cal-cpcard'+(done?' done':''));
   card.tabIndex=0; card.setAttribute('role','button');
-  card.setAttribute('aria-label',(c.title||'콘텐츠')+' 상세 열기');
+  card.setAttribute('aria-label',calContentTitle(c)+' · '+calContentEmojiOf(c).label+' · 콘텐츠 상세 열기');
+  card.title=calContentKindTip(c)+' · '+(ch||'채널 미정')+' · '+(st||cnStageOf(c)||'상태 미정');
   card.onclick=e=>{ if(e.target.closest('button')) return; openContentDialog(c) };
   card.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openContentDialog(c) } };
   const top=el('div','cal-cpcard-top');
   const dot=el('span','cal-cpdot'); dot.style.background=calChDot(ch);
-  top.append(dot, el('span','cal-cpcard-title',c.title||'(제목 없음)'));
+  top.append(dot, el('span','cal-cpcard-title',calContentTitle(c)));
   card.append(top);
   const meta=el('div','cal-cpcard-meta');
   if(ch) meta.append(el('span','cn-chip',ch));
