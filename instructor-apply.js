@@ -20,7 +20,7 @@ form.onsubmit = async event => {
   status.textContent = '지원서를 접수하고 있습니다.';
   try {
     const data = Object.fromEntries(new FormData(form));
-    for (const name of ['name','email','background','specialty','proposal','availability','website']) {
+    for (const name of ['name','email','phone','background','specialty','proposal','availability','website']) {
       data[name] = data[name].trim();
     }
     const { error } = await db.from('mw_instructor_applications').insert({
@@ -28,7 +28,7 @@ form.onsubmit = async event => {
     });
     if (error) throw error;
     form.hidden = true;
-    status.textContent = '지원서를 접수했습니다. 검토 후 작성하신 이메일로 연락드리겠습니다.';
+    status.textContent = '지원서를 접수했습니다. 검토 후 작성하신 이메일이나 전화번호로 연락드리겠습니다.';
     status.focus();
   } catch {
     status.textContent = '지원서를 저장하지 못했습니다. 입력 내용을 확인하고 다시 시도해 주세요.';
