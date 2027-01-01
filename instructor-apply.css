@@ -19,5 +19,6 @@ form[hidden]{display:none}
 label{display:grid;gap:.35rem;font-weight:600}
 input:not([type=checkbox]),textarea,select{width:100%;border:1px solid #9e8f80;border-radius:.35rem;padding:.65rem;font:inherit;background:#fffdf9;color:inherit}
 .consent{display:flex;align-items:baseline;font-weight:400}
+.hint{margin:-.5rem 0 0;font-size:.9rem;color:#6a4c34}
 form button{justify-self:start}
 :focus-visible{outline:3px solid #a05d31;outline-offset:3px}

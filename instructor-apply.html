@@ -46,6 +46,8 @@
       <label>무드웰니스에서 열고 싶은 프로그램<textarea name="proposal" required maxlength="3000" rows="5" placeholder="어떤 고객을 만나고, 어떤 경험을 제공하고 싶은지 알려주세요."></textarea></label>
       <label>운영 가능한 요일과 시간<input name="availability" required maxlength="400"></label>
       <label>포트폴리오 또는 SNS 주소 (선택)<input type="url" name="website" maxlength="500" pattern="https://.+" placeholder="https://"></label>
+      <label>포트폴리오 파일 첨부 (선택)<input type="file" name="portfolio_files" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"></label>
+      <p class="hint">PDF, JPG, PNG, WEBP · 파일당 최대 10MB · 최대 3개</p>
       <label class="consent"><input name="consent" type="checkbox" required> 지원서의 정보를 지원 검토와 연락에 사용하는 데 동의합니다.</label>
       <button class="button" type="submit">지원서 제출</button>
     </form>
