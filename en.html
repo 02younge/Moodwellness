@@ -1,27 +1,996 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mood Wellness Studio | Private Barre & Pilates in Gangnam</title>
-<meta name="description" content="Explore private barre and Pilates, small-group classes and one-day wellness experiences in Gangnam, Seoul. See class pricing where available and inquire in English.">
-<link rel="stylesheet" href="./yj-spa/style.css?v=english-map">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mood Wellness | Private Barre &amp; Pilates, Small-Group Crews, One-day Classes in Gangnam</title>
+<meta name="description" content="Find the movement that fits you at Mood Wellness in Gangnam, Seoul. 1:1 private lessons, small-group crews of up to three, one-day and corporate wellness, and recovery programs. See class details, pricing and trial options.">
+<link rel="alternate" hreflang="ko" href="./">
+<link rel="alternate" hreflang="en" href="./en.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Mood Wellness | Movement and recovery that fits you">
+<meta property="og:description" content="Gangnam private lessons · Small-group crews of up to 3 · One-day classes · Corporate wellness">
+<meta property="og:locale" content="en_US">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --cream: #eeecdf;
+  --taupe: #a5a18f;
+  --ink: #39362e;
+  --muted: #716b5e;
+  --line: rgba(70,64,48,.2);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: #d5cfc2;
+  color: var(--ink);
+  font-family: "Noto Sans KR", sans-serif;
+  font-weight: 300;
+  line-height: 1.85;
+  word-break: keep-all;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+h1, h2, h3, p {
+  margin-top: 0;
+}
+
+h1, h2, h3 {
+  font-weight: 400;
+}
+
+a:focus-visible,
+summary:focus-visible {
+  outline: 2px solid #8b714d;
+  outline-offset: 5px;
+}
+
+.page {
+  max-width: 1200px;
+  margin: auto;
+  background: var(--cream);
+  overflow: hidden;
+}
+
+.header {
+  padding: 30px 24px 20px;
+  text-align: center;
+}
+
+.logo {
+  display: inline-block;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 34px;
+  letter-spacing: -.04em;
+  line-height: .95;
+}
+
+nav {
+  display: flex;
+  justify-content: center;
+  gap: 23px;
+  margin-top: 25px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+nav a {
+  flex-shrink: 0;
+  padding-bottom: 5px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+nav a:hover {
+  text-decoration: underline;
+}
+
+/* 3분할 배너 사진 연결 */
+.panorama {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  aspect-ratio: 3036 / 1350;
+  overflow: hidden;
+  background: #343729;
+}
+
+.panorama > div {
+  position: relative;
+  overflow: hidden;
+}
+
+.panorama img {
+  position: absolute;
+  top: 0;
+  left: -3.36%;
+  width: 106.72%;
+  max-width: none;
+  height: 100%;
+}
+
+.hero-copy {
+  padding: 42px 28px 20px;
+  text-align: center;
+}
+
+.eyebrow {
+  display: block;
+  margin-bottom: 16px;
+  font-size: 9px;
+  font-weight: 400;
+  letter-spacing: .18em;
+}
+
+.hero-copy h1 {
+  font-family: "Noto Serif KR", serif;
+  font-size: 25px;
+  line-height: 1.6;
+}
+
+.hero-copy p,
+.intro p {
+  max-width: 600px;
+  margin: 0 auto 24px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.button {
+  display: inline-block;
+  padding: 10px 26px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 12px;
+}
+
+.button:hover {
+  background: rgba(80,70,50,.06);
+}
+
+.intro {
+  padding: 50px 64px 0;
+  text-align: center;
+}
+
+.serif-title {
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(42px, 6vw, 72px);
+  line-height: 1.1;
+  letter-spacing: -.045em;
+}
+
+.intro h3 {
+  font-family: "Noto Serif KR", serif;
+  font-size: 20px;
+}
+
+.intro .panorama {
+  margin-top: 38px;
+}
+
+.values,
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 28px;
+}
+
+.values {
+  padding: 36px 64px 60px;
+}
+
+.value,
+.step,
+.teacher,
+.rule {
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.value h3,
+.step h3,
+.rule h3 {
+  font-size: 17px;
+}
+
+.value p,
+.step p,
+.teacher p,
+.rule p {
+  margin-bottom: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+section {
+  scroll-margin-top: 20px;
+}
+
+.section {
+  padding: 64px;
+}
+
+.section-heading {
+  margin-bottom: 36px;
+  text-align: center;
+}
+
+.section-heading h2 {
+  margin-bottom: 14px;
+  font-family: "Noto Serif KR", serif;
+  font-size: 30px;
+  line-height: 1.5;
+}
+
+.section-heading p {
+  max-width: 600px;
+  margin: auto;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* 3대 핵심 프로그램 */
+.core {
+  background: var(--taupe);
+  color: #fffaf0;
+}
+
+.core .section-heading p {
+  color: inherit;
+}
+
+.core .serif-title {
+  margin-bottom: 12px;
+  font-size: 60px;
+}
+
+.core .section-heading h2 {
+  font-size: 19px;
+}
+
+.core-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 28px;
+  align-items: start;
+}
+
+.core-card {
+  min-width: 0;
+}
+
+/* 사진 3개 모두 동일한 크기 */
+.core-photo {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+
+.core-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.core-card h3 {
+  font-family: "Noto Serif KR", serif;
+  font-size: 22px;
+}
+
+.core-card p {
+  margin-bottom: 0;
+  font-size: 12px;
+}
+
+.core-card .eyebrow {
+  font-size: 8px;
+}
+
+.spa {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  margin-top: 42px;
+  padding-top: 28px;
+  border-top: 1px solid rgba(255,255,255,.4);
+}
+
+.spa h3 {
+  font-size: 17px;
+}
+
+.spa p {
+  margin: 0;
+  font-size: 12px;
+}
+
+.discount {
+  flex-shrink: 0;
+  padding: 12px 25px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  text-align: center;
+}
+
+.discount small {
+  display: block;
+  font-size: 10px;
+}
+
+.discount strong {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 35px;
+  font-weight: 400;
+}
+
+.two-columns,
+.program-grid,
+.rules {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 28px;
+}
+
+.teacher h3 {
+  font-family: "Noto Serif KR", serif;
+  font-size: 23px;
+}
+
+.program-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 28px;
+  border: 1px solid var(--line);
+  background: rgba(255,255,255,.13);
+}
+
+.coach {
+  align-self: flex-start;
+  margin-bottom: 18px;
+  padding: 4px 12px;
+  background: #dfd9ca;
+  border-radius: 999px;
+  font-size: 10px;
+}
+
+.program-card h3 {
+  margin-bottom: 10px;
+  font-family: "Noto Serif KR", serif;
+  font-size: 22px;
+  line-height: 1.5;
+}
+
+.schedule,
+.note {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.description {
+  font-size: 13px;
+}
+
+.price {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-top: auto;
+  padding: 14px 16px;
+  background: #e4dfd1;
+}
+
+.price span {
+  font-size: 11px;
+}
+
+.price strong {
+  font-size: 18px;
+  font-weight: 500;
+}
+
+details {
+  margin-bottom: 28px;
+  padding: 20px 24px;
+  border: 1px solid var(--line);
+}
+
+summary {
+  font-size: 14px;
+  cursor: pointer;
+}
+
+details p {
+  margin: 16px 0 0;
+  font-size: 13px;
+}
+
+.coming-soon {
+  padding: 44px 24px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+}
+
+.coming-soon h3 {
+  font-family: "Noto Serif KR", serif;
+  font-size: 26px;
+}
+
+.coming-soon p {
+  margin-bottom: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.footer {
+  padding: 65px 64px;
+  background: var(--taupe);
+  color: #fffaf0;
+  text-align: center;
+}
+
+.footer h2 {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 52px;
+  line-height: 1.1;
+}
+
+.footer p {
+  font-size: 13px;
+}
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 24px;
+  margin-top: 40px;
+  padding-top: 28px;
+  border-top: 1px solid rgba(255,255,255,.35);
+}
+
+.contact-grid p {
+  margin: 0;
+  font-size: 12px;
+}
+
+.floating {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 10;
+  padding: 11px 20px;
+  border: 1px solid #e9e2d2;
+  border-radius: 999px;
+  background: #514c40;
+  color: #fffaf0;
+  font-size: 12px;
+}
+
+@media(min-width:1500px) {
+  body {
+    padding: 40px 0;
+  }
+}
+
+@media(max-width:900px) {
+  .section,
+  .footer {
+    padding: 48px 28px;
+  }
+
+  .intro {
+    padding: 40px 28px 0;
+  }
+
+  .values {
+    padding: 30px 28px 45px;
+  }
+
+  nav {
+    justify-content: flex-start;
+    gap: 20px;
+  }
+
+  .core-grid {
+    gap: 18px;
+  }
+
+  .core-card h3 {
+    font-size: 18px;
+  }
+
+  .program-card {
+    padding: 24px;
+  }
+}
+
+@media(max-width:560px) {
+  .header {
+    padding: 24px 20px 18px;
+  }
+
+  .logo {
+    font-size: 30px;
+  }
+
+  nav a {
+    font-size: 10px;
+  }
+
+  .hero-copy {
+    padding: 30px 24px 12px;
+  }
+
+  .hero-copy h1 {
+    font-size: 20px;
+  }
+
+  .hero-copy p {
+    font-size: 12px;
+  }
+
+  .intro h3 {
+    font-size: 18px;
+  }
+
+  .section-heading h2 {
+    font-size: 25px;
+  }
+
+  .values,
+  .steps,
+  .core-grid,
+  .two-columns,
+  .program-grid,
+  .rules,
+  .contact-grid {
+    grid-template-columns: minmax(0,1fr);
+  }
+
+  .core-grid {
+    gap: 36px;
+  }
+
+  .core-card h3 {
+    font-size: 23px;
+  }
+
+  .core-card p {
+    font-size: 13px;
+  }
+
+  .core-photo {
+    aspect-ratio: 4 / 5;
+  }
+
+  .spa {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .footer h2 {
+    font-size: 42px;
+  }
+
+  .floating {
+    right: 12px;
+    bottom: 12px;
+    font-size: 11px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+</style>
+<link rel="stylesheet" href="./features.css?v=program-preview">
+<link rel="stylesheet" href="./design.css">
 <script defer src="./vendor/supabase.js"></script>
-<script defer src="./visitor-en.js"></script>
+<script defer src="./visitor-en.js?v=main-en-1"></script>
+<script defer src="./app-en.js?v=main-en-1"></script>
+<script defer src="./navigation.js?v=en-sync-1"></script>
+<script defer src="./marketing-events.js?v=1"></script>
+
+<style>
+.mw-values-intro{padding:58px 64px 68px;background:#eeecdf}
+.mw-values-intro .section-heading{margin-bottom:20px}
+.mw-values-intro .values{padding:18px 0 0;gap:26px}
+.mw-values-grid .value{display:flex;flex-direction:column;align-items:flex-start}
+.mw-values-grid .value h3{font-family:"Noto Serif KR",serif;font-size:19px;line-height:1.6}
+.mw-values-grid .value p{line-height:1.9;flex:1}
+.mw-values-grid .value a{font-size:12px;border-bottom:1px solid currentColor;margin-top:22px;padding-bottom:3px}
+@media(max-width:900px){.mw-values-intro{padding:48px 28px}}
+@media(max-width:560px){.mw-values-intro{padding:40px 24px 54px}.mw-values-intro .values{gap:22px}}
+</style><style>.mw-price-note{display:block;font-size:.75rem;line-height:1.5;color:#625b4e;margin-top:.25rem}</style>
+<style>
+.mw-contact-help{max-width:530px;margin:0 auto 18px;line-height:1.85;color:inherit;font-size:14px}
+.mw-contact-help strong{font-weight:700}
+</style>
 </head>
-<body data-brand="studio">
-<header class="bar"><a class="brand" href="./en.html">MOOD WELLNESS</a><nav aria-label="Main navigation"><a href="#private">Private lessons</a><a href="#crew">Small groups</a><a href="#oneday">One-day classes</a><a href="./" hreflang="ko" lang="ko">한국어</a></nav></header>
-<main>
-<section class="hero">
-<div class="hero-copy"><h1>Movement and recovery, at your pace</h1><p>Private barre, Pilates and small-group wellness experiences in Gangnam, Seoul.</p><div class="actions"><a class="button primary" href="#private">Explore classes & prices</a><a class="button" href="mailto:moodwellness@kakao.com?subject=Mood%20Wellness%20Class%20Inquiry">Ask about availability</a></div></div>
-<img src="./1.jpg" alt="" width="800" height="800" fetchpriority="high">
-</section>
-<section class="section" id="private"><h2>Private lessons</h2><p>Choose one-to-one, duet or private lessons for three. View published class prices and trial options in each class detail. Your instructor can confirm individual conditions.</p><div class="grid" data-category="private" aria-live="polite">Loading classes…</div><p><a class="button" href="./#private">Full lesson information (Korean)</a></p></section>
-<section class="section" id="crew"><h2>Regular small-group classes</h2><p>Train with up to three participants in themed classes. The standard trial price is ₩35,000 where a trial is available.</p><div class="grid" data-category="regular" aria-live="polite">Loading classes…</div><p><a class="button" href="./#crew">View the timetable (Korean)</a></p></section>
-<section class="section" id="oneday"><h2>One-day classes</h2><p>Book a private session for your group or browse upcoming studio events. We can host groups of up to four indoors. Outdoor sessions for larger groups are subject to weather and availability.</p><div class="grid" data-category="oneday" aria-live="polite">Loading classes…</div><div class="actions"><a class="button primary" href="./#oneday-inquiry">Group inquiry form (Korean)</a><a class="button" href="mailto:moodwellness@kakao.com">Email us in English</a></div></section>
-<section class="section visit" id="visit"><div><h2>Visit Mood Wellness</h2><p>65 Teheran-ro 13-gil, Gangnam-gu, Seoul.</p></div><a class="button" href="https://www.google.com/maps/search/?api=1&amp;query=65%20Teheran-ro%2013-gil%2C%20Gangnam-gu%2C%20Seoul">Open Google Maps</a></section>
-<section class="section visit"><div><h2>Massage and body care</h2><p>Explore treatments and booking at YJ SPA.</p></div><a class="button primary" href="./yj-spa/en.html#programs">Explore YJ SPA</a></section>
-</main>
-<footer><span class="brand">MOOD WELLNESS</span><a href="mailto:moodwellness@kakao.com?subject=Mood%20Wellness%20Class%20Inquiry">Ask in English: share your preferred class, date and party size</a></footer>
+
+<body>
+<div class="page">
+
+  <header class="header">
+    <a class="logo" href="#home">MOOD WELLNESS</a>
+
+    <nav aria-label="Main menu">
+      <a href="#home">Home</a><a href="#private">Private &amp; Prices</a><a href="#crew">Crew &amp; Timetable</a><a href="#oneday">One-day &amp; Groups</a><a href="#mw-finder">Class Finder</a><a href="#contact">Contact &amp; Visit</a>
+    </nav><div class="mw-topline"><a class="mw-link-button" href="./" lang="ko" hreflang="ko">한국어</a></div>
+  </header>
+
+  <main id="mw-main" tabindex="-1">
+
+    <section id="home" data-page="home" class="is-active">
+      <div class="panorama">
+        <div>
+          <img src="./1.jpg" alt="Mood Wellness studio banner left">
+        </div>
+        <div>
+          <img src="./2.jpg" alt="Mood Wellness studio banner center">
+        </div>
+        <div>
+          <img src="./3.jpg" alt="Mood Wellness studio banner right">
+        </div>
+      </div>
+
+      <div class="hero-copy">
+        <span class="eyebrow">PRIVATE &amp; GROUP WELLNESS</span>
+        <h1>Movement that fits you,<br>time to restore your everyday.</h1>
+        <p>
+          From barre and Pilates to recovery.<br>
+          Mood Wellness moves with your goals and how you feel today.
+        </p>
+        <div class="mw-actions"><a class="mw-btn primary" href="#mw-finder">Find my class</a><a class="mw-btn" href="#private">Private lessons &amp; prices</a><a class="mw-btn" href="#crew">Crew timetable</a></div>
+      </div>
+    </section>
+
+
+    <section class="mw-conversion-hub" data-page="home" aria-labelledby="mw-conversion-title">
+      <span class="eyebrow">FIND YOUR CLASS</span>
+      <h2 id="mw-conversion-title">What kind of wellness do you need?</h2>
+      <p class="mw-conversion-lead">Start with the program that fits your goal. Prices and trial availability are listed in each class detail.</p>
+      <div class="mw-conversion-grid">
+        <a class="mw-conversion-card" href="#private"><span class="eyebrow">PRIVATE LESSON</span><strong>Solo or with your people</strong><span>1:1 · Duet · Private for three</span><em>Classes &amp; pricing ↗</em></a>
+        <a class="mw-conversion-card" href="#crew"><span class="eyebrow">REGULAR CREW</span><strong>Keep going together</strong><span>Small-group crews of up to 3</span><em>Timetable &amp; trial ↗</em></a>
+        <a class="mw-conversion-card" href="#oneday"><span class="eyebrow">ONE-DAY CLASS</span><strong>A special day for your group</strong><span>Friends · Colleagues · Private one-day</span><em>Classes &amp; requests ↗</em></a>
+        <a class="mw-conversion-card" href="https://docs.google.com/forms/d/e/1FAIpQLSctk0RWNETHsdC1vdSWPipp_9hWe03Rvj4j9hgcrzIeeBImIQ/viewform?usp=header" target="_blank" rel="noopener noreferrer"><span class="eyebrow">WELLNESS FOR TEAMS</span><strong>Wellness for companies</strong><span>Off-site classes · Team workshops · Brand collaborations</span><em>Request a proposal ↗</em></a>
+      </div>
+    </section>
+
+    <section class="mw-home-essence" data-page="home" aria-labelledby="mw-home-value-title">
+      <span class="eyebrow">YOUR OWN WELLNESS AZIT</span>
+      <h2 id="mw-home-value-title">Precision in movement,<br>depth in recovery.</h2>
+      <p>With expertise from each field and attentive care,<br>we connect the movement and recovery that suit you.<br>From focused time alone to routines you keep together,<br>we build healthy changes that stay in your everyday.</p>
+      <div class="mw-home-values"><div><span>01</span><h3>Care that understands you</h3><p>Private lessons that listen closely to your goals and how you feel</p><a href="#private">Personal &amp; private lessons →</a></div><div><span>02</span><h3>Routines you keep together</h3><p>Small-group theme crews<br>that share taste and goals</p><a href="#crew">Regular crews &amp; timetable →</a></div><div><span>03</span><h3>Recovery for body and mind</h3><p>From recovery to spa —<br>time to let go of everyday tension</p><a href="#mw-spa">Explore recovery &amp; spa →</a></div></div>
+      <a class="mw-home-about" href="#intro">The Mood Wellness story →</a>
+    </section>
+
+    
+<section class="intro" id="intro" data-page="intro">
+      <h2 class="serif-title">Breathe. Move. Align.</h2>
+
+      <h3>Whole-body, whole-mind recovery</h3>
+      <p>
+        Let go of the tension that builds up day to day,
+        and build an exercise routine that is healthy and sustainable for you.
+      </p>
+
+      <h3>The right movement for how you feel today</h3>
+      <p>
+        A warm hideaway where we share recovery of body and mind
+        and discover together the movement you need.
+      </p>
+
+      <div class="panorama">
+        <div>
+          <img src="./1.jpg" alt="A calm wellness studio space" loading="lazy">
+        </div>
+        <div>
+          <img src="./2.jpg" alt="Mood Wellness brand" loading="lazy">
+        </div>
+        <div>
+          <img src="./3.jpg" alt="Balanced movement" loading="lazy">
+        </div>
+      </div>
+    </section>
+
+    <section class="mw-values-intro" data-page="intro" aria-labelledby="mw-values-title">
+      <header class="section-heading"><span class="eyebrow">OUR VALUES</span><h2 id="mw-values-title">How we approach movement</h2><p>We understand each member's goals and condition, suggest the movement they need, and build routines they can keep.</p></header>
+      <div class="values mw-values-grid">
+        <article class="value"><span class="eyebrow">01 · PERSONAL ATTENTION</span><h3>Care that understands you</h3><p>We look at your goals, experience and current condition, and suggest a direction that fits you. Private lessons are built around each program's goal and care style.</p><a href="#private">See private programs ↗</a></article>
+        <article class="value"><span class="eyebrow">02 · PURPOSEFUL PRACTICE</span><h3>Movement with a reason</h3><p>Barre and Pilates, plus props, functional training and recovery — we design each program's movement around its purpose.</p><a href="#core">Explore programs ↗</a></article>
+        <article class="value"><span class="eyebrow">03 · CONTINUITY</span><h3>Routines you keep together</h3><p>In small-group theme crews, members share taste and goals and keep a healthy habit on a regular schedule.</p><a href="#crew">Regular crews &amp; timetable ↗</a></article>
+      </div>
+    </section>
+
+    <section class="section core" id="core" data-page="core">
+<nav class="mw-program-nav" aria-label="Program menu"><a href="#core">Programs</a><a href="#private">Private</a><a href="#crew">Crew &amp; Timetable</a><a href="#oneday">One-day classes</a></nav>
+      <header class="section-heading">
+        <span class="eyebrow">OUR PHILOSOPHY</span>
+        <div class="serif-title">Our Practice</div>
+        <h2>Three core programs</h2>
+        <p>
+          The movement and training philosophy of Mood Wellness
+          for recovery of body and mind.
+        </p>
+      </header>
+
+      <div class="core-grid">
+        <article class="core-card">
+          <div class="core-photo">
+            <img src="./barre.png" alt="Barre movement" loading="lazy">
+          </div>
+          <span class="eyebrow">ALIGNMENT &amp; LINE</span>
+          <h3>Barre &amp; Pilates</h3>
+          <p>
+            Deep-muscle strength and postural alignment
+            build a firm, flexible body line
+            and balanced movement.
+          </p>
+        </article>
+
+        <article class="core-card">
+          <div class="core-photo">
+            <img src="./tools.png" alt="Exercise props: ball and band" loading="lazy">
+          </div>
+          <span class="eyebrow">CORE &amp; MOBILITY</span>
+          <h3>Functional &amp; Prop Training</h3>
+          <p>
+            Using props, we build the strength and core stability
+            daily life needs
+            and widen your range of movement.
+          </p>
+        </article>
+
+        <article class="core-card">
+          <div class="core-photo">
+            <img src="./recovery.jpg" alt="Meditation and recovery" loading="lazy">
+          </div>
+          <span class="eyebrow">RELEASE &amp; RESTORE</span>
+          <h3>Recovery &amp; Stretching</h3>
+          <p>
+            Deep breathing and stretching gently release
+            a tense body
+            and add recovery time to a tiring day.
+          </p>
+          <a class="mw-btn" href="./yj-spa/#programs">Explore massage &amp; body care</a>
+        </article>
+      </div>
+
+      <aside class="spa" id="mw-spa">
+        <div>
+          <span class="eyebrow">EXCLUSIVE PARTNERSHIP</span>
+          <h3>Mood Wellness member perk · YJ SPA partnership</h3>
+          <p>
+            A healing program that refreshes body and mind
+            alongside your workouts.
+          </p>
+        </div>
+
+        <div class="discount">
+          <small>All YJ SPA programs</small>
+          <strong>10% OFF</strong>
+        </div>
+      <div class="mw-actions"><a class="mw-btn" href="./yj-spa/">YJ SPA care &amp; booking</a></div></aside>
+    </section>
+
+    <section class="section" id="matching" data-page="matching">
+      <header class="section-heading">
+        <span class="eyebrow">PERSONAL MATCHING</span>
+        <h2>Find the class that fits you</h2>
+        <p>
+          Choose your goal, the atmosphere you like and the times you can come,
+          and you'll see a personalised recommendation right on this page.
+        </p>
+      </header>
+
+      <div class="steps">
+        <article class="step">
+          <span class="eyebrow">STEP 01</span>
+          <h3>Choose your conditions</h3>
+          <p>
+            Pick your goal, the class format you want and the times you have.
+          </p>
+        </article>
+
+        <article class="step">
+          <span class="eyebrow">STEP 02</span>
+          <h3>Get program recommendations</h3>
+          <p>
+            See the classes that match your choices, or the closest alternatives.
+          </p>
+        </article>
+
+        <article class="step">
+          <span class="eyebrow">STEP 03</span>
+          <h3>Check details and apply</h3>
+          <p>
+            Each class detail shows how to book a trial or ask a question. If the crew you want does not exist yet, you can request it on this page.
+          </p>
+        </article>
+      </div>
+      <div class="mw-actions"><a class="mw-btn primary" href="#mw-finder">Find my class</a></div>
+    </section>
+
+    
+
+    <section class="section" id="teachers" data-page="teachers">
+      <header class="section-heading">
+        <span class="eyebrow">OUR TEACHERS</span>
+        <h2>Our instructors</h2>
+      </header>
+
+      <div class="mw-actions"><a class="mw-btn primary" href="./instructor-apply.html">Apply as an instructor</a></div>
+      <div class="two-columns" id="mw-teachers"><p class="mw-muted">Loading instructor profiles…</p></div>
+    </section>
+
+    <section class="section" id="mw-finder" data-page="mw-finder"><header class="section-heading"><span class="eyebrow">FIND YOUR MOOD</span><h2>The right movement for you, right now</h2><p>Choose your goal, the atmosphere you like and the times you have.<br>You'll see recommended classes and how to join right away.</p></header><div class="mw-actions"><button type="button" class="mw-btn primary" data-mw-quiz>Find my class</button><a class="mw-btn" href="#crew">View full timetable</a></div><p class="mw-message" id="mw-load-state" role="status">Loading class information.</p></section>
+<section class="section" id="private" data-page="private">
+<nav class="mw-program-nav" aria-label="Program menu"><a href="#core">Programs</a><a href="#private">Private</a><a href="#crew">Crew &amp; Timetable</a><a href="#oneday">One-day classes</a></nav>
+      <header class="section-heading">
+        <span class="eyebrow">PRIVATE SESSION</span>
+        <h2>Private lessons</h2>
+        <p>1:1, duet and private care for three. Check the published price and trial details first — your instructor will confirm the conditions for each class.</p>
+      </header>
+
+      <h3 class="mw-list-title">Private programs</h3><div id="private-programs"><p class="mw-muted">Loading programs…</p></div>
+    </section>
+
+    <section class="section" id="crew" data-page="crew">
+<nav class="mw-program-nav" aria-label="Program menu"><a href="#core">Programs</a><a href="#private">Private</a><a href="#crew">Crew &amp; Timetable</a><a href="#oneday">One-day classes</a></nav>
+      <header class="section-heading">
+        <span class="eyebrow">REGULAR CREW</span>
+        <h2>Regular crew · Full timetable</h2>
+        <p>Small groups of up to three. Tap a class in the timetable to see its price, trial availability and instructor contact.</p>
+      </header>
+
+      <details>
+        <summary>How does a private small-group run?</summary>
+        <p>
+          A small-group program where a set group keeps training
+          toward a shared goal.
+          It runs in session packages or cohorts,
+          and schedules and registration conditions are explained during consultation.
+        </p>
+      </details>
+
+      <div class="mw-week-wrap" id="mw-timetable" aria-label="Regular crew weekly timetable"></div><h3 class="mw-list-title">Regular crew programs</h3><div id="crew-programs"><p class="mw-muted">Loading programs…</p></div><div class="coming-soon" style="margin-top:36px"><h3>Can't find the class or time you want?</h3><p>Leave the class and time you would like, and we will review opening it and let you know.</p><div class="mw-actions"><button type="button" class="mw-btn primary" data-mw-request>Request a new crew</button></div></div>
+    </section>
+
+    <section class="section" id="oneday" data-page="oneday">
+<nav class="mw-program-nav" aria-label="Program menu"><a href="#core">Programs</a><a href="#private">Private</a><a href="#crew">Crew &amp; Timetable</a><a href="#oneday">One-day classes</a></nav><header class="section-heading"><span class="eyebrow">SPECIAL ONE-DAY</span><h2>One-day classes</h2><p>A new wellness program to experience together</p></header>
+      <div class="coming-soon mw-oneday-options">
+        <h3>A one-day class for friends and colleagues</h3>
+        <p>Tell us the date and group size for a class with friends, colleagues or your company team. Studio classes are held <strong>indoors for up to 4</strong>, and groups of <strong>5 or more meet in the outdoor garden</strong>. Groups of 6 can also inquire — we will confirm available dates and cost after checking.</p>
+        <div class="mw-actions"><a class="mw-btn primary" href="#oneday-inquiry">Inquire about a group one-day class</a><a class="mw-btn" href="#oneday-classes">See one-day classes open now</a></div>
+      </div>
+      <h3 class="mw-list-title" id="oneday-classes" tabindex="-1">One-day classes by Mood Wellness</h3>
+      <div class="program-grid" id="mw-oneday-programs"></div>
+      <div class="mw-collaboration-entry">
+        <p>Would you like a class at your office or another off-site venue?</p>
+        <a class="mw-btn" href="https://docs.google.com/forms/d/e/1FAIpQLSctk0RWNETHsdC1vdSWPipp_9hWe03Rvj4j9hgcrzIeeBImIQ/viewform?usp=header">Corporate &amp; off-site class inquiry</a>
+      </div>
+    </section>
+
+    <section class="section" id="rules" data-page="rules">
+      <header class="section-heading">
+        <span class="eyebrow">STUDIO GUIDE</span>
+        <h2>Booking &amp; studio guide</h2>
+      </header>
+
+      <div class="rules">
+        <article class="rule">
+          <h3>Class cancellation</h3>
+          <p>
+            Classes can be cancelled up to 12 hours before the start time
+            with no deduction or fee.
+          </p>
+        </article>
+
+        <article class="rule">
+          <h3>Classes run by enrollment</h3>
+          <p>
+            If no one is booked,
+            the class is cancelled automatically 10 hours before the start time.
+          </p>
+        </article>
+
+        <article class="rule">
+          <h3>Last-minute booking</h3>
+          <p>
+            Classes with at least one booking accept
+            additional bookings up to 10 minutes before the start.
+          </p>
+        </article>
+
+        <article class="rule">
+          <h3>Booking app</h3>
+          <p>
+            Cancellations and schedule changes for fixed-schedule classes
+            are made in the Highfive app.
+          </p>
+        </article>
+      </div>
+    </section>
+
+  <section class="footer mw-contact-page" id="contact" data-page="contact">
+    <span class="eyebrow">ROAD TO WELLNESS</span>
+    <h2>Mood Wellness Azit</h2>
+    <p>Start a healthy recovery for body and mind.</p>
+
+    <p class="mw-contact-help">If this is your first time, just share <strong>your goal</strong> and <strong>the days and times you can come</strong>. We will find the right program and guide you.</p>
+    <a
+      class="button"
+      href="https://pf.kakao.com/_qNxbnn/chat"
+      target="_blank"
+      rel="noopener noreferrer"
+    >Program consultation &amp; booking</a>
+
+    <div class="mw-collaboration-entry"><p>Do you need a corporate class or an instructor to lead sessions?</p><button type="button" class="button" onclick="showCollaboration()">Corporate · Institution · Studio collaboration</button></div>
+
+    <div class="contact-grid">
+      <div>
+        <span class="eyebrow">PHONE</span>
+        <p><a href="tel:050713030371">0507-1303-0371</a></p>
+      </div>
+
+      <div>
+        <span class="eyebrow">KAKAO CHANNEL</span>
+        <p>Mood Wellness</p>
+      </div>
+
+      <div>
+        <span class="eyebrow">LOCATION</span>
+        <p>65 Teheran-ro 13-gil, Gangnam-gu, Seoul, 1F</p><a class="mw-map-link" href="https://www.google.com/maps/search/?api=1&amp;query=65%20Teheran-ro%2013-gil%2C%20Gangnam-gu%2C%20Seoul%2C%20South%20Korea" target="_blank" rel="noopener noreferrer">View on Google Maps ↗</a>
+      </div>
+    </div>
+  </section>
+  </main>
+
+  <footer class="mw-site-footer"><a href="#home">MOOD WELLNESS</a><div><a href="#intro">Our values</a><a href="#rules">Studio guide</a><a href="#contact">Contact &amp; visit</a></div><p>Gangnam, Seoul · Your own wellness hideout</p></footer>
+
+</div>
+
+<div class="mw-floating-actions" role="complementary" aria-label="Quick class help">
+  <button type="button" class="mw-floating-quiz" data-mw-quiz aria-haspopup="dialog" aria-controls="mw-quiz">Find my class <span aria-hidden="true">↗</span></button>
+  <a class="mw-floating-chat" href="http://pf.kakao.com/_qNxbnn/chat" target="_blank" rel="noopener noreferrer">KakaoTalk inquiry &amp; booking <span aria-hidden="true">↗</span></a>
+</div>
+
+<dialog id="mw-detail" class="mw-dialog" aria-labelledby="mw-detail-title"><div class="mw-dialog-head"><h2 id="mw-detail-title" data-dialog-title>Class details</h2><button type="button" class="mw-close" aria-label="Close">×</button></div><div class="mw-dialog-body"></div></dialog>
+<dialog id="mw-quiz" class="mw-dialog" aria-labelledby="mw-quiz-title"><div class="mw-dialog-head"><h2 id="mw-quiz-title" data-dialog-title>Find my class</h2><button type="button" class="mw-close" aria-label="Close">×</button></div><div class="mw-dialog-body"></div></dialog>
+<dialog id="mw-request" class="mw-dialog" aria-labelledby="mw-request-title"><div class="mw-dialog-head"><h2 id="mw-request-title" data-dialog-title>Request a new crew</h2><button type="button" class="mw-close" aria-label="Close">×</button></div><div class="mw-dialog-body"></div></dialog>
+<dialog id="mw-teacher" class="mw-dialog" aria-labelledby="mw-teacher-title"><div class="mw-dialog-head"><h2 id="mw-teacher-title" data-dialog-title>Instructor profile</h2><button type="button" class="mw-close" aria-label="Close">×</button></div><div class="mw-dialog-body"></div></dialog>
+<dialog id="mw-collaboration" class="mw-dialog" aria-labelledby="mw-collaboration-title"><div class="mw-dialog-head"><h2 id="mw-collaboration-title" data-dialog-title>Corporate · Institution · Studio collaboration</h2><button type="button" class="mw-close" aria-label="Close">×</button></div><div class="mw-dialog-body"></div></dialog>
 </body>
 </html>
