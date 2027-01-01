@@ -7972,11 +7972,11 @@ function renderCalPanel(){
     if(ti){ ti.focus(); try{ ti.setSelectionRange(ti.value.length,ti.value.length) }catch(_){} }
   }
 }
-/* ---------- 콘텐츠 제작 캘린더 (2026-12-24 · 12-31 새 주간 루틴 개편) ----------
- * 고정 주간 루틴(2026-12-28 월요일부터 적용 · 2026-12-31 소영님 지시로 개편):
- *  · 월·화 — 편집 · 카드뉴스 제작
+/* ---------- 콘텐츠 제작 캘린더 (2026-12-24 · 12-31 새 주간 루틴 개편 · 2027-01-01 이모지 구분) ----------
+ * 고정 주간 루틴(2026-12-28 월요일부터 적용 · 2026-12-31 소영님 지시로 개편 · 2027-01-01 `✏️ 기획` / `📤 발행` 이모지):
+ *  · 월·화 — ✏️ 기획 · 카드뉴스 제작 (기획 시작)
  *  · 수    — 촬영
- *  · 목·금 — 다음 주치 발행 · 예약 준비
+ *  · 목·금 — 📤 발행 · 예약 준비 (발행 예정)
  *  · 발행 체크 — blog-status.json에 published·scheduled 기록이 있는 날에만 `블로그` 항목을 더해 가로선(취소선) */
 const CAL_ROUTINE_START='2026-12-28';
 const CAL_CH_STYLES={
@@ -8207,10 +8207,10 @@ function calRoutineBind(node,d,r){
 function calRoutineTip(r,d){
   const bs=(r&&r.channel==='블로그')?blogStatusOf(d):null;
   const on=calRoutineDone(d,r);
-  return (r.label||r.badge||'주간 루틴')+' · 고정 주간 루틴'+(bs?' · '+bs.label+(bs.title?' · '+bs.title:''):'')+(on?' · 가로선 완료 — 누르면 해제':' · 누르면 가로선으로 완료 체크');
+  return (r.label||r.badge||'주간 루틴')+(r.hint?' ('+r.hint+')':'')+' · 고정 주간 루틴'+(bs?' · '+bs.label+(bs.title?' · '+bs.title:''):'')+(on?' · 가로선 완료 — 누르면 해제':' · 누르면 가로선으로 완료 체크');
 }
 function calRoutineAria(r,d,on,bs){
-  return (r.badge||r.label||r.short||'주간 루틴')+(bs?' · '+bs.label:'')+(on?' · 완료, 누르면 해제':' · 누르면 가로선으로 완료 체크');
+  return (r.badge||r.label||r.short||'주간 루틴')+(r.hint?' · '+r.hint:'')+(bs?' · '+bs.label:'')+(on?' · 완료, 누르면 해제':' · 누르면 가로선으로 완료 체크');
 }
 /* 월간 칸의 주간 루틴 태그 — 누르면 가로선 토글, 블로그 발행 완료/예약이면 기본 가로선 */
 function calRoutineTag(r,d){
@@ -8242,19 +8242,20 @@ function calRoutineRow(r,d,extraCls,withAdd){
   row.setAttribute('aria-label',calRoutineAria(r,d,calRoutineDone(d,r),bs));
   return row;
 }
-/* 2026-12-31 새 주간 콘텐츠 루틴 — 월·화 편집·카드뉴스 / 수 촬영 / 목·금 다음 주치 발행·예약 */
+/* 2026-12-31 새 주간 콘텐츠 루틴 — 월·화 편집·카드뉴스 / 수 촬영 / 목·금 다음 주치 발행·예약
+ * 2027-01-01 소영님 슬랙 지시(2번 짧게) — 기획 시작일 `✏️ 기획` · 발행 예정일 `📤 발행` 이모지로 구분 */
 const CAL_ROUTINE_WD={
-  1:{cls:'edit',short:'편집·카드',badge:'편집 · 카드뉴스 제작',label:'편집 · 카드뉴스 제작',channel:'카드뉴스',dot:'#7E2E63'},
-  2:{cls:'edit',short:'편집·카드',badge:'편집 · 카드뉴스 제작',label:'편집 · 카드뉴스 제작',channel:'카드뉴스',dot:'#7E2E63'},
+  1:{cls:'edit',short:'✏️ 기획',badge:'✏️ 기획 · 카드뉴스 제작',label:'✏️ 기획 · 카드뉴스 제작',hint:'기획 시작',channel:'카드뉴스',dot:'#7E2E63'},
+  2:{cls:'edit',short:'✏️ 기획',badge:'✏️ 기획 · 카드뉴스 제작',label:'✏️ 기획 · 카드뉴스 제작',hint:'기획 시작',channel:'카드뉴스',dot:'#7E2E63'},
   3:{cls:'shoot',short:'촬영',badge:'촬영',label:'촬영',channel:null,dot:CAL_SHOOT_DOT},
-  4:{cls:'pub',short:'발행·예약',badge:'다음 주치 발행 · 예약 준비',label:'다음 주치 발행 · 예약 준비',channel:null,dot:'#5E8E72'},
-  5:{cls:'pub',short:'발행·예약',badge:'다음 주치 발행 · 예약 준비',label:'다음 주치 발행 · 예약 준비',channel:null,dot:'#5E8E72'}
+  4:{cls:'pub',short:'📤 발행',badge:'📤 발행 · 예약 준비',label:'📤 발행 · 예약 준비',hint:'발행 예정',channel:null,dot:'#5E8E72'},
+  5:{cls:'pub',short:'📤 발행',badge:'📤 발행 · 예약 준비',label:'📤 발행 · 예약 준비',hint:'발행 예정',channel:null,dot:'#5E8E72'}
 };
 function calRoutineOf(d){
   if(!d||d<CAL_ROUTINE_START) return [];
   const wd=calDow(d), out=[];
   const def=CAL_ROUTINE_WD[wd];
-  if(def) out.push({cls:def.cls,short:def.short,badge:def.badge,label:def.label,channel:def.channel,dot:def.dot});
+  if(def) out.push({cls:def.cls,short:def.short,badge:def.badge,label:def.label,hint:def.hint,channel:def.channel,dot:def.dot});
   /* blog-status.json에 발행 완료·예약 기록이 있는 날만 블로그 체크 항목을 더한다(가로선) */
   if(blogStatusOf(d)) out.push({cls:'blog',short:'블로그',badge:'블로그 발행',label:'블로그 발행',channel:'블로그'});
   return out;
@@ -8406,14 +8407,14 @@ function calContentEventCard(e){
   if(e.googleLinked) card.append(el('div','cal-gname','Google 캘린더 · '+(e.googleCalendar||'기타')));
   return card;
 }
-/* 주간 루틴 1줄 요약 바 + 한 줄 점 범례: 월·화 편집·카드뉴스 제작 · 수 촬영 · 목·금 다음 주치 발행·예약 준비 / ● 릴스 ● 카드뉴스 ● 블로그 ● 스레드 ✓ 완료 */
+/* 주간 루틴 1줄 요약 바 + 한 줄 점 범례: 월·화 ✏️ 기획·카드뉴스 제작 · 수 촬영 · 목·금 📤 발행·예약 준비 / ● 릴스 ● 카드뉴스 ● 블로그 ● 스레드 ✓ 완료 */
 function renderCalContentLegend(){
   const lg=$('calContentLegend'); if(!lg) return;
   lg.replaceChildren();
   const brief=el('span','cal-clg-brief');
   brief.setAttribute('role','note');
-  brief.setAttribute('aria-label','주간 루틴 · 월·화 편집·카드뉴스 제작 · 수 촬영 · 목·금 다음 주치 발행·예약 준비');
-  [['월·화','편집·카드뉴스 제작'],['수','촬영'],['목·금','다음 주치 발행·예약 준비']].forEach(([day,txt],i)=>{
+  brief.setAttribute('aria-label','주간 루틴 · 월·화 ✏️ 기획 시작·카드뉴스 제작 · 수 촬영 · 목·금 📤 발행 예정·예약 준비');
+  [['월·화','✏️ 기획·카드뉴스 제작'],['수','촬영'],['목·금','📤 발행·예약 준비']].forEach(([day,txt],i)=>{
     if(i) brief.append(el('i','cal-clg-sep','·'));
     const s=el('span','cal-clg-rt');
     s.append(el('b','',day), el('span','',txt));
