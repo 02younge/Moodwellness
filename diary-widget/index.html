@@ -3539,9 +3539,13 @@ html.app-mode .on-summary:hover .on-sgo{color:var(--plum)}
 </style>
 <style id="routine-toggle-style">
 /* 2026-12-31 주간 루틴 글씨 클릭 → 가로선(취소선) 토글 — 상태는 AS.calRoutineDone(localStorage soyoung-diary-app-v1) */
-.cal-rts .rt.rt-tgl{cursor:pointer;border:0;background:none;font:inherit;font-weight:inherit;letter-spacing:inherit;line-height:inherit;padding:3px 0;margin:-3px 0;min-height:20px;border-radius:4px;filter:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.cal-rts .rt.rt-tgl{cursor:pointer;border:0;background:none;font:inherit;font-weight:inherit;letter-spacing:inherit;line-height:inherit;padding:3px 0;margin:-3px 0;min-height:20px;border-radius:4px;filter:none;box-shadow:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .cal-rts .rt.rt-tgl:hover{filter:none}
 .cal-rts .rt.rt-tgl:active{opacity:.55}
+/* 2027-01-01 발행계획일 복구 — 월간 칸 루틴 태그가 여러 개면 줄바꿈해서 다 보이게(데스크톱) */
+.cal-cell.content .cal-cellleft{flex-wrap:wrap;align-items:flex-start;row-gap:0}
+.cal-cell .cal-rts{flex-wrap:wrap;white-space:normal;height:auto;line-height:1.35;row-gap:1px;gap:1px 6px}
+.cal-cell .cal-rts .rt+.rt::before{content:none}
 #aCalRoot .cal-crrow[data-rtkey]{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #aCalRoot .cal-crrow[data-rtkey]:active{opacity:.6}
 #aCalRoot .wkb-routine[data-rtkey]{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -7972,12 +7976,13 @@ function renderCalPanel(){
     if(ti){ ti.focus(); try{ ti.setSelectionRange(ti.value.length,ti.value.length) }catch(_){} }
   }
 }
-/* ---------- 콘텐츠 제작 캘린더 (2026-12-24 · 12-31 새 주간 루틴 개편 · 2027-01-01 이모지 구분) ----------
+/* ---------- 콘텐츠 제작 캘린더 (2026-12-24 · 12-31 새 주간 루틴 개편 · 2027-01-01 이모지 구분 + 발행계획일 복구) ----------
  * 고정 주간 루틴(2026-12-28 월요일부터 적용 · 2026-12-31 소영님 지시로 개편 · 2027-01-01 `✏️ 기획` / `📤 발행` 이모지):
  *  · 월·화 — ✏️ 기획 · 카드뉴스 제작 (기획 시작)
  *  · 수    — 촬영
  *  · 목·금 — 📤 발행 · 예약 준비 (발행 예정)
- *  · 발행 체크 — blog-status.json에 published·scheduled 기록이 있는 날에만 `블로그` 항목을 더해 가로선(취소선) */
+ *  · 2027-01-01 복구 — 12-31 개편(db741eb) 전 발행계획일: 📤 블로그(월·화·목·토) · 📤 카드뉴스(화, 주 4회면 금도) · 📤 릴스(목, 주 4회면 일도)
+ *  · 발행 체크 — blog-status.json에 published·scheduled 기록이 있는 날(블로그 발행계획일이 아닌 날)에만 `블로그` 항목을 더해 가로선(취소선) */
 const CAL_ROUTINE_START='2026-12-28';
 const CAL_CH_STYLES={
   '릴스':{cls:'reels',dot:'#E58FB7',bg:'#FDE9F1',fg:'#B8437C'},
@@ -8253,11 +8258,26 @@ const CAL_ROUTINE_WD={
 };
 function calRoutineOf(d){
   if(!d||d<CAL_ROUTINE_START) return [];
-  const wd=calDow(d), out=[];
+  const wd=calDow(d), ex=AS.calRoutine==='expand', out=[];
+  /* 새 주간 루틴 — 월·화 ✏️ 기획·카드뉴스 제작 / 수 촬영 / 목·금 📤 발행·예약 준비 */
   const def=CAL_ROUTINE_WD[wd];
   if(def) out.push({cls:def.cls,short:def.short,badge:def.badge,label:def.label,hint:def.hint,channel:def.channel,dot:def.dot});
-  /* blog-status.json에 발행 완료·예약 기록이 있는 날만 블로그 체크 항목을 더한다(가로선) */
-  if(blogStatusOf(d)) out.push({cls:'blog',short:'블로그',badge:'블로그 발행',label:'블로그 발행',channel:'블로그'});
+  /* 2027-01-01 복구 — 12-31 개편(db741eb) 전 발행계획일. 누르면 가로선 토글(AS.calRoutineDone)
+   *  · 블로그 — 월·화·목·토 발행 / 카드뉴스·릴스 — 주 2회(기본): 화 카드뉴스 1편·목 릴스 1편 / 주 4회: 화·금 카드뉴스, 목·일 릴스
+   *  · 수 촬영 데이는 위 새 주간 루틴의 `촬영`과 같은 날이라 하나로 합친다 */
+  const blogPlan=[1,2,4,6].includes(wd);
+  if(blogPlan) out.push({cls:'blog',short:'📤 블로그',badge:'📤 블로그 발행',label:'📤 블로그 발행',channel:'블로그',dot:calChDot('블로그')});
+  if(ex){
+    if(wd===2) out.push({cls:'card',short:'📤 카드뉴스',badge:'📤 카드뉴스 ① 발행',label:'📤 카드뉴스 ① 발행',channel:'카드뉴스',dot:calChDot('카드뉴스')});
+    if(wd===5) out.push({cls:'card',short:'📤 카드뉴스',badge:'📤 카드뉴스 ② 발행',label:'📤 카드뉴스 ② 발행',channel:'카드뉴스',dot:calChDot('카드뉴스')});
+    if(wd===4) out.push({cls:'reels',short:'📤 릴스',badge:'📤 릴스 ① 발행',label:'📤 릴스 ① 발행',channel:'릴스',dot:calChDot('릴스')});
+    if(wd===0) out.push({cls:'reels',short:'📤 릴스',badge:'📤 릴스 ② 발행',label:'📤 릴스 ② 발행',channel:'릴스',dot:calChDot('릴스')});
+  } else {
+    if(wd===2) out.push({cls:'card',short:'📤 카드뉴스',badge:'📤 카드뉴스 1편 발행',label:'📤 카드뉴스 1편 발행',channel:'카드뉴스',dot:calChDot('카드뉴스')});
+    if(wd===4) out.push({cls:'reels',short:'📤 릴스',badge:'📤 릴스 1편 발행',label:'📤 릴스 1편 발행',channel:'릴스',dot:calChDot('릴스')});
+  }
+  /* blog-status.json에 발행 완료·예약 기록이 있는 날 — 블로그 발행계획일이 아닌 날에만 별도 `블로그` 체크 항목 추가(가로선) */
+  if(blogStatusOf(d) && !blogPlan) out.push({cls:'blog',short:'📤 블로그',badge:'📤 블로그 발행',label:'📤 블로그 발행',channel:'블로그',dot:calChDot('블로그')});
   return out;
 }
 function calContentOnDay(d){ return cnItems().filter(c=>cnDateOf(c)===d) }
@@ -8581,7 +8601,7 @@ function renderCalChrome(){
   }
   renderCalSources();
   const qb=$('calQuietBar'); if(qb) qb.hidden=isC&&!ovl;
-  const rt=$('calRoutineSeg'); if(rt) rt.hidden=true; /* 2026-12-31 새 주간 루틴은 요일 고정 — 주 2회/주 4회 토글 숨김 */
+  const rt=$('calRoutineSeg'); if(rt) rt.hidden=!isC; /* 2027-01-01 복구 — 발행계획일(주 2회/주 4회) 토글을 콘텐츠 캘린더에 다시 표시 */
   const ov=$('calOverlayToggle'); if(ov){ ov.hidden=!isC; ov.classList.toggle('on',ovl); ov.setAttribute('aria-checked',String(ovl)) }
   const lg=$('calContentLegend'); if(lg){ lg.hidden=!isC; if(isC) renderCalContentLegend() }
   document.querySelectorAll('#calSectionSeg button').forEach(b=>{ const on=b.dataset.cs===AS.calSection; b.classList.toggle('on',on); b.setAttribute('aria-selected',String(on)) });
